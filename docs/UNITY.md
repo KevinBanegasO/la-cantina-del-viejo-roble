@@ -95,7 +95,7 @@ Proyecto Unity: `../CantinaRoble` (Unity 6000.6.4f1, URP 2D). Orden de §7:
 | Paso | Estado |
 |---|---|
 | 1. Proyecto Unity 2D, PPU 100 | hecho |
-| 2. Datos y reglas en C# con pruebas | **escrito, pendiente de compilar y ejecutar las pruebas en el editor** |
+| 2. Datos y reglas en C# con pruebas | **hecho**: compila sin errores y las 22 pruebas EditMode pasan (17/12/2026, Unity 6000.6.4f1) |
 | 3. Prototipo en grises (jugador, barra, mesas, un cliente) | pendiente |
 | 4–7 | pendiente |
 
