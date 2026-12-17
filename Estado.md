@@ -1,0 +1,154 @@
+# Estado del proyecto — La Cantina del Viejo Roble
+
+> **Archivo vivo.** Cualquier persona o agente que empiece a trabajar aquí debe leerlo primero y actualizarlo al terminar.
+> Reglas de trabajo y convenciones: [AGENTS.md](AGENTS.md).
+
+**Última actualización:** 2026-12-17 · **Fase activa:** 1 (repositorio y base de trabajo) · **Siguiente fase:** 3 (prototipo en grises)
+
+Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hecho pero sin verificar
+
+## Resumen por fases
+
+| Fase | Nombre | Estado |
+|---|---|---|
+| 0 | Prototipo web jugable | ✅ |
+| 1 | Repositorio y base de trabajo | 🟨 |
+| 2 | Porte: datos y reglas en C# | ✅ |
+| 3 | Prototipo en grises (un pedido de principio a fin) | ⬜ |
+| 4 | Núcleo del juego (clientes, paciencia, peleas, reputación) | ⬜ |
+| 5 | Progresión (6 noches, mejoras, modo infinito, guardado) | ⬜ |
+| 6 | Interfaz y menús | ⬜ |
+| 7 | Accesibilidad e idiomas (ES/EN) | ⬜ |
+| 8 | Arte y animación | ⬜ |
+| 9 | Audio | ⬜ |
+| 10 | Pulido, builds y publicación | ⬜ |
+
+## Ahora mismo
+
+- **Siguiente paso concreto:** subir el repo a GitHub (crear repo vacío, `git remote add origin …`, `git push -u origin main`) y activar Pages con *Settings → Pages → Source: GitHub Actions*.
+- **Después:** Fase 3. Conviene hacerla con el MCP de Unity conectado (ver AGENTS.md → «Unity MCP»).
+- **Bloqueos / pendientes del usuario:** crear el repo en GitHub; poner nombre y correo reales en git (hoy los commits llevan `kdban` / `noreply@example.com`); elegir licencia.
+
+## Fases en detalle
+
+Cada fase se da por **hecha** solo cuando cumple su criterio de cierre y se verificó (prueba, compilación o captura). Anota cómo se verificó en el Registro.
+
+### Fase 0 — Prototipo web jugable ✅
+Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de cliente, 6 mejoras, modo infinito, accesibilidad, español e inglés.
+- [x] Juego jugable y probado en navegador
+- [x] Código modular (CSS, JS por temas, datos separados) — comprobado idéntico al HTML original
+- [x] Sistema de idiomas (`t()`, diccionarios es/en, `npm run check-i18n`)
+- [x] Datos exportables a JSON (`npm run export-data`)
+
+### Fase 1 — Repositorio y base de trabajo 🟨
+**Cierre:** el repo está en GitHub, la versión web se puede jugar desde un enlace y cualquier agente puede orientarse con Estado.md + AGENTS.md.
+- [x] Monorepo local con historial (`web/`, `CantinaRoble/`, `recursos-originales/`)
+- [x] `.gitignore` de Unity y Node, `.gitattributes`
+- [x] Estado.md, AGENTS.md, CLAUDE.md, README
+- [x] Proyecto Unity creado (6000.6.4f1, URP 2D, paquete AI Assistant)
+- [ ] Crear el repo en GitHub y hacer el primer `push`
+- [ ] Activar GitHub Pages (el flujo `.github/workflows/pages.yml` ya existe, **sin probar**)
+- [ ] Configurar autor real de git
+- [ ] Elegir licencia (hoy: «pendiente», todos los derechos reservados)
+- [ ] Conectar el MCP de Unity en una sesión de Claude Code abierta en `CantinaRoble/`
+
+### Fase 2 — Porte: datos y reglas en C# ✅
+**Cierre:** los datos de la web cargan en Unity y las reglas dan los mismos resultados. *Verificado: compila sin errores y 22 pruebas EditMode en verde (2026-12-17).*
+- [x] `web/export/*.json` → `Assets/Resources/Data/` (`npm run sync-unity`)
+- [x] Modelos C#, `GameDatabase`, `CanvasSpace` (`Assets/Scripts/Data/`)
+- [x] `GameRules`: noches e infinito, estrellas, pago, identificar bebida, ingredientes permitidos, pool de pedidos
+- [x] Pruebas EditMode de datos y reglas
+
+### Fase 3 — Prototipo en grises ⬜
+**Cierre:** en Play Mode se puede servir un pedido de principio a fin (cliente llega → pide → se prepara → se sirve → paga), con formas simples sin arte.
+- [ ] Escena `Salon` con cámara ortográfica fija (salón 10×6 unidades; ver `CanvasSpace`)
+- [ ] Barra, 3 taburetes, 4 mesas con sillas, basura, vaso mezclador, estantería (posiciones de `layout.json`)
+- [ ] Jugador con movimiento (235 px/s ≈ 2,35 u/s) y colisiones con mesas/barra
+- [ ] Tomar ingredientes (hasta `maxHands`), mezclar en el vaso de la barra, tirar vaso
+- [ ] Un cliente que se sienta, pide una receta y paga con `GameRules.Payout`
+- [ ] Input con el paquete Input System (ya instalado) — teclado primero
+
+### Fase 4 — Núcleo del juego ⬜
+**Cierre:** una noche completa jugable con las reglas de la web (paridad).
+- [ ] Llegada de clientes y grupos según la noche (`spawn`, `maxCustomers`, `maxGroup`)
+- [ ] Paciencia, aviso de urgencia, clientes de barra que se marchan (`stoolPenalty`)
+- [ ] Peleas de mesa y limpieza (`brawlPenalty`), reputación (+2 por servicio, 0 = game over)
+- [ ] Reloj y cuota; fin de noche con estrellas (1/2/3)
+- [ ] Gato de la casa (extra), campana de calma
+
+### Fase 5 — Progresión ⬜
+**Cierre:** se puede jugar de la noche 1 a la 6 y entrar al modo infinito, con progreso guardado.
+- [ ] Desbloqueo por noche de ingredientes, recetas y tipos de cliente
+- [ ] Elegir 1 de 3 mejoras entre noches (los 6 efectos de `web/docs/UNITY.md` §1)
+- [ ] Modo infinito (`GameRules.GetNight`), pantalla de victoria
+- [ ] Guardado de noches desbloqueadas y estrellas
+
+### Fase 6 — Interfaz y menús ⬜
+**Cierre:** todo el flujo se maneja desde la UI, sin tocar el editor.
+- [ ] HUD (noche, reloj, oro/cuota, reputación, pedidos urgentes)
+- [ ] Menú principal con fichas de noche, intro de noche, recetario
+- [ ] Pausa, ajustes, game over, victoria
+- [ ] Decidir UI Toolkit vs uGUI (ver decisiones abiertas)
+
+### Fase 7 — Accesibilidad e idiomas ⬜
+**Cierre:** español e inglés completos y las opciones de accesibilidad de la web presentes.
+- [ ] Unity Localization con las claves de `web/src/js/i18n/` (es, en)
+- [ ] Alto contraste, letras en ingredientes, texto escalable, reducir movimiento
+- [ ] Subtítulos de sonidos, paciencia ajustable, modo sin reloj
+- [ ] Navegación con teclado y mando; alternativa al ratón
+
+### Fase 8 — Arte y animación ⬜
+**Cierre:** sin formas grises; personajes y salón con arte final.
+- [ ] Definir estilo (tomar `web/assets/ui/` y `recursos-originales/` como referencia)
+- [ ] Sprites de salón, jugador, 7 tipos de cliente, ingredientes, vasos
+- [ ] Animaciones (caminar, sentarse, pelea) y partículas
+- [ ] Iconos reales en lugar de emojis
+
+### Fase 9 — Audio ⬜
+**Cierre:** música y efectos reales con subtítulos de accesibilidad.
+- [ ] Eventos de sonido de `web/docs/UNITY.md` §4 (botella con tono, monedas, pelea, campana, voz, maullido, basura)
+- [ ] Música por noche y ambiente (fuego, murmullos)
+- [ ] Mezcla y ajustes de volumen
+
+### Fase 10 — Pulido, builds y publicación ⬜
+**Cierre:** versión compartible fuera del editor.
+- [ ] Balance comparado con la web (mismas cuotas y paciencias)
+- [ ] Rendimiento y pruebas manuales de las 6 noches
+- [ ] Build (WebGL y/o Windows) y página de descarga (GitHub Releases o itch.io)
+- [ ] README final, licencia, créditos
+
+## Decisiones tomadas
+
+- **Monorepo** con tres carpetas: `web/` (referencia), `CantinaRoble/` (Unity), `recursos-originales/`.
+- **Carpeta de trabajo única:** `C:\Users\kdban\Desktop\Unity\la-cantina-del-viejo-roble`. `Desktop\Temp` ya no se usa.
+- **La web es la referencia de reglas** hasta terminar el porte; las reglas nuevas se prueban contra ella.
+- **Los datos nacen en `web/src/js/data/`** y llegan a Unity con `npm run sync-unity`; no se editan a mano en `Resources/Data/`.
+- **Unity 6000.6.4f1, URP 2D**, 1 unidad = 100 px, salón de 10×6 unidades, cámara ortográfica fija.
+- **Reglas puras en C#** (`GameRules`) con pruebas EditMode, separadas de los MonoBehaviour.
+- **Textos por clave** (`menu.start`, `float.brawl`…), nunca escritos directamente.
+
+## Decisiones abiertas
+
+- ¿PC, móvil o ambos? (define el input principal y el tamaño de la UI)
+- ¿Cámara fija de un salón o mapa más grande?
+- ¿UI Toolkit o uGUI?
+- ¿Estilo de arte final? ¿Quién lo hace?
+- ¿Licencia? ¿Repo público o privado? (Pages gratis exige público)
+- ¿Dónde se publica el build final (itch.io, Steam, solo GitHub)?
+
+## Cómo actualizar este archivo
+
+1. Al empezar: leerlo entero y confirmar cuál es la fase activa.
+2. Al terminar una tarea: marcar su casilla y, si la fase se cierra, cambiar su estado. **No marcar ✅ sin verificar**; si no se pudo verificar, usar ⚠️ y decir por qué.
+3. Reescribir «Ahora mismo» (siguiente paso, bloqueos) y la fecha de «Última actualización».
+4. Añadir una línea al Registro (fecha, qué se hizo, cómo se verificó).
+5. Commit con el mensaje `Estado: …` en el mismo commit que el trabajo, o justo después.
+
+## Registro
+
+| Fecha | Qué se hizo | Verificación |
+|---|---|---|
+| 2026-12-17 | Fase 0: web modular, i18n es/en, datos exportables | Probado en navegador en ambos idiomas; `npm run check-i18n` OK |
+| 2026-12-17 | Proyecto Unity creado; MCP de Unity configurado (pendiente de conectar) | Bridge «Running» en Project Settings |
+| 2026-12-17 | Fase 2: modelos, `GameDatabase`, `GameRules` y 22 pruebas | Compila sin errores; Test Runner EditMode 22/22 en verde |
+| 2026-12-17 | Fase 1 (parcial): monorepo, `.gitignore`, Estado.md, AGENTS.md, flujo de Pages | Historial conservado (`git log --follow`); flujo de Pages **sin probar** |

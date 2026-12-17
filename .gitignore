@@ -1,6 +1,44 @@
+﻿# ---- Sistema / editores ----
 Thumbs.db
 .DS_Store
 *.bak
 .vscode/
-node_modules/
+.idea/
 .claude/
+
+# ---- Node ----
+node_modules/
+
+# ---- Unity (proyecto en CantinaRoble/) ----
+CantinaRoble/[Ll]ibrary/
+CantinaRoble/[Tt]emp/
+CantinaRoble/[Oo]bj/
+CantinaRoble/[Bb]uild/
+CantinaRoble/[Bb]uilds/
+CantinaRoble/[Ll]ogs/
+CantinaRoble/[Uu]ser[Ss]ettings/
+CantinaRoble/[Mm]emoryCaptures/
+CantinaRoble/[Rr]ecordings/
+CantinaRoble/.vs/
+CantinaRoble/.vscode/
+CantinaRoble/.idea/
+CantinaRoble/*.csproj
+CantinaRoble/*.sln
+CantinaRoble/*.slnx
+CantinaRoble/*.suo
+CantinaRoble/*.user
+CantinaRoble/*.pidb
+CantinaRoble/*.booproj
+CantinaRoble/*.svd
+CantinaRoble/*.pdb
+CantinaRoble/*.mdb
+CantinaRoble/*.opendb
+CantinaRoble/*.VC.db
+CantinaRoble/sysinfo.txt
+CantinaRoble/*.apk
+CantinaRoble/*.aab
+CantinaRoble/*.unitypackage
+CantinaRoble/crashlytics-build.properties
+
+# Configuracion local del MCP de Unity (lleva rutas de tu PC). Copia .mcp.json.example a CantinaRoble/.mcp.json
+CantinaRoble/.mcp.json

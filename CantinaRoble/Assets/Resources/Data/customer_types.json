@@ -1,0 +1,248 @@
+{
+  "colors": [
+    "#60a5fa",
+    "#f472b6",
+    "#a78bfa",
+    "#fb923c",
+    "#38bdf8",
+    "#e879f9"
+  ],
+  "types": [
+    {
+      "id": "abuela",
+      "level": 1,
+      "icon": "👵",
+      "label": "Abuela",
+      "names": [
+        "Hilda",
+        "Berta",
+        "Rosa"
+      ],
+      "blurb": "muy paciente, propina modesta",
+      "skin": "#f3d2b3",
+      "body": "#be7a9c",
+      "hair": "#e5e7eb",
+      "hat": "bun",
+      "glasses": true,
+      "patience": 1.4,
+      "tip": 0.9,
+      "voice": 300,
+      "greet": [
+        "Con calma, hijo.",
+        "Lo de siempre, querido.",
+        "¿Hay sopa también?"
+      ],
+      "thanks": [
+        "Qué amable.",
+        "Dios te bendiga."
+      ],
+      "angry": [
+        "¡En mis tiempos era mejor!",
+        "¡Qué falta de respeto!"
+      ]
+    },
+    {
+      "id": "lenador",
+      "level": 1,
+      "icon": "🪓",
+      "label": "Leñador",
+      "names": [
+        "Roco",
+        "Ulf",
+        "Brenda"
+      ],
+      "blurb": "ni prisa ni sorpresas",
+      "skin": "#e8b48a",
+      "body": "#b91c1c",
+      "hair": "#6b3410",
+      "hat": "cap",
+      "hatColor": "#991b1b",
+      "beard": "full",
+      "plaid": true,
+      "patience": 1,
+      "tip": 1,
+      "voice": 170,
+      "greet": [
+        "Un trago tras el hacha.",
+        "¡Sed de bosque!",
+        "Se me secó la garganta."
+      ],
+      "thanks": [
+        "¡Así se hace!",
+        "Buen trago, viejo."
+      ],
+      "angry": [
+        "¡Me voy a talar!",
+        "¡Qué tardanza!"
+      ]
+    },
+    {
+      "id": "bardo",
+      "level": 1,
+      "icon": "🎶",
+      "label": "Bardo",
+      "names": [
+        "Lira",
+        "Fígaro",
+        "Aria"
+      ],
+      "blurb": "deja buenas propinas y canta",
+      "skin": "#f1c9a0",
+      "body": "#7e22ce",
+      "hair": "#78350f",
+      "longHair": true,
+      "hat": "feather",
+      "hatColor": "#6d28d9",
+      "patience": 1,
+      "tip": 1.25,
+      "voice": 420,
+      "greet": [
+        "¿Un trago para la inspiración?",
+        "Ya compuse tu canción…",
+        "¡Una ronda y te dedico un verso!"
+      ],
+      "thanks": [
+        "¡Compondré una balada!",
+        "♪ Oh, taberna querida ♪"
+      ],
+      "angry": [
+        "¡Esto no rima!",
+        "Qué final tan triste…"
+      ]
+    },
+    {
+      "id": "enano",
+      "level": 2,
+      "icon": "⛏️",
+      "label": "Enano",
+      "names": [
+        "Borin",
+        "Dorna",
+        "Thrain"
+      ],
+      "blurb": "impaciente, pero paga muy bien",
+      "skin": "#e0a37a",
+      "body": "#7c4a2d",
+      "hair": "#c2410c",
+      "hat": "helm",
+      "beard": "full",
+      "patience": 0.8,
+      "tip": 1.4,
+      "voice": 130,
+      "greet": [
+        "¡Algo fuerte, tabernero!",
+        "¡Rápido, que tengo mina!",
+        "¡Que sea doble!"
+      ],
+      "thanks": [
+        "¡Por mi barba!",
+        "¡Así se bebe!"
+      ],
+      "angry": [
+        "¡Esto es un insulto!",
+        "¡Me vuelvo a la mina!"
+      ]
+    },
+    {
+      "id": "mercader",
+      "level": 3,
+      "icon": "💰",
+      "label": "Mercader",
+      "names": [
+        "Silas",
+        "Marta",
+        "Iván"
+      ],
+      "blurb": "la mejor propina, poco tiempo",
+      "skin": "#f0c49a",
+      "body": "#15803d",
+      "hair": "#292524",
+      "hat": "merchant",
+      "beard": "stache",
+      "patience": 0.9,
+      "tip": 1.5,
+      "voice": 210,
+      "greet": [
+        "El tiempo es oro.",
+        "Tengo prisa, buen hombre.",
+        "Atiéndeme y habrá propina."
+      ],
+      "thanks": [
+        "Buen negocio.",
+        "Un servicio de primera."
+      ],
+      "angry": [
+        "¡Pierdo dinero aquí!",
+        "¡Qué mal negocio!"
+      ]
+    },
+    {
+      "id": "bruja",
+      "level": 4,
+      "icon": "🔮",
+      "label": "Bruja",
+      "names": [
+        "Morgana",
+        "Zelda",
+        "Circe"
+      ],
+      "blurb": "pide cosas raras, propina generosa",
+      "skin": "#a7d9a0",
+      "body": "#4c1d95",
+      "hair": "#1e1b4b",
+      "longHair": true,
+      "hat": "witch",
+      "hatColor": "#3b0764",
+      "patience": 1,
+      "tip": 1.2,
+      "voice": 260,
+      "greet": [
+        "Algo… misterioso.",
+        "Que burbujee, por favor.",
+        "Que sea de luna llena."
+      ],
+      "thanks": [
+        "Deliciosa poción.",
+        "Te traerá suerte."
+      ],
+      "angry": [
+        "Te echaré mal de ojo.",
+        "¡Ranas para ti!"
+      ]
+    },
+    {
+      "id": "pirata",
+      "level": 5,
+      "icon": "🏴‍☠️",
+      "label": "Pirata",
+      "names": [
+        "Vela",
+        "Barbanegra",
+        "Anne"
+      ],
+      "blurb": "exigente, buenas propinas",
+      "skin": "#d9a77c",
+      "body": "#1e3a5f",
+      "hair": "#1c1917",
+      "hat": "tricorn",
+      "patch": true,
+      "beard": "stache",
+      "patience": 0.9,
+      "tip": 1.3,
+      "voice": 190,
+      "greet": [
+        "¡Ron, grumete!",
+        "¡Tierra a la vista… y sed!",
+        "Sirve antes de que zarpe."
+      ],
+      "thanks": [
+        "¡Arrr, bien servido!",
+        "¡Por mil mareas!"
+      ],
+      "angry": [
+        "¡Al agua con él!",
+        "¡Zarpo sin pagar!"
+      ]
+    }
+  ]
+}

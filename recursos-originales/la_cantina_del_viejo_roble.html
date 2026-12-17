@@ -1,0 +1,3911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Cantina del Viejo Roble — Roguelike de Gestión</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #1d120b 0%, #0d0704 100%);
+      color: #f6e7d2;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: auto;
+      padding: 10px;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: min(1000px, calc((100vh - 24px) * 5 / 3));
+      aspect-ratio: 1000 / 600;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 0 3px #5c381c, 0 0 0 6px #2a180c;
+      overflow: hidden;
+      background: #23140b;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Superposiciones (Inicio, Mejoras Roguelike, Fin de Juego) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 10, 5, 0.91);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: safe center;
+      overflow-y: auto;
+      padding: 20px;
+      z-index: 20;
+      transition: opacity 0.25s ease;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 3.2vw, 2.7rem);
+      color: #ffb84d;
+      text-shadow: 0 4px 12px rgba(255, 140, 0, 0.4), 2px 2px 0 #3b1d08;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #d7bfa3;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 860px;
+      margin-bottom: 18px;
+    }
+
+    .rule-card {
+      background: linear-gradient(180deg, #352012 0%, #24140a 100%);
+      border: 1px solid #6d4323;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    .rule-card h3 {
+      color: #ffcc66;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rule-card p {
+      font-size: 0.8rem;
+      color: #e6d3bc;
+      line-height: 1.38;
+    }
+
+    .recipes-preview {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      max-width: 880px;
+    }
+
+    .recipe-pill {
+      background: #2b190e;
+      border: 1px solid #754a27;
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #f7e8d4;
+    }
+
+    /* Cartas Roguelike */
+    .cards-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: 100%;
+      max-width: 840px;
+      margin-top: 10px;
+    }
+
+    .upgrade-card {
+      border: 26px solid transparent;
+      border-image: url(assets/boton_normal.png) 64 fill / 26px stretch;
+      background: none;
+      padding: 0 4px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .upgrade-card:hover, .upgrade-card:focus-visible {
+      transform: translateY(-6px);
+      filter: brightness(1.18);
+    }
+
+    .upgrade-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+    }
+
+    .upgrade-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fff3d1;
+      text-shadow: 0 2px 0 #2b1608;
+      margin-bottom: 8px;
+    }
+
+    .upgrade-desc {
+      font-size: 0.85rem;
+      color: #fff3d1;
+      text-shadow: 0 1px 0 #2b1608;
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    .upgrade-badge {
+      background: #5c3719;
+      color: #fde68a;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .overlay > * { flex-shrink: 0; }
+
+    #book-screen { z-index: 30; background: rgba(18, 10, 5, 0.97); }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; margin-top: 14px; }
+
+    .level-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; }
+    .level-btn { min-width: 118px; line-height: 1.5; }
+    .level-btn:disabled { opacity: 0.45; cursor: not-allowed; background: #2b190e; }
+
+    .recipe-book {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 900px;
+    }
+    .recipe-card {
+      background: linear-gradient(180deg, #352012 0%, #24140a 100%);
+      border: 1px solid #6d4323;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.78rem;
+      color: #e6d3bc;
+      line-height: 1.4;
+    }
+    .recipe-card h3 { color: #ffcc66; font-size: 0.92rem; display: flex; justify-content: space-between; gap: 6px; }
+    .recipe-card em { display: block; color: #b99d7e; margin: 3px 0 5px; }
+    .recipe-card.locked { border-style: dashed; }
+    .recipe-card.fresh { border-color: #fbbf24; box-shadow: 0 0 14px rgba(251, 191, 36, 0.35); }
+
+    /* ===== Menú principal con arte ===== */
+    #start-screen {
+      padding: 0; overflow: hidden; background: #0d0704;
+      --sw: min(100vw, calc(100vh * 16 / 9));
+    }
+    #start-stage {
+      --u: calc(var(--sw) / 100);
+      position: relative; width: var(--sw); aspect-ratio: 16 / 9;
+      background: #1d120b url(assets/fondo_menu.jpg) center / cover no-repeat;
+    }
+    body.contrast #start-stage::before { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.72); }
+
+    .menu-sign {
+      position: absolute; left: 50%; top: 0; width: 32%; transform: translateX(-50%);
+      aspect-ratio: 868 / 402;
+      background: url(assets/letrero.png) center / 100% 100% no-repeat;
+    }
+    .menu-sign h1 {
+      position: absolute; left: 12%; right: 12%; top: 33%; bottom: 14%; margin: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: Georgia, 'Times New Roman', serif; text-transform: uppercase; letter-spacing: 0.05em;
+      color: #fde9b0; line-height: 1.1; text-shadow: 0 2px 0 #2b1608, 0 0 8px rgba(0, 0, 0, 0.55);
+    }
+    .menu-sign .t1 { font-size: max(14px, calc(var(--u) * 3.2 * min(var(--ts, 1), 1))); white-space: nowrap; }
+    .menu-sign .t2 { font-size: max(11px, calc(var(--u) * 1.9 * min(var(--ts, 1), 1))); white-space: nowrap; }
+
+    .menu-buttons {
+      position: absolute; left: 50%; top: 28.5%; width: 30%; transform: translateX(-50%);
+      display: flex; flex-direction: column; gap: calc(var(--u) * -1.1);
+    }
+    .plaque {
+      position: relative; appearance: none; border: 0; padding: 0 12%; width: 100%; aspect-ratio: 700 / 200;
+      background: var(--n) center / 100% 100% no-repeat; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      font: 700 max(13px, calc(var(--u) * 2.1 * var(--ts, 1))) Georgia, 'Times New Roman', serif;
+      color: #fde9b0; text-shadow: 0 2px 0 #2b1608; line-height: 1.1; text-wrap: balance;
+    }
+    .plaque:hover, .plaque:focus-visible { background-image: var(--h); color: #120900; text-shadow: none; }
+    .plaque:active { background-image: var(--p); color: #fde9b0; text-shadow: 0 2px 0 #2b1608; transform: translateY(1px); }
+    .plaque:focus-visible { outline: none; }
+    .plaque:focus-visible::after {
+      content: ''; position: absolute; inset: 11% 6.6%; border: 3px solid #7dd3fc; border-radius: 8px; pointer-events: none;
+    }
+    .p1 { --n: url(assets/placa1_normal.png); --h: url(assets/placa1_hover.png); --p: url(assets/placa1_pressed.png); }
+    .p2 { --n: url(assets/placa2_normal.png); --h: url(assets/placa2_hover.png); --p: url(assets/placa2_pressed.png); }
+    .p3 { --n: url(assets/placa3_normal.png); --h: url(assets/placa3_hover.png); --p: url(assets/placa3_pressed.png); }
+
+    .menu-caption {
+      position: absolute; left: 50%; top: 73.2%; transform: translateX(-50%); margin: 0; white-space: nowrap;
+      background: rgba(20, 11, 6, 0.85); color: #fde9b0; border-radius: 999px; padding: 0.15em 1em;
+      font-size: max(11px, calc(var(--u) * 1.4 * var(--ts, 1)));
+    }
+    .menu-tokens {
+      position: absolute; left: 50%; top: 79%; width: 46%; transform: translateX(-50%);
+      display: flex; gap: 1.6%;
+    }
+    .token {
+      position: relative; appearance: none; border: 0; padding: 0; flex: 1 1 0; aspect-ratio: 1;
+      background: var(--img) center / 100% 100% no-repeat; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font: 800 max(14px, calc(var(--u) * 2.6 * var(--ts, 1))) Georgia, 'Times New Roman', serif;
+      color: #fff3d1; text-shadow: 0 0 3px #000, 0 2px 0 #2b1608;
+      transition: filter 0.12s ease;
+    }
+    .token:hover:not(:disabled), .token:focus-visible { filter: brightness(1.2); }
+    .token:disabled { cursor: not-allowed; }
+    .token:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 2px; border-radius: 50%; }
+    .token .stars {
+      position: absolute; top: 100%; left: 0; right: 0; text-align: center; letter-spacing: 0.1em;
+      font-size: max(10px, calc(var(--u) * 1.4 * var(--ts, 1))); color: #fde68a; text-shadow: 0 1px 3px #000, 0 0 2px #000;
+    }
+    .menu-pill {
+      position: absolute; top: 3%; right: 2.5%; z-index: 1;
+      background: #2b190e; color: #fde9b0; border: 2px solid #d6a461; border-radius: 999px; cursor: pointer;
+      padding: 0.35em 1.1em; font: 700 max(12px, calc(var(--u) * 1.5 * var(--ts, 1))) Georgia, serif;
+    }
+    .menu-pill:hover { background: #4a2b14; }
+    #help-screen { z-index: 30; background: rgba(18, 10, 5, 0.97); }
+
+    /* ===== Botones de madera ===== */
+    .btn-primary, .btn-secondary, #hud-buttons button {
+      --bw: 16px;
+      appearance: none; box-sizing: border-box; cursor: pointer;
+      border: var(--bw) solid transparent;
+      border-image: url(assets/boton_normal.png) 64 fill / var(--bw) stretch;
+      background: none; border-radius: 0; box-shadow: none;
+      color: #fde9b0; text-shadow: 0 2px 0 #2b1608; font-weight: 700; line-height: 1.15;
+      padding: 4px 16px; min-height: 48px;
+    }
+    .btn-primary { --bw: 24px; font-size: 1.15rem; padding: 6px 30px; min-height: 66px; }
+    .btn-secondary { font-size: 0.95rem; }
+    #hud-buttons button { --bw: 11px; font-size: 0.8rem; padding: 2px 8px; min-height: 36px; }
+    #action-panel button.btn-secondary { --bw: 12px; min-height: 42px; font-size: 0.85rem; }
+    .btn-primary:hover, .btn-secondary:hover, #hud-buttons button:hover,
+    .btn-primary:focus-visible, .btn-secondary:focus-visible, #hud-buttons button:focus-visible {
+      border-image-source: url(assets/boton_hover.png); color: #120900; text-shadow: none;
+    }
+    .btn-primary:active, .btn-secondary:active, #hud-buttons button:active {
+      border-image-source: url(assets/boton_pressed.png); color: #fde9b0; text-shadow: 0 2px 0 #2b1608;
+    }
+    #hud-buttons {
+      position: absolute; right: 8px; bottom: 4px; z-index: 15; display: flex; gap: 4px;
+    }
+    body.contrast .btn-primary, body.contrast .btn-secondary, body.contrast #hud-buttons button,
+    body.contrast .upgrade-card {
+      border-image: none; border: 2px solid #fff; --bw: 2px;
+    }
+    body.contrast .btn-primary:hover, body.contrast .btn-secondary:hover, body.contrast #hud-buttons button:hover {
+      background: #ffe500; color: #000;
+    }
+
+    /* ===== Pantalla de Game Over ===== */
+    #gameover-screen, #victory-screen {
+      padding: 0; overflow-y: auto; background: #0d0704; justify-content: flex-start;
+      --sw: min(100vw, calc(100vh * 16 / 9));
+    }
+    #gameover-stage, #victory-stage {
+      --u: calc(var(--sw) / 100);
+      position: relative; width: var(--sw); min-height: calc(var(--sw) * 9 / 16); flex-shrink: 0;
+      margin: auto; padding-bottom: calc(var(--u) * 3);
+      display: flex; flex-direction: column; align-items: center;
+      background: #1d120b url(assets/fondo_menu.jpg) center / cover no-repeat;
+    }
+    /* El mismo salón, pero apagado y con un tinte rojizo */
+    #gameover-stage::before {
+      content: ''; position: absolute; inset: 0; background: rgba(80, 6, 6, 0.4);
+      -webkit-backdrop-filter: grayscale(0.75) brightness(0.55); backdrop-filter: grayscale(0.75) brightness(0.55);
+    }
+    body.contrast #gameover-stage::before { background: rgba(0, 0, 0, 0.8); }
+    #gameover-stage .menu-sign, #victory-stage .menu-sign { position: relative; left: auto; top: 0; transform: none; transform-origin: 50% 0; flex-shrink: 0; }
+    .sway { animation: sway 4.5s ease-in-out infinite; }
+    @keyframes sway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+    body.calm .sway { animation: none !important; }
+
+    .gameover-body {
+      position: relative; width: 52%; margin-top: calc(var(--u) * 2.2);
+      display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.6);
+    }
+    .gameover-panel {
+      --bw: max(14px, calc(var(--u) * 2.2));
+      width: 100%; box-sizing: border-box; text-align: center; color: #fde9b0;
+      border: var(--bw) solid transparent;
+      border-image: url(assets/boton_pressed.png) 64 fill / var(--bw) stretch;
+      padding: calc(var(--u) * 0.6) calc(var(--u) * 1.2);
+      font-size: max(13px, calc(var(--u) * 1.7 * var(--ts, 1)));
+    }
+    body.contrast .gameover-panel { border-image: none; border: 2px solid #fff; background: #000; }
+    .gameover-panel p { margin: 0; color: inherit; font-size: inherit; line-height: 1.35; }
+    #gameover-reason, #victory-text { font-weight: 700; font-size: 1.1em; }
+    #gameover-stats, #victory-stats { display: grid; grid-template-columns: 1fr auto; gap: 0.25em 1.5em; margin: 0.8em auto; max-width: 28em; text-align: left; }
+    #gameover-stats dt, #victory-stats dt { margin: 0; }
+    #gameover-stats dd, #victory-stats dd { margin: 0; font-weight: 800; text-align: right; color: #ffe29a; }
+    #gameover-tip, #victory-tip { font-style: italic; opacity: 0.95; }
+    /* Victoria: el mismo salón, cálido y con confeti */
+    #victory-stage { overflow: hidden; }
+    #victory-stage::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 45%, rgba(255, 205, 90, 0.22), rgba(20, 8, 0, 0.5));
+    }
+    body.contrast #victory-stage::before { background: rgba(0, 0, 0, 0.8); }
+    #victory-stage .menu-sign h1 { color: #ffe29a; }
+    .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .confetti i {
+      position: absolute; top: -6%; width: calc(var(--u) * 0.9); height: calc(var(--u) * 1.5);
+      background: var(--c); opacity: 0.9; animation: confetti-fall var(--d) linear var(--t) infinite;
+    }
+    @keyframes confetti-fall {
+      from { transform: translateY(0) rotate(0deg); }
+      to { transform: translateY(calc(var(--sw) * 0.62)) rotate(540deg); }
+    }
+    body.calm .confetti { display: none; }
+    .gameover-buttons { width: 100%; display: flex; gap: 2%; }
+    .gameover-buttons .plaque { flex: 1 1 0; width: auto; }
+
+    /* ===== Tienda de mejoras ===== */
+    .shop-gold { margin: 4px 0 2px; font-size: 1.1rem; font-weight: 800; color: #ffe29a; }
+    .shop-owned { margin: 0 0 6px; font-size: 0.85rem; color: #e8d5b0; min-height: 1.2em; }
+    .upgrade-price {
+      display: inline-block; margin-top: 8px; padding: 2px 12px; border-radius: 999px;
+      background: #1d0f05; color: #ffe29a; font-weight: 800; font-size: 0.95rem; border: 1px solid #d4a24a;
+    }
+    .upgrade-card.cant { filter: saturate(0.5) brightness(0.8); cursor: not-allowed; }
+    .upgrade-card.cant:hover, .upgrade-card.cant:focus-visible { transform: none; filter: saturate(0.5) brightness(0.9); }
+    .upgrade-card.cant .upgrade-price { background: #3a0d0d; color: #ffd0d0; border-color: #e07a7a; }
+    .upgrade-card.bought { cursor: default; filter: brightness(0.7); }
+    .upgrade-card.bought:hover, .upgrade-card.bought:focus-visible { transform: none; filter: brightness(0.7); }
+    .upgrade-card.bought .upgrade-price { background: #123a1c; color: #c9ffd6; border-color: #6fd08a; }
+    .shop-actions { display: flex; gap: 16px; margin-top: 14px; align-items: center; justify-content: center; flex-wrap: wrap; }
+    .shop-actions button[aria-disabled="true"] { filter: saturate(0.5) brightness(0.8); cursor: not-allowed; }
+    body.contrast .upgrade-price { background: #000; color: #fff; border-color: #fff; }
+
+    /* ===== Burbuja de controles ===== */
+    #controls-hint {
+      position: fixed; left: 50%; bottom: 17%; transform: translateX(-50%); z-index: 45;
+      max-width: min(92vw, 640px); box-sizing: border-box; padding: 14px 22px 16px;
+      background: #2b1608; color: #fff3d1; border: 3px solid #d4a24a; border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.6); text-align: center; pointer-events: none;
+      font-size: calc(1rem * var(--ts, 1)); line-height: 1.5;
+      opacity: 0; transition: opacity .4s ease;
+    }
+    #controls-hint.show { opacity: 1; }
+    #controls-hint::after {
+      content: ''; position: absolute; left: 50%; bottom: -14px; margin-left: -12px;
+      border: 12px solid transparent; border-top-color: #d4a24a; border-bottom: 0;
+    }
+    #controls-hint b { color: #ffe29a; }
+    #controls-hint kbd {
+      display: inline-block; min-width: 1.4em; padding: 0 6px; margin: 0 1px; border-radius: 6px;
+      background: #fde9b0; color: #2b1608; font: 700 .95em monospace; border-bottom: 3px solid #a8742a;
+    }
+    #controls-hint .hint-title { font-weight: 800; color: #ffe29a; margin-bottom: 4px; }
+    body.contrast #controls-hint { background: #000; border-color: #fff; }
+    body.calm #controls-hint { transition: none; }
+
+    /* ===== Uso táctil ===== */
+    html { -webkit-tap-highlight-color: transparent; }
+    #gameCanvas { touch-action: none; }
+    button, select, label { touch-action: manipulation; }
+    @media (pointer: coarse) {
+      #hud-buttons button, .btn-secondary, .btn-primary { min-height: 44px; }
+    }
+    #rotate-hint {
+      display: none; position: fixed; inset: 0; z-index: 200; background: rgba(13, 7, 4, .96);
+      color: #fff3d1; text-align: center; align-items: center; justify-content: center; flex-direction: column; gap: 18px; padding: 24px;
+      font-size: 1.15rem; line-height: 1.4;
+    }
+    #rotate-hint .rot-icon { font-size: 4rem; animation: rot 2.4s ease-in-out infinite; }
+    @keyframes rot { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+    body.calm #rotate-hint .rot-icon { animation: none; }
+    @media (orientation: portrait) and (pointer: coarse) and (max-width: 760px) {
+      #rotate-hint:not(.dismissed) { display: flex; }
+    }
+
+    @media (max-height: 480px) {
+      #upgrade-screen { padding: 8px 12px; justify-content: flex-start; }
+      #upgrade-screen h1 { font-size: 1.3rem; margin: 0; }
+      #upgrade-screen .subtitle { margin: 2px 0; font-size: .8rem; }
+      .shop-gold { margin: 0; font-size: .95rem; }
+      .cards-container { gap: 8px; margin-top: 4px; }
+      .upgrade-card { border-width: 14px; border-image-width: 14px; }
+      .upgrade-icon { font-size: 1.5rem; margin-bottom: 2px; }
+      .upgrade-title { font-size: .9rem; margin-bottom: 2px; }
+      .upgrade-desc { font-size: .72rem; line-height: 1.25; }
+      .upgrade-price { margin-top: 2px; padding: 0 10px; font-size: .85rem; }
+      .shop-owned { margin: 2px 0; font-size: .72rem; }
+      .shop-actions { margin-top: 4px; gap: 10px; }
+    }
+
+    /* ===== Recetas en venta y menú de mejoras ===== */
+    .recipe-card .buy-row { margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
+    .recipe-card .buy-row .btn-secondary { --bw: 10px; min-height: 36px; font-size: .85rem; padding: 2px 12px; }
+    .recipe-card.forsale { border-color: #facc15; }
+    .recipe-card .own { color: #86efac; font-weight: 700; margin-top: 6px; }
+    .stat-list { display: flex; flex-direction: column; gap: 10px; width: min(680px, 94vw); margin: 6px 0 12px; }
+    .stat-row {
+      display: flex; align-items: center; gap: 14px; padding: 10px 16px; box-sizing: border-box;
+      background: #2b1608; border: 2px solid #d4a24a; border-radius: 14px; color: #fff3d1;
+    }
+    .stat-icon { font-size: 2rem; flex: 0 0 auto; }
+    .stat-info { flex: 1 1 auto; text-align: left; line-height: 1.35; }
+    .stat-info b { font-size: 1.05rem; color: #ffe29a; }
+    .stat-info small { display: block; color: #e8d5b0; font-size: .85rem; }
+    .pips { letter-spacing: 3px; color: #facc15; margin-left: 8px; }
+    .stat-row .btn-secondary { flex: 0 0 auto; min-width: 150px; }
+    .stat-row .btn-secondary[aria-disabled="true"] { filter: saturate(.5) brightness(.8); cursor: not-allowed; }
+    body.contrast .stat-row { background: #000; border-color: #fff; }
+    @media (max-width: 900px) { #hud-buttons { gap: 2px; } #hud-buttons button { padding: 2px 4px; font-size: .7rem; --bw: 9px; } }
+    @media (max-height: 480px) {
+      #upgrades-screen { padding: 8px 12px; justify-content: flex-start; }
+      #upgrades-screen h1 { font-size: 1.3rem; margin: 0; }
+      .stat-list { gap: 4px; margin: 2px 0 6px; }
+      .stat-row { padding: 4px 10px; } .stat-icon { font-size: 1.4rem; } .stat-info small { font-size: .72rem; }
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
+    }
+    :focus-visible { outline: 3px solid #7dd3fc; outline-offset: 2px; }
+    h1[tabindex="-1"]:focus { outline: none; }
+
+    #settings-screen { z-index: 31; background: rgba(18, 10, 5, 0.98); }
+    .settings-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px; width: 100%; max-width: 900px;
+    }
+    fieldset { border: 1px solid #a06a38; border-radius: 10px; padding: 8px 12px 12px; background: #2b190e; }
+    legend { color: #ffcc66; font-weight: 700; padding: 0 6px; }
+    .opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; font-size: 0.86rem; cursor: pointer; }
+    .opt input[type="checkbox"] { width: 22px; height: 22px; accent-color: #f59e0b; flex-shrink: 0; }
+    .opt select { background: #1b0e07; color: #fff7ea; border: 1px solid #a06a38; border-radius: 6px; padding: 4px; font: inherit; }
+    .opt input[type="range"] { width: 120px; accent-color: #f59e0b; }
+    .help { font-size: 0.75rem; color: #d7bfa3; margin-bottom: 4px; }
+
+    .upgrade-card { color: inherit; font: inherit; }
+    .upgrade-card > span, .upgrade-icon, .upgrade-title, .upgrade-desc { display: block; }
+
+    #captions {
+      position: absolute; left: 50%; top: 11%; transform: translateX(-50%); z-index: 16;
+      background: #000; color: #fff; border: 1px solid #fff; border-radius: 6px;
+      padding: 3px 12px; font-size: 0.95rem; pointer-events: none; white-space: nowrap;
+    }
+    #captions:empty { display: none; }
+
+    #action-panel { width: 100%; max-width: 1000px; margin-top: 12px; display: grid; gap: 6px; }
+    #action-panel .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    #action-panel button { min-height: 36px; padding: 5px 11px; }
+    #hands-status { font-size: 0.9rem; }
+    body.with-panel #game-wrapper { max-width: min(1000px, calc((100vh - 200px) * 5 / 3)); min-width: 300px; }
+
+    /* Alto contraste */
+    body.contrast { background: #000; color: #fff; }
+    body.contrast .overlay { background: #000; backdrop-filter: none; }
+    body.contrast .rule-card, body.contrast .recipe-card, body.contrast .recipe-pill,
+    body.contrast .upgrade-card, body.contrast fieldset, body.contrast .btn-secondary,
+    body.contrast #mute-btn, body.contrast #book-btn, body.contrast #pause-btn,
+    body.contrast #settings-btn, body.contrast .opt select {
+      background: #000; border-color: #fff; color: #fff;
+    }
+    body.contrast .btn-primary { background: #ffe500; color: #000; text-shadow: none; }
+    body.contrast p, body.contrast em, body.contrast .help, body.contrast .subtitle,
+    body.contrast .upgrade-desc { color: #fff; }
+    body.contrast h1, body.contrast h3, body.contrast legend, body.contrast .upgrade-title { color: #ffe500; text-shadow: none; }
+
+    /* Movimiento reducido */
+    body.calm *, body.calm *:hover { transition: none !important; transform: none !important; }
+    body.calm #captions { transform: translateX(-50%) !important; }
+
+    @media (max-width: 720px) {
+      .rules-grid, .cards-container {
+        grid-template-columns: 1fr;
+        max-height: 62vh;
+        overflow-y: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas" width="1000" height="600" tabindex="0" role="application"
+      aria-label="Salón de la cantina. Muévete con las flechas y actúa con Espacio. En Ajustes puedes activar botones de acción."></canvas>
+    <div id="controls-hint" aria-hidden="true"></div>
+  <div id="rotate-hint" role="alert">
+    <div class="rot-icon" aria-hidden="true">📱</div>
+    <div><b>Gira tu celular</b><br>La cantina se juega mejor en horizontal.</div>
+    <button type="button" class="btn-secondary" id="rotate-dismiss-btn">Seguir en vertical</button>
+  </div>
+  <div id="captions" aria-hidden="true"></div>
+    <div id="hud-buttons">
+      <button id="settings-btn" title="Ajustes y accesibilidad">⚙️ Ajustes</button>
+      <button id="pause-btn" title="Pausa (Escape o P)">⏸️ Pausa</button>
+      <button id="upg-btn" title="Mejoras del tabernero (U)">⬆️ Mejoras</button>
+      <button id="book-btn" title="Libro de recetas (R)">📖 Recetas</button>
+      <button id="mute-btn" title="Silenciar / Activar sonido">🔊 Sonido</button>
+    </div>
+
+    <!-- PANTALLA DE INICIO (menú con arte) -->
+    <div role="dialog" aria-modal="true" aria-labelledby="start-heading" id="start-screen" class="overlay">
+      <div id="start-stage">
+        <div class="menu-sign">
+          <h1 tabindex="-1" id="start-heading" aria-label="La Cantina del Viejo Roble">
+            <span class="t1" aria-hidden="true">La Cantina</span>
+            <span class="t2" aria-hidden="true">del Viejo Roble</span>
+          </h1>
+        </div>
+
+        <button type="button" class="menu-pill" id="start-help-btn">❔ Cómo jugar</button>
+
+        <div class="menu-buttons">
+          <button type="button" class="plaque p1" id="start-btn">¡Abrir la Cantina!</button>
+          <button type="button" class="plaque p2" id="start-book-btn">Ver recetario</button>
+          <button type="button" class="plaque p3" id="start-settings-btn">Ajustes y accesibilidad</button>
+        </div>
+
+        <p class="menu-caption" id="menu-caption">Elige tu noche</p>
+        <div class="menu-tokens" id="level-grid" role="group" aria-labelledby="menu-caption"></div>
+      </div>
+    </div>
+
+    <!-- CÓMO JUGAR -->
+    <div role="dialog" aria-modal="true" aria-labelledby="help-heading" id="help-screen" class="overlay hidden">
+      <h1 tabindex="-1" id="help-heading">❔ Cómo se juega</h1>
+      <p class="subtitle">Seis noches, trece recetas y una clientela cada vez con menos paciencia</p>
+      <div class="rules-grid">
+        <div class="rule-card">
+          <h3>🕹️ Controles</h3>
+          <p>Muévete con <b>WASD / Flechas</b> y actúa con <b>Espacio / E</b>, o haz <b>Clic</b> en botellas, vaso, basura, clientes y mesas. <b>R</b> abre el recetario y <b>P</b> pausa.</p>
+        </div>
+        <div class="rule-card">
+          <h3>🍹 Mezcla y Servicio</h3>
+          <p>Toma ingredientes de la estantería para armar la receta. Arriba ves los <b>pedidos más urgentes</b> con lo que lleva cada uno. La basura descarta el último vaso.</p>
+        </div>
+        <div class="rule-card">
+          <h3>⚔️ Paciencia y Peleas</h3>
+          <p>En la primera noche los clientes esperan mucho; cada noche esperan menos. Si una mesa se harta, hay <b>pelea</b>: límpiala. Alcanza la <b>cuota</b> antes de cerrar.</p>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn-primary" id="help-close-btn">Cerrar</button></div>
+    </div>
+
+    <!-- PRESENTACIÓN DE CADA NIVEL -->
+    <div role="dialog" aria-modal="true" aria-labelledby="intro-title" id="intro-screen" class="overlay hidden">
+      <h1 tabindex="-1" data-h="intro" id="intro-title"></h1>
+      <p class="subtitle" id="intro-subtitle"></p>
+      <div class="rule-card" style="max-width: 460px; text-align: center; margin-bottom: 14px;">
+        <p id="intro-stats" style="font-size: 0.95rem;"></p>
+      </div>
+      <div class="recipes-preview" id="intro-recipes"></div>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn-primary" id="intro-go-btn">Empezar la noche</button>
+        <button class="btn-secondary" id="intro-menu-btn">Menú</button>
+      </div>
+    </div>
+
+    <!-- RECETARIO -->
+    <div role="dialog" aria-modal="true" aria-labelledby="book-heading" id="book-screen" class="overlay hidden">
+      <h1 tabindex="-1" data-h="book" id="book-heading">📖 Recetario del Viejo Roble</h1>
+      <p class="subtitle" id="book-subtitle">El juego queda en pausa mientras lees</p>
+      <div class="recipe-book" id="recipe-book"></div>
+      <div class="btn-row"><button class="btn-primary" id="book-close-btn">Cerrar</button></div>
+    </div>
+
+    <!-- MEJORAS DEL TABERNERO (dentro del juego) -->
+    <div role="dialog" aria-modal="true" aria-labelledby="upgrades-heading" id="upgrades-screen" class="overlay hidden">
+      <h1 tabindex="-1" id="upgrades-heading">⬆️ Mejoras del tabernero</h1>
+      <p class="subtitle">El juego espera mientras eliges. Se pagan con tu oro y duran toda la partida.</p>
+      <p class="shop-gold" id="upg-gold" role="status"></p>
+      <div class="stat-list" id="stat-list"></div>
+      <div class="btn-row"><button class="btn-primary" id="upg-close-btn">Volver al juego</button></div>
+    </div>
+
+    <!-- AJUSTES Y ACCESIBILIDAD -->
+    <div role="dialog" aria-modal="true" aria-labelledby="settings-heading" id="settings-screen" class="overlay hidden">
+      <h1 tabindex="-1" id="settings-heading">⚙️ Ajustes y accesibilidad</h1>
+      <p class="subtitle">Los cambios se aplican al momento y quedan guardados. El juego espera mientras estás aquí.</p>
+      <div class="settings-grid">
+        <fieldset>
+          <legend>👁️ Ver</legend>
+          <label class="opt">Tamaño del texto
+            <select data-setting="textScale"><option value="1">Normal</option><option value="1.25">Grande</option><option value="1.5">Muy grande</option></select></label>
+          <label class="opt">Alto contraste <input type="checkbox" data-setting="contrast"></label>
+          <label class="opt">Letras en los ingredientes <input type="checkbox" data-setting="letters"></label>
+          <p class="help">Para no depender solo del color: Ce, Lc, So, Li, Hi, Me, Mi.</p>
+          <label class="opt">Ver ingredientes en todas las noches <input type="checkbox" data-setting="alwaysHints"></label>
+          <label class="opt">Reducir movimiento y destellos <input type="checkbox" data-setting="calm"></label>
+          <label class="opt">Mostrar los controles al empezar cada noche <input type="checkbox" data-setting="controlsHint"></label>
+        </fieldset>
+        <fieldset>
+          <legend>🔊 Oír</legend>
+          <label class="opt">Volumen <input type="range" min="0" max="100" step="10" data-setting="volume"></label>
+          <label class="opt">Música de taberna <input type="checkbox" data-setting="music"></label>
+          <label class="opt">Ambiente (fuego y murmullos) <input type="checkbox" data-setting="ambience"></label>
+          <label class="opt">Subtítulos de los sonidos <input type="checkbox" data-setting="captions"></label>
+        </fieldset>
+        <fieldset>
+          <legend>🕹️ Manejar</legend>
+          <label class="opt">Botones de acción en pantalla <input type="checkbox" data-setting="panel"></label>
+          <p class="help">Permite jugar solo con Tab y Enter, por voz o con lector de pantalla.</p>
+          <label class="opt">Atajos de una tecla (WASD, E, Q, R, P) <input type="checkbox" data-setting="shortcuts"></label>
+          <p class="help">Flechas, Espacio y Escape funcionan siempre.</p>
+        </fieldset>
+        <fieldset>
+          <legend>⏳ Ritmo</legend>
+          <label class="opt">Paciencia de los clientes
+            <select data-setting="patience"><option value="1">Normal</option><option value="1.5">50 % más</option><option value="2">El doble</option><option value="0">Sin límite</option></select></label>
+          <label class="opt">Jugar sin reloj <input type="checkbox" data-setting="noClock"></label>
+          <p class="help">Sin reloj, la noche termina cuando alcanzas la cuota.</p>
+        </fieldset>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="settings-close-btn">Listo</button>
+        <button class="btn-secondary" id="settings-reset-btn">Restablecer ajustes</button>
+        <button class="btn-secondary" id="progress-reset-btn">Borrar progreso</button>
+      </div>
+    </div>
+
+    <!-- PAUSA -->
+    <div role="dialog" aria-modal="true" aria-labelledby="pause-heading" id="pause-screen" class="overlay hidden">
+      <h1 tabindex="-1" data-h="pause" id="pause-heading">⏸️ Pausa</h1>
+      <div class="btn-row">
+        <button class="btn-primary" id="resume-btn">Continuar</button>
+        <button class="btn-secondary" id="pause-settings-btn">⚙️ Ajustes</button>
+        <button class="btn-secondary" id="pause-book-btn">📖 Recetario</button>
+        <button class="btn-secondary" id="pause-menu-btn">Salir al menú</button>
+      </div>
+    </div>
+
+    <!-- VICTORIA -->
+    <div role="dialog" aria-modal="true" aria-labelledby="victory-heading" id="victory-screen" class="overlay hidden">
+      <div id="victory-stage">
+        <div class="confetti" aria-hidden="true">
+          <i style="left:6%;--c:#f43f5e;--d:5.5s;--t:0s"></i><i style="left:14%;--c:#facc15;--d:6.5s;--t:1.2s"></i>
+          <i style="left:23%;--c:#38bdf8;--d:5s;--t:2.4s"></i><i style="left:31%;--c:#4ade80;--d:7s;--t:0.6s"></i>
+          <i style="left:40%;--c:#c084fc;--d:6s;--t:3s"></i><i style="left:49%;--c:#f43f5e;--d:5.2s;--t:1.8s"></i>
+          <i style="left:57%;--c:#facc15;--d:6.8s;--t:0.3s"></i><i style="left:66%;--c:#38bdf8;--d:5.8s;--t:2.7s"></i>
+          <i style="left:74%;--c:#4ade80;--d:6.2s;--t:1.5s"></i><i style="left:83%;--c:#c084fc;--d:5.4s;--t:3.4s"></i>
+          <i style="left:91%;--c:#f43f5e;--d:7.2s;--t:0.9s"></i><i style="left:96%;--c:#facc15;--d:6s;--t:2.1s"></i>
+        </div>
+        <div class="menu-sign sway">
+          <h1 tabindex="-1" id="victory-heading" aria-label="Leyenda del Viejo Roble">
+            <span class="t1" aria-hidden="true">¡Leyenda!</span>
+            <span class="t2" aria-hidden="true">del Viejo Roble</span>
+          </h1>
+        </div>
+
+        <div class="gameover-body">
+          <div class="gameover-panel">
+            <p id="victory-text"></p>
+            <dl id="victory-stats"></dl>
+            <p id="victory-tip">Desbloqueaste el modo infinito: cada noche será más difícil que la anterior.</p>
+          </div>
+          <div class="gameover-buttons">
+            <button type="button" class="plaque p1" id="endless-btn">Seguir en modo infinito</button>
+            <button type="button" class="plaque p3" id="victory-menu-btn">Volver al menú</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANTALLA DE MEJORAS ROGUELIKE -->
+    <div role="dialog" aria-modal="true" aria-labelledby="upgrade-title" id="upgrade-screen" class="overlay hidden">
+      <h1 tabindex="-1" data-h="upgrade" id="upgrade-title">🌙 ¡Noche Superada!</h1>
+      <p class="subtitle" id="upgrade-subtitle">Gasta tu oro en mejoras permanentes para el resto de la partida</p>
+      <p class="shop-gold" id="shop-gold" role="status"></p>
+      <div class="cards-container" id="cards-container"></div>
+      <p class="shop-owned" id="shop-owned"></p>
+      <div class="shop-actions">
+        <button type="button" class="btn-secondary" id="shop-book-btn">📖 Recetas</button>
+        <button type="button" class="btn-secondary" id="shop-stats-btn">⬆️ Mejoras del tabernero</button>
+        <button type="button" class="btn-secondary" id="reroll-btn"></button>
+        <button type="button" class="btn-primary" id="shop-continue-btn">Continuar</button>
+      </div>
+    </div>
+
+    <!-- PANTALLA DE GAME OVER -->
+    <div role="dialog" aria-modal="true" aria-labelledby="gameover-heading" id="gameover-screen" class="overlay hidden">
+      <div id="gameover-stage">
+        <div class="menu-sign sway">
+          <h1 tabindex="-1" id="gameover-heading" aria-label="Cantina clausurada">
+            <span class="t1" aria-hidden="true">Cantina</span>
+            <span class="t2" aria-hidden="true">Clausurada</span>
+          </h1>
+        </div>
+
+        <div class="gameover-body">
+          <div class="gameover-panel">
+            <p id="gameover-reason">La reputación cayó al 0% por demasiados disturbios.</p>
+            <dl id="gameover-stats"></dl>
+            <p id="gameover-tip"></p>
+          </div>
+          <div class="gameover-buttons">
+            <button type="button" class="plaque p1" id="restart-btn">Reintentar esta noche</button>
+            <button type="button" class="plaque p3" id="gameover-menu-btn">Volver al menú</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="action-panel" class="hidden" aria-label="Botones de acción">
+    <p id="hands-status"></p>
+    <div class="row" id="ingredient-buttons" role="group" aria-label="Tomar ingrediente"></div>
+    <div class="row" id="serve-buttons" role="group" aria-label="Servir y otras acciones"></div>
+  </section>
+
+  <div id="announcer" class="sr-only" role="log" aria-live="polite"></div>
+
+  <script>
+    /**
+     * AJUSTES Y ACCESIBILIDAD (guardados en el navegador)
+     */
+    const SETTINGS_KEY = 'cantina_ajustes';
+    const reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const moreContrast = !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches);
+    const DEFAULT_SETTINGS = {
+      textScale: '1', contrast: moreContrast, letters: true, alwaysHints: false, calm: reducedMotion, controlsHint: true,
+      volume: 100, music: true, ambience: true, captions: false, panel: false, shortcuts: true, patience: '1', noClock: false
+    };
+
+    function loadSettings() {
+      try {
+        return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) };
+      } catch (e) {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    const settings = loadSettings();
+
+    let captionTimer = null;
+    function showCaption(text) {
+      if (!settings.captions) return;
+      const el = document.getElementById('captions');
+      el.textContent = `[${text}]`;
+      clearTimeout(captionTimer);
+      captionTimer = setTimeout(() => { el.textContent = ''; }, 2500);
+    }
+
+    // Mensajes para lectores de pantalla
+    function announce(text) {
+      const log = document.getElementById('announcer');
+      const line = document.createElement('div');
+      line.textContent = text.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim();
+      log.appendChild(line);
+      while (log.children.length > 6) log.firstChild.remove();
+    }
+
+    function font(px, bold = false) {
+      const scale = Math.min(1.25, Number(settings.textScale));
+      return `${bold ? 'bold ' : ''}${px * scale}px sans-serif`;
+    }
+
+    /**
+     * ============================================================================
+     * 1. MOTOR DE AUDIO SINTETIZADO (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
+     * ============================================================================
+     */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.out = this.ctx.createGain();
+          this.out.connect(this.ctx.destination);
+        }
+        this.out.gain.value = settings.volume / 100;
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      // Sonido cristalino de botella / servir líquido
+      playBottle(pitch = 520) {
+        showCaption('Líquido al servir');
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.09);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+        osc.connect(gain);
+        gain.connect(this.out);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+
+      // Sonido metálico de monedas al cobrar
+      playCoin() {
+        showCaption('Monedas');
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [987.77, 1318.51].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.22, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.28);
+          osc.connect(gain);
+          gain.connect(this.out);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.28);
+        });
+      }
+
+      // Campana de barra / calma / fin de noche
+      playBell(freq = 1180) {
+        showCaption('Campana');
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [1, 2.02, 2.98].forEach((mult, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq * mult, now);
+          gain.gain.setValueAtTime(0.22 / (idx + 1), now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.75);
+          osc.connect(gain);
+          gain.connect(this.out);
+          osc.start(now);
+          osc.stop(now + 0.75);
+        });
+      }
+
+      // Golpe grave de pelea / error
+      playBrawl() {
+        showCaption('Golpe y gritos');
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.35);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.connect(gain);
+        gain.connect(this.out);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      }
+
+      // Voz de cada tipo de cliente (un balbuceo corto)
+      playVoice(pitch = 200) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [1, 1.25, 1.1].forEach((mult, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(pitch * mult, now + i * 0.07);
+          gain.gain.setValueAtTime(0.06, now + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.06);
+          osc.connect(gain);
+          gain.connect(this.out);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.07);
+        });
+      }
+
+      playMeow() {
+        showCaption('Miau');
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.linearRampToValueAtTime(880, now + 0.18);
+        osc.frequency.linearRampToValueAtTime(480, now + 0.5);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+        osc.connect(gain);
+        gain.connect(this.out);
+        osc.start(now);
+        osc.stop(now + 0.55);
+      }
+
+      // Murmullo de la gente, chisporroteo de la chimenea y un laúd suave
+      startAmbience() {
+        this.init();
+        if (this.noise) return;
+        const rate = this.ctx.sampleRate;
+        this.noise = this.ctx.createBuffer(1, rate * 2, rate);
+        const data = this.noise.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noise;
+        src.loop = true;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 360;
+        filter.Q.value = 0.6;
+        this.murmur = this.ctx.createGain();
+        this.murmur.gain.value = 0;
+        src.connect(filter);
+        filter.connect(this.murmur);
+        this.murmur.connect(this.out);
+        src.start();
+
+        this.nextNote = 0;
+        this.step = 0;
+        setInterval(() => this.ambienceTick(), 100);
+      }
+
+      ambienceTick() {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const live = state.screen === 'PLAYING' && !modal && !this.muted;
+
+        const crowd = state.customers.filter(c => c.state === 'SEATED').length;
+        this.murmur.gain.setTargetAtTime(live && settings.ambience ? 0.02 + crowd * 0.006 : 0, now, 0.4);
+
+        if (live && settings.ambience && Math.random() < 0.3) {
+          const burst = this.ctx.createBufferSource();
+          burst.buffer = this.noise;
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 2200;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.02 + Math.random() * 0.03, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          burst.connect(hp);
+          hp.connect(gain);
+          gain.connect(this.out);
+          burst.start(now, Math.random() * 1.5, 0.05);
+        }
+
+        if (!(live && settings.music)) { this.nextNote = now; return; }
+        const beat = 60 / Math.min(124, 70 + state.night * 7);
+        if (this.nextNote < now) this.nextNote = now + 0.05;
+        while (this.nextNote < now + 0.25) {
+          this.playLute(this.nextNote);
+          this.nextNote += beat / 2;
+        }
+      }
+
+      playLute(at) {
+        const scale = [146.83, 164.81, 174.61, 196, 220, 233.08, 261.63, 293.66, 329.63, 349.23, 392, 440];
+        const tunes = [
+          [4, 7, 9, 7, 6, 4, 3, 4, 4, 7, 9, 10, 9, 7, 6, 3],
+          [7, -1, 9, 7, 6, 7, 4, -1, 3, 4, 6, -1, 7, 6, 4, 3]
+        ];
+        const tune = tunes[state.night % 2];
+        const note = tune[this.step % tune.length];
+        const accent = this.step % 8 === 0;
+        this.step++;
+        if (accent) this.pluck(scale[0], at, 0.07, 0.9);
+        if (note < 0) return;
+        this.pluck(scale[note], at, 0.05, 0.45);
+      }
+
+      pluck(freq, at, vol, len) {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const lp = this.ctx.createBiquadFilter();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, at);
+        lp.type = 'lowpass';
+        lp.frequency.value = 1800;
+        gain.gain.setValueAtTime(vol, at);
+        gain.gain.exponentialRampToValueAtTime(0.001, at + len);
+        osc.connect(lp);
+        lp.connect(gain);
+        gain.connect(this.out);
+        osc.start(at);
+        osc.stop(at + len + 0.05);
+      }
+
+      // Descarte en basura
+      playTrash() {
+        showCaption('Vaso a la basura');
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain);
+        gain.connect(this.out);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /**
+     * ============================================================================
+     * 2. CONFIGURACIÓN DEL ESCENARIO, INGREDIENTES, RECETAS Y MEJORAS
+     * ============================================================================
+     */
+    const CANVAS_W = 1000;
+    const CANVAS_H = 600;
+
+    // 7 ingredientes en la estantería izquierda; "level" = noche en que se desbloquea
+    const BOTTLES = [
+      { id: 'beer',  short: 'Ce', name: 'Cerveza', color: '#f59e0b', dark: '#92400e', icon: '🍺', x: 75, y: 94,  pitch: 440, level: 1 },
+      { id: 'liquor',short: 'Lc', name: 'Licor',   color: '#ef4444', dark: '#991b1b', icon: '🍷', x: 75, y: 168, pitch: 500, level: 1 },
+      { id: 'soda',  short: 'So', name: 'Soda',    color: '#06b6d4', dark: '#155e75', icon: '🫧', x: 75, y: 242, pitch: 560, level: 2 },
+      { id: 'lemon', short: 'Li', name: 'Limón',   color: '#facc15', dark: '#854d0e', icon: '🍋', x: 75, y: 316, pitch: 620, level: 1 },
+      { id: 'ice',   short: 'Hi', name: 'Hielo',   color: '#f8fafc', dark: '#64748b', icon: '🧊', x: 75, y: 390, pitch: 780, level: 1 },
+      { id: 'mint',  short: 'Me', name: 'Menta',   color: '#22c55e', dark: '#166534', icon: '🌱', x: 75, y: 464, pitch: 690, level: 4 },
+      { id: 'honey', short: 'Mi', name: 'Miel',    color: '#d97706', dark: '#78350f', icon: '🐝', x: 75, y: 538, pitch: 380, level: 5 }
+    ];
+
+    // Recetario completo. El orden de los ingredientes no importa.
+    const RECIPES = [
+      { id: 'jarra_dorada',  level: 1, name: 'Jarra Dorada',      ingredients: ['beer'], price: 15, icon: '🍺', desc: 'La de siempre. Sale en un segundo.' },
+      { id: 'clara_citrica', level: 1, name: 'Clara Cítrica',     ingredients: ['beer', 'lemon'], price: 24, icon: '🍋', desc: 'Cerveza con un toque ácido para el calor.' },
+      { id: 'cuba_fuego',    level: 1, name: 'Fuego Rojo',        ingredients: ['liquor', 'ice'], price: 24, icon: '🥃', desc: 'Licor fuerte sobre hielo.' },
+      { id: 'limonada',      level: 2, name: 'Limonada Fresca',   ingredients: ['soda', 'lemon'], price: 22, icon: '🥤', desc: 'Para quien todavía tiene que cabalgar.' },
+      { id: 'chispa_roja',   level: 2, name: 'Chispa Roja',       ingredients: ['liquor', 'soda'], price: 25, icon: '🍷', desc: 'Licor con burbujas.' },
+      { id: 'laguna_azul',   level: 3, name: 'Laguna Azul',       ingredients: ['liquor', 'soda', 'ice'], price: 35, icon: '🍹', desc: 'El favorito de los viajeros.' },
+      { id: 'tonico_fresco', level: 3, name: 'Tónico Real',       ingredients: ['soda', 'lemon', 'ice'], price: 32, icon: '🍸', desc: 'Receta que dicen que probó un rey.' },
+      { id: 'agua_bosque',   level: 4, name: 'Agua del Bosque',   ingredients: ['soda', 'mint', 'ice'], price: 34, icon: '🍃', desc: 'Sabe a mañana de montaña.' },
+      { id: 'mojito_roble',  level: 4, name: 'Mojito del Roble',  ingredients: ['liquor', 'mint', 'soda', 'ice'], price: 46, icon: '🌿', desc: 'Cuatro ingredientes y buena propina.' },
+      { id: 'hidromiel',     level: 5, name: 'Hidromiel',         ingredients: ['beer', 'honey'], price: 30, icon: '🍯', desc: 'La bebida de los viejos guerreros.' },
+      { id: 'abrazo_abuelo', level: 5, name: 'Abrazo del Abuelo', ingredients: ['liquor', 'honey', 'lemon'], price: 40, icon: '🫖', desc: 'Cura el frío y casi todo lo demás.' },
+      { id: 'nectar_reina',  level: 6, name: 'Néctar de la Reina',ingredients: ['honey', 'lemon', 'mint', 'ice'], price: 50, icon: '👑', desc: 'El trago más caro de la casa.' },
+      { id: 'trueno_roble',  level: 6, name: 'Trueno del Roble',  ingredients: ['beer', 'liquor', 'honey'], price: 45, icon: '⚡', desc: 'Pocos piden un segundo.' }
+    ];
+
+    // Niveles: la paciencia (segundos de espera) va bajando noche a noche
+    const LEVELS = [
+      { name: 'El Aprendiz',          time: 90,  quota: 70,  patience: 75, spawn: 9.0, maxCustomers: 2,  maxGroup: 2, stoolPenalty: 6,  brawlPenalty: 10, showHints: true,  tip: 'Los clientes tienen muchísima paciencia. Aprende a mezclar sin prisa: abajo te diremos qué hacer.' },
+      { name: 'Las Primeras Rondas',  time: 90,  quota: 150, patience: 55, spawn: 7.5, maxCustomers: 4,  maxGroup: 2, stoolPenalty: 8,  brawlPenalty: 14, showHints: true,  tip: 'Llega la soda. Intenta cargar dos vasos antes de salir a las mesas.' },
+      { name: 'Noche de Mercado',     time: 90,  quota: 230, patience: 44, spawn: 6.5, maxCustomers: 6,  maxGroup: 3, stoolPenalty: 10, brawlPenalty: 18, showHints: true,  tip: 'Tragos de tres ingredientes y grupos más grandes.' },
+      { name: 'Los Leñadores',        time: 90,  quota: 270, patience: 38, spawn: 6.0, maxCustomers: 8,  maxGroup: 3, stoolPenalty: 12, brawlPenalty: 22, showHints: false, tip: 'Llega la menta. Ya no verás los ingredientes sobre cada cliente.' },
+      { name: 'Feria de la Miel',     time: 90,  quota: 320, patience: 34, spawn: 5.5, maxCustomers: 8, maxGroup: 3, stoolPenalty: 12, brawlPenalty: 22, showHints: false, tip: 'Llega la miel. Mira los pedidos urgentes de arriba.' },
+      { name: 'La Gran Fiesta',       time: 100, quota: 380, patience: 31, spawn: 5.0, maxCustomers: 10, maxGroup: 4, stoolPenalty: 12, brawlPenalty: 22, showHints: false, tip: 'La última noche: salón lleno y el recetario completo.' }
+    ];
+
+    function getLevel(n) {
+      if (n <= LEVELS.length) return LEVELS[n - 1];
+      const extra = n - LEVELS.length; // Modo infinito
+      const last = LEVELS[LEVELS.length - 1];
+      return {
+        ...last,
+        name: `Noche Eterna ${extra}`,
+        quota: last.quota + extra * 40,
+        patience: Math.max(21, last.patience - extra * 1.5),
+        spawn: Math.max(3.2, last.spawn - extra * 0.2),
+        tip: 'Modo infinito: aguanta todo lo que puedas.'
+      };
+    }
+
+    // Taburetes de barra en x: 300, y: 220, 350, 480
+    const STOOLS_CONFIG = [
+      { id: 'stool_0', x: 300, y: 220 },
+      { id: 'stool_1', x: 300, y: 350 },
+      { id: 'stool_2', x: 300, y: 480 }
+    ];
+
+    // 4 Mesas redondas grandes en (560, 170), (810, 220), (590, 420) y (830, 450)
+    const TABLES_CONFIG = [
+      { id: 'table_0', x: 560, y: 200, radius: 44, seats: 3 },
+      { id: 'table_1', x: 810, y: 220, radius: 44, seats: 4 },
+      { id: 'table_2', x: 590, y: 420, radius: 44, seats: 4 },
+      { id: 'table_3', x: 830, y: 450, radius: 44, seats: 3 }
+    ];
+
+    // Bote de basura en esquina inferior del mostrador (y: 550)
+    const TRASH_CAN = { x: 235, y: 555, radius: 22 };
+
+    // Chimenea en la esquina superior derecha (es un obstáculo) y el gato de la casa
+    const FIREPLACE = { x: 870, y: 56, w: 105, h: 78 };
+    const CAT = { x: 915, y: 176 };
+    const WALL_BOTTOM = 92;
+    let animT = 0;
+
+    // Vaso mezclador permanente sobre el mostrador (para preparar tragos en la barra)
+    const MIXING_GLASS = { x: 235, y: 285, radius: 20 };
+
+    // Mejoras de fin de noche: pocas, poderosas y caras. Duran toda la partida.
+    const UPGRADES_POOL = [
+      {
+        id: 'fast_boots', icon: '👢', title: 'Botas de Siete Leguas',
+        desc: 'Velocidad de movimiento +40%.',
+        tag: 'Movilidad', cost: 150, max: 2,
+        apply: (state) => { state.player.speedMult *= 1.40; }
+      },
+      {
+        id: 'extra_tray', icon: '🍽️', title: 'Bandeja Extra',
+        desc: 'Un espacio de mano más: llevas más vasos por viaje (máximo 4).',
+        tag: 'Capacidad', cost: 180,
+        canAppear: (state) => state.player.maxHands < 4,
+        apply: (state) => { state.player.maxHands = Math.min(4, state.player.maxHands + 1); }
+      },
+      {
+        id: 'eternal_ice', icon: '❄️', title: 'Hielo Eterno',
+        desc: 'La paciencia de los clientes baja un 35% más lento.',
+        tag: 'Paciencia', cost: 160, max: 2,
+        apply: (state) => { state.modifiers.patienceDecayMult *= 0.65; }
+      },
+      {
+        id: 'swing_bar', icon: '🚪', title: 'Barra Abatible',
+        desc: 'Compuertas ocultas: cruzas el mostrador en cualquier punto.',
+        tag: 'Atajo', cost: 140,
+        canAppear: (state) => !state.modifiers.canCrossCounter,
+        apply: (state) => { state.modifiers.canCrossCounter = true; }
+      },
+      {
+        id: 'generous_tips', icon: '💰', title: 'Propinas de Oro',
+        desc: 'Cada trago paga +50% de oro.',
+        tag: 'Economía', cost: 150, max: 2,
+        apply: (state) => { state.modifiers.tipMult *= 1.50; }
+      },
+      {
+        id: 'calm_bell', icon: '🔔', title: 'Campanas de Calma',
+        desc: 'Ganas 2 campanas (tecla Q o clic en el HUD): detienen peleas y calman todas las mesas.',
+        tag: 'Habilidad Activa', cost: 220, max: 2,
+        apply: (state) => { state.bellCharges += 2; }
+      },
+      {
+        id: 'oak_blessing', icon: '🌳', title: 'Bendición del Roble',
+        desc: 'Pierdes un 40% menos de reputación por peleas y clientes que se marchan.',
+        tag: 'Protección', cost: 170, max: 2,
+        apply: (state) => { state.modifiers.repLossMult = (state.modifiers.repLossMult ?? 1) * 0.60; }
+      }
+    ];
+
+    // Mejoras por niveles del menú del juego: baratas, graduales, se compran en plena noche
+    const STAT_UPGRADES = [
+      { id: 'speed', icon: '👟', title: 'Pies ligeros', per: 'Cada nivel: +6% de velocidad', max: 5,
+        costs: [30, 45, 70, 100, 140], apply: (s) => { s.player.speedMult *= 1.06; } },
+      { id: 'patience', icon: '🧘', title: 'Trato amable', per: 'Cada nivel: los clientes se impacientan un 7% más lento', max: 5,
+        costs: [40, 60, 90, 130, 180], apply: (s) => { s.modifiers.patienceDecayMult *= 0.93; } },
+      { id: 'tips', icon: '🪙', title: 'Buena conversación', per: 'Cada nivel: +7% de propinas', max: 5,
+        costs: [35, 55, 80, 115, 160], apply: (s) => { s.modifiers.tipMult *= 1.07; } },
+      { id: 'fame', icon: '🏅', title: 'Buena fama', per: 'Cada nivel: pierdes un 8% menos de reputación', max: 4,
+        costs: [40, 65, 100, 150], apply: (s) => { s.modifiers.repLossMult = (s.modifiers.repLossMult ?? 1) * 0.92; } }
+    ];
+
+    const recipeCost = (r) => Math.round(r.price * 2 / 5) * 5;
+
+    /**
+     * ============================================================================
+     * 3. ESTADO GLOBAL DEL JUEGO
+     * ============================================================================
+     */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const state = {
+      screen: 'START', // START, INTRO, PLAYING, PAUSED, UPGRADE, VICTORY, GAMEOVER
+      night: 1,
+      levelMoney: 0,
+      snapshot: null,
+      timeLeft: 60,
+      money: 0,
+      quota: 90,
+      reputation: 100,
+      totalServed: 0,
+      bellCharges: 0,
+      owned: {},
+      lv: {},
+      recipes: {},
+
+      modifiers: {
+        patienceDecayMult: 1.0,
+        canCrossCounter: false,
+        tipMult: 1.0
+      },
+
+      player: {
+        x: 180,
+        y: 320,
+        radius: 17,
+        baseSpeed: 235,
+        speedMult: 1.0,
+        maxHands: 2,
+        hands: [], // Cada elemento es un vaso: { ingredients: ['beer', ...] }
+        target: null, // { x, y, onArrive: fn }
+        facing: 0,
+        walkBob: 0
+      },
+
+      counterGlass: {
+        ingredients: [] // Vaso de mezcla sobre la barra
+      },
+
+      stools: [],
+      tables: [],
+      customers: [], // Entidades clientes (caminando o sentados)
+      particles: [],
+      floatingTexts: [],
+
+      spawnTimer: 2.0,
+      shakeTimer: 0
+    };
+
+    const keys = {};
+
+    /**
+     * ============================================================================
+     * 4. INICIALIZACIÓN Y GESTIÓN DE RONDAS
+     * ============================================================================
+     */
+    function initEntitiesForNight() {
+      const lv = getLevel(state.night);
+      state.timeLeft = lv.time;
+      state.quota = lv.quota;
+      state.levelMoney = 0;
+      state.reputation = 100;
+      state.shakeTimer = 0;
+      state.catWake = 0;
+      state.particles = [];
+      state.floatingTexts = [];
+      state.spawnTimer = 1.2;
+      state.customers = [];
+      state.counterGlass.ingredients = [];
+      state.player.hands = [];
+      state.player.target = null;
+      state.player.x = 180;
+      state.player.y = 320;
+
+      // Inicializar taburetes
+      state.stools = STOOLS_CONFIG.map(s => ({
+        ...s,
+        occupant: null
+      }));
+
+      // Inicializar mesas con posiciones de sillas alrededor
+      state.tables = TABLES_CONFIG.map(t => {
+        const chairs = [];
+        for (let i = 0; i < t.seats; i++) {
+          const angle = (Math.PI * 2 * i) / t.seats - Math.PI / 4;
+          chairs.push({
+            index: i,
+            x: t.x + Math.cos(angle) * (t.radius + 22),
+            y: t.y + Math.sin(angle) * (t.radius + 22),
+            angle,
+            occupant: null
+          });
+        }
+        return {
+          ...t,
+          chairs,
+          brawling: false,
+          brawlTimer: 0
+        };
+      });
+    }
+
+    const OVERLAYS = ['start', 'intro', 'book', 'upgrades', 'help', 'settings', 'pause', 'upgrade', 'victory', 'gameover'];
+
+    let screenOverlay = 'start'; // pantalla del juego
+    let modal = null;            // 'book' o 'settings', por encima de lo demás
+    let modalReturn = null;      // dónde estaba el foco antes de abrirlo
+
+    function showOverlay(name) {
+      screenOverlay = name;
+      modal = null;
+      syncOverlays();
+    }
+
+    // Muestra solo la pantalla de arriba, bloquea el resto y mueve el foco
+    function syncOverlays(focusTarget = null) {
+      const top = modal || screenOverlay;
+      OVERLAYS.forEach(id => {
+        const el = document.getElementById(`${id}-screen`);
+        el.classList.toggle('hidden', id !== top);
+      });
+      for (const el of document.querySelectorAll('#gameCanvas, #hud-buttons, #action-panel')) {
+        el.inert = !!top;
+      }
+      for (const k in keys) keys[k] = false;
+      const target = focusTarget
+        || (top ? document.querySelector(`#${top}-screen h1`) : canvas);
+      target.focus({ preventScroll: true });
+    }
+
+    function openModal(name) {
+      if (modal === name) return;
+      if (!modal) modalReturn = document.activeElement;
+      hideControlsHint();
+      if (name === 'book') buildRecipeBook();
+      if (name === 'upgrades') buildStatMenu();
+      modal = name;
+      syncOverlays();
+    }
+
+    function closeModal() {
+      if (!modal) return;
+      modal = null;
+      const back = modalReturn && modalReturn.isConnected && modalReturn !== document.body ? modalReturn : null;
+      syncOverlays();
+      if (back) back.focus({ preventScroll: true });
+      if (state.screen === 'UPGRADE') renderShop();
+    }
+
+    // Progreso guardado en el navegador: noche más alta alcanzada y estrellas
+    const SAVE_KEY = 'cantina_viejo_roble';
+
+    function loadProgress() {
+      try {
+        const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (d && d.unlocked) return { unlocked: d.unlocked, stars: d.stars || {} };
+      } catch (e) { /* sin guardado disponible */ }
+      return { unlocked: 1, stars: {} };
+    }
+
+    const progress = loadProgress();
+
+    function saveProgress() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch (e) { /* ignorar */ }
+    }
+
+    function starsFor(money, quota) {
+      if (money >= quota * 1.6) return 3;
+      if (money >= quota * 1.3) return 2;
+      return 1;
+    }
+
+    function goToMenu() {
+      hideControlsHint();
+      state.screen = 'START';
+      state.night = 1;
+      initEntitiesForNight();
+      buildLevelButtons();
+      showOverlay('start');
+    }
+
+    function startNewGame(level = 1) {
+      sfx.init();
+      state.money = 0;
+      state.totalServed = 0;
+      state.bellCharges = 0;
+      state.owned = {};
+      state.lv = {};
+      // Las recetas de la noche 1 son gratis; las demás se compran. Si empiezas en una noche avanzada, ya las conoces.
+      state.recipes = {};
+      RECIPES.forEach(r => { if (r.level <= level) state.recipes[r.id] = true; });
+      state.modifiers = {
+        patienceDecayMult: 1.0,
+        canCrossCounter: false,
+        tipMult: 1.0,
+        repLossMult: 1.0
+      };
+      state.player.speedMult = 1.0;
+      state.player.maxHands = 2;
+      openIntro(level);
+    }
+
+    function openIntro(level) {
+      hideControlsHint();
+      state.night = level;
+      initEntitiesForNight();
+      state.screen = 'INTRO';
+
+      // Copia para poder reintentar la noche con las mismas mejoras
+      state.snapshot = {
+        money: state.money,
+        totalServed: state.totalServed,
+        bellCharges: state.bellCharges,
+        owned: { ...state.owned },
+        lv: { ...state.lv },
+        recipes: { ...state.recipes },
+        modifiers: { ...state.modifiers },
+        speedMult: state.player.speedMult,
+        maxHands: state.player.maxHands
+      };
+
+      const lv = getLevel(level);
+      document.getElementById('intro-title').textContent = `🌙 Noche ${level}: ${lv.name}`;
+      document.getElementById('intro-subtitle').textContent = lv.tip;
+      document.getElementById('intro-stats').innerHTML =
+        `⏳ Paciencia: <b>${lv.patience}s</b> &nbsp; ⏱️ Duración: <b>${lv.time}s</b> &nbsp; 💰 Cuota: <b>$${lv.quota}</b>`;
+
+      const list = document.getElementById('intro-recipes');
+      list.innerHTML = '';
+      RECIPES.filter(r => r.level === level).forEach(r => {
+        const pill = document.createElement('div');
+        pill.className = 'recipe-pill';
+        const owned = state.recipes[r.id];
+        pill.innerHTML = `<b>${owned ? '¡Nueva!' : '🛒 En venta:'} ${r.icon} ${r.name}:</b> <span>${ingredientText(r)}</span> <b style="color:#fbbf24;">(paga $${r.price}${owned ? '' : ' · cuesta $' + recipeCost(r) + ' en el recetario'})</b>`;
+        list.appendChild(pill);
+      });
+
+      CUSTOMER_TYPES.filter(t => t.level === level).forEach(t => {
+        const pill = document.createElement('div');
+        pill.className = 'recipe-pill';
+        pill.innerHTML = `<b>${t.icon} Llega: ${t.label}</b> <span>${t.blurb}</span>`;
+        list.appendChild(pill);
+      });
+
+      showOverlay('intro');
+    }
+
+    let hintTimer = null;
+    function hideControlsHint() {
+      clearTimeout(hintTimer);
+      document.getElementById('controls-hint').classList.remove('show');
+    }
+    function showControlsHint() {
+      if (!settings.controlsHint) return;
+      const el = document.getElementById('controls-hint');
+      const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+      el.innerHTML = touch ? `
+        <div class="hint-title">👆 Así se juega</div>
+        <div><b>Toca</b> una botella, una mesa o la barra y el tabernero camina hasta allí y actúa.</div>
+        <div><b>Toca</b> el suelo para moverte. Toca al gato para acariciarlo.</div>` : `
+        <div class="hint-title">🎮 Así se juega</div>
+        <div><b>Moverte:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas</div>
+        <div><b>Actuar:</b> <kbd>Espacio</kbd> junto a una botella, mesa o barra</div>
+        <div><b>Con el ratón:</b> haz clic y el tabernero camina hasta allí</div>`;
+      void el.offsetWidth;
+      el.classList.add('show');
+      announce('Controles: muévete con W A S D o las flechas, actúa con Espacio o con clic.');
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(hideControlsHint, 6000);
+    }
+
+    function beginNight() {
+      sfx.init();
+      showControlsHint();
+      sfx.startAmbience();
+      sfx.playBell(1080);
+      state.screen = 'PLAYING';
+      showOverlay(null);
+    }
+
+    function retryNight() {
+      hideControlsHint();
+      const s = state.snapshot;
+      state.money = s.money;
+      state.totalServed = s.totalServed;
+      state.bellCharges = s.bellCharges;
+      state.owned = { ...s.owned };
+      state.lv = { ...s.lv };
+      state.recipes = { ...s.recipes };
+      state.modifiers = { ...s.modifiers };
+      state.player.speedMult = s.speedMult;
+      state.player.maxHands = s.maxHands;
+      openIntro(state.night);
+    }
+
+    function finishNight() {
+      const stars = starsFor(state.levelMoney, state.quota);
+      if (state.night <= LEVELS.length) {
+        progress.stars[state.night] = Math.max(stars, progress.stars[state.night] || 0);
+        progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, state.night + 1));
+        saveProgress();
+      }
+
+      if (state.night === LEVELS.length) {
+        state.screen = 'VICTORY';
+        hideControlsHint();
+        sfx.playBell(1500);
+        const totalStars = Object.values(progress.stars).reduce((a, b) => a + b, 0);
+        document.getElementById('victory-text').textContent =
+          `¡Superaste las ${LEVELS.length} noches! La Cantina del Viejo Roble ya es una leyenda.`;
+        document.getElementById('victory-stats').innerHTML = [
+          ['🌙 Noches superadas', LEVELS.length],
+          ['⭐ Estrellas conseguidas', `${totalStars} de ${LEVELS.length * 3}`],
+          ['🍹 Tragos servidos', state.totalServed],
+          ['🪙 Oro acumulado', `$${state.money}`]
+        ].map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('');
+        showOverlay('victory');
+      } else {
+        openUpgradeScreen();
+      }
+    }
+
+    // ---- Tienda: las mejoras cuestan oro y duran toda la partida ----
+    let shop = { slots: [], rerolls: 0 };
+
+    const upgradePrice = (u) => Math.round(u.cost * (1 + 0.5 * (state.owned[u.id] || 0)) / 5) * 5;
+    const rerollPrice = () => 20 + 15 * shop.rerolls;
+    const canBuy = (u) => state.money >= upgradePrice(u);
+
+    function shopPool() {
+      return UPGRADES_POOL.filter(u =>
+        (state.owned[u.id] || 0) < (u.max || 1) && (!u.canAppear || u.canAppear(state)));
+    }
+
+    function drawOffer(count, avoid) {
+      const pool = shopPool();
+      const fresh = pool.filter(u => !avoid.includes(u.id));
+      const picks = [...fresh].sort(() => Math.random() - 0.5);
+      // Si no alcanzan las nuevas, se completa con las que ya se habían visto
+      const rest = pool.filter(u => avoid.includes(u.id) && !picks.includes(u)).sort(() => Math.random() - 0.5);
+      return [...picks, ...rest].slice(0, count);
+    }
+
+    function openUpgradeScreen() {
+      state.screen = 'UPGRADE';
+      hideControlsHint();
+      sfx.playBell(1320);
+      shop = { slots: drawOffer(3, []).map(u => ({ id: u.id, bought: false })), rerolls: 0 };
+
+      const stars = '⭐'.repeat(starsFor(state.levelMoney, state.quota));
+      document.getElementById('upgrade-title').textContent = `🌙 ¡Noche ${state.night} Completada! ${stars}`;
+      document.getElementById('upgrade-subtitle').textContent =
+        `Recaudaste $${state.levelMoney} (cuota $${state.quota}). Estas mejoras son poderosas y duran toda la partida.`;
+      document.getElementById('shop-continue-btn').textContent = `Continuar a la Noche ${state.night + 1}`;
+      renderShop();
+      showOverlay('upgrade');
+    }
+
+    function renderShop(focusSlot = null) {
+      document.getElementById('shop-gold').textContent = `🪙 Tu oro: $${state.money}`;
+      const container = document.getElementById('cards-container');
+      container.innerHTML = '';
+
+      shop.slots.forEach((slot, i) => {
+        const upg = UPGRADES_POOL.find(u => u.id === slot.id);
+        const price = upgradePrice(upg);
+        const cant = !slot.bought && !canBuy(upg);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'upgrade-card' + (slot.bought ? ' bought' : '') + (cant ? ' cant' : '');
+        if (slot.bought || cant) card.setAttribute('aria-disabled', 'true');
+        const owned = state.owned[upg.id] || 0;
+        const label = slot.bought ? '✔ Comprada' : cant ? `🪙 $${price} — te faltan $${price - state.money}` : `🪙 $${price}`;
+        card.setAttribute('aria-label',
+          `${upg.title}. ${upg.desc} ${slot.bought ? 'Comprada.' : `Cuesta ${price} de oro.` + (cant ? ` Te faltan ${price - state.money}.` : '')}`);
+        card.innerHTML = `
+          <span>
+            <span class="upgrade-icon" aria-hidden="true">${upg.icon}</span>
+            <span class="upgrade-title">${upg.title}${owned && !slot.bought ? ` (tienes ${owned})` : ''}</span>
+            <span class="upgrade-desc">${upg.desc}</span>
+          </span>
+          <span><span class="upgrade-badge">${upg.tag}</span><br><span class="upgrade-price">${label}</span></span>
+        `;
+        card.onclick = () => {
+          if (slot.bought) return;
+          if (!canBuy(upg)) { sfx.playBell(300); announce(`No te alcanza el oro para ${upg.title}.`); return; }
+          state.money -= price;
+          state.owned[upg.id] = (state.owned[upg.id] || 0) + 1;
+          upg.apply(state);
+          slot.bought = true;
+          sfx.playBell(1500);
+          announce(`Compraste ${upg.title} por ${price} de oro. Te quedan ${state.money}.`);
+          renderShop(i);
+        };
+        container.appendChild(card);
+      });
+
+      const owned = UPGRADES_POOL.filter(u => state.owned[u.id])
+        .map(u => `${u.icon} ${u.title}${state.owned[u.id] > 1 ? ' ×' + state.owned[u.id] : ''}`);
+      document.getElementById('shop-owned').textContent =
+        owned.length ? `Tus mejoras: ${owned.join(' · ')}` : 'Aún no tienes mejoras.';
+
+      const rr = document.getElementById('reroll-btn');
+      const open = shop.slots.filter(x => !x.bought).length;
+      const cost = rerollPrice();
+      rr.textContent = `🎲 Cambiar opciones ($${cost})`;
+      const blocked = state.money < cost || open === 0 || shopPool().length === 0;
+      rr.setAttribute('aria-disabled', blocked ? 'true' : 'false');
+      rr.title = state.money < cost ? `Te faltan $${cost - state.money}` : '';
+
+      if (focusSlot !== null) {
+        const cards = container.querySelectorAll('.upgrade-card');
+        (cards[focusSlot] || document.getElementById('shop-continue-btn')).focus();
+      }
+    }
+
+    function rerollShop() {
+      const cost = rerollPrice();
+      const open = shop.slots.filter(x => !x.bought);
+      if (state.money < cost) { announce(`Te faltan ${cost - state.money} de oro para cambiar las opciones.`); return; }
+      if (!open.length) return;
+      const keep = shop.slots.filter(x => x.bought).map(x => x.id);
+      const seen = shop.slots.map(x => x.id);
+      const fresh = drawOffer(open.length, [...seen, ...keep].filter((v, i, a) => a.indexOf(v) === i))
+        .filter(u => !keep.includes(u.id));
+      if (!fresh.length) { announce('No quedan más mejoras distintas.'); return; }
+      state.money -= cost;
+      shop.rerolls++;
+      let k = 0;
+      shop.slots = shop.slots.map(x => x.bought || !fresh[k] ? x : { id: fresh[k++].id, bought: false });
+      announce(`Opciones cambiadas por ${cost} de oro. Te quedan ${state.money}.`);
+      renderShop();
+      document.getElementById('reroll-btn').focus();
+    }
+
+    function triggerGameOver(reason) {
+      state.screen = 'GAMEOVER';
+      hideControlsHint();
+      sfx.playBrawl();
+      document.getElementById('gameover-reason').textContent = reason;
+      const rows = [
+        ['🌙 Noche en que caíste', state.night],
+        ['💰 Recaudado esta noche', `$${state.levelMoney} de $${state.quota}`],
+        ['🍹 Tragos servidos', state.totalServed],
+        ['🪙 Oro acumulado', `$${state.money}`]
+      ];
+      document.getElementById('gameover-stats').innerHTML =
+        rows.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('');
+      const tips = [
+        'Consejo: toma los pedidos con el anillo en rojo primero.',
+        'Consejo: lleva dos vasos a la vez para ahorrar viajes.',
+        'Consejo: una mesa en pelea no paga; límpiala antes de que crezca el problema.',
+        'Consejo: el recetario (R) muestra todos los ingredientes.',
+        'Consejo: las mejoras de Hielo Eterno y Botas Rápidas dan más margen.',
+        'Consejo: en Ajustes puedes dar más paciencia a los clientes.'
+      ];
+      document.getElementById('gameover-tip').textContent = pick(tips);
+      showOverlay('gameover');
+    }
+
+    /**
+     * ============================================================================
+     * 5. LÓGICA DE CLIENTES, GRUPOS, PACIENCIA Y PELEAS
+     * ============================================================================
+     */
+    const CUSTOMER_COLORS = ['#60a5fa', '#f472b6', '#a78bfa', '#fb923c', '#38bdf8', '#e879f9'];
+
+    function unlockedRecipes() {
+      const owned = RECIPES.filter(r => state.recipes[r.id]);
+      return owned.length ? owned : RECIPES.filter(r => r.level === 1);
+    }
+
+    // Cada tipo de cliente se ve, habla y se comporta distinto
+    const CUSTOMER_TYPES = [
+      { id: 'abuela', level: 1, icon: '👵', label: 'Abuela', names: ['Hilda', 'Berta', 'Rosa'],
+        blurb: 'muy paciente, propina modesta', skin: '#f3d2b3', body: '#be7a9c', hair: '#e5e7eb',
+        hat: 'bun', glasses: true, patience: 1.4, tip: 0.9, voice: 300,
+        greet: ['Con calma, hijo.', 'Lo de siempre, querido.', '¿Hay sopa también?'],
+        thanks: ['Qué amable.', 'Dios te bendiga.'], angry: ['¡En mis tiempos era mejor!', '¡Qué falta de respeto!'] },
+      { id: 'lenador', level: 1, icon: '🪓', label: 'Leñador', names: ['Roco', 'Ulf', 'Brenda'],
+        blurb: 'ni prisa ni sorpresas', skin: '#e8b48a', body: '#b91c1c', hair: '#6b3410',
+        hat: 'cap', hatColor: '#991b1b', beard: 'full', plaid: true, patience: 1.0, tip: 1.0, voice: 170,
+        greet: ['Un trago tras el hacha.', '¡Sed de bosque!', 'Se me secó la garganta.'],
+        thanks: ['¡Así se hace!', 'Buen trago, viejo.'], angry: ['¡Me voy a talar!', '¡Qué tardanza!'] },
+      { id: 'bardo', level: 1, icon: '🎶', label: 'Bardo', names: ['Lira', 'Fígaro', 'Aria'],
+        blurb: 'deja buenas propinas y canta', skin: '#f1c9a0', body: '#7e22ce', hair: '#78350f', longHair: true,
+        hat: 'feather', hatColor: '#6d28d9', patience: 1.0, tip: 1.25, voice: 420,
+        greet: ['¿Un trago para la inspiración?', 'Ya compuse tu canción…', '¡Una ronda y te dedico un verso!'],
+        thanks: ['¡Compondré una balada!', '♪ Oh, taberna querida ♪'], angry: ['¡Esto no rima!', 'Qué final tan triste…'] },
+      { id: 'enano', level: 2, icon: '⛏️', label: 'Enano', names: ['Borin', 'Dorna', 'Thrain'],
+        blurb: 'impaciente, pero paga muy bien', skin: '#e0a37a', body: '#7c4a2d', hair: '#c2410c',
+        hat: 'helm', beard: 'full', patience: 0.8, tip: 1.4, voice: 130,
+        greet: ['¡Algo fuerte, tabernero!', '¡Rápido, que tengo mina!', '¡Que sea doble!'],
+        thanks: ['¡Por mi barba!', '¡Así se bebe!'], angry: ['¡Esto es un insulto!', '¡Me vuelvo a la mina!'] },
+      { id: 'mercader', level: 3, icon: '💰', label: 'Mercader', names: ['Silas', 'Marta', 'Iván'],
+        blurb: 'la mejor propina, poco tiempo', skin: '#f0c49a', body: '#15803d', hair: '#292524',
+        hat: 'merchant', beard: 'stache', patience: 0.9, tip: 1.5, voice: 210,
+        greet: ['El tiempo es oro.', 'Tengo prisa, buen hombre.', 'Atiéndeme y habrá propina.'],
+        thanks: ['Buen negocio.', 'Un servicio de primera.'], angry: ['¡Pierdo dinero aquí!', '¡Qué mal negocio!'] },
+      { id: 'bruja', level: 4, icon: '🔮', label: 'Bruja', names: ['Morgana', 'Zelda', 'Circe'],
+        blurb: 'pide cosas raras, propina generosa', skin: '#a7d9a0', body: '#4c1d95', hair: '#1e1b4b', longHair: true,
+        hat: 'witch', hatColor: '#3b0764', patience: 1.0, tip: 1.2, voice: 260,
+        greet: ['Algo… misterioso.', 'Que burbujee, por favor.', 'Que sea de luna llena.'],
+        thanks: ['Deliciosa poción.', 'Te traerá suerte.'], angry: ['Te echaré mal de ojo.', '¡Ranas para ti!'] },
+      { id: 'pirata', level: 5, icon: '🏴‍☠️', label: 'Pirata', names: ['Vela', 'Barbanegra', 'Anne'],
+        blurb: 'exigente, buenas propinas', skin: '#d9a77c', body: '#1e3a5f', hair: '#1c1917',
+        hat: 'tricorn', patch: true, beard: 'stache', patience: 0.9, tip: 1.3, voice: 190,
+        greet: ['¡Ron, grumete!', '¡Tierra a la vista… y sed!', 'Sirve antes de que zarpe.'],
+        thanks: ['¡Arrr, bien servido!', '¡Por mil mareas!'], angry: ['¡Al agua con él!', '¡Zarpo sin pagar!'] }
+    ];
+
+    const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+    function pickType() {
+      return pick(CUSTOMER_TYPES.filter(t => t.level <= state.night));
+    }
+
+    function say(c, text, voice = false) {
+      c.say = { text, t: 2.8 };
+      if (voice) sfx.playVoice(c.type.voice);
+      return c.say;
+    }
+
+    function petCat() {
+      state.catWake = 3;
+      sfx.playMeow();
+      addFloatingText(CAT.x, CAT.y - 30, '💗 Prrr…', '#f9a8d4');
+      spawnParticles(CAT.x, CAT.y - 10, '#f9a8d4', 8);
+    }
+
+    function pickRecipeForNight() {
+      const pool = [];
+      for (const r of unlockedRecipes()) {
+        pool.push(r);
+        if (r.level === state.night && state.night > 1) pool.push(r); // las nuevas salen más
+      }
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function spawnCustomerOrGroup() {
+      const lv = getLevel(state.night);
+      const active = state.customers.filter(c => c.state !== 'LEAVING').length;
+      const room = lv.maxCustomers - active;
+      if (room <= 0) return;
+
+      // Decidir si entra un cliente solo (taburete) o un grupo de 2-4 (mesa)
+      const freeStools = state.stools.filter(s => !s.occupant);
+      const freeTables = state.tables.filter(t => !t.brawling && t.chairs.every(c => !c.occupant));
+
+      const preferSolo = Math.random() < 0.45;
+
+      if ((preferSolo || room < 2) && freeStools.length > 0) {
+        const stool = freeStools[Math.floor(Math.random() * freeStools.length)];
+        createCustomer({
+          seatType: 'stool',
+          stool,
+          targetX: stool.x,
+          targetY: stool.y,
+          entryY: stool.y + (Math.random() * 40 - 20)
+        });
+      } else if (freeTables.length > 0 && room >= 2) {
+        const table = freeTables[Math.floor(Math.random() * freeTables.length)];
+        const wanted = 2 + Math.floor(Math.random() * (lv.maxGroup - 1));
+        const groupSize = Math.min(table.seats, wanted, room);
+        const chosenChairs = [...table.chairs].sort(() => Math.random() - 0.5).slice(0, groupSize);
+
+        chosenChairs.forEach((chair, idx) => {
+          createCustomer({
+            seatType: 'table',
+            table,
+            chair,
+            targetX: chair.x,
+            targetY: chair.y,
+            entryY: table.y + (idx - 1) * 26,
+            delay: idx * 0.28
+          });
+        });
+      } else if (freeStools.length > 0) {
+        const stool = freeStools[0];
+        createCustomer({
+          seatType: 'stool',
+          stool,
+          targetX: stool.x,
+          targetY: stool.y,
+          entryY: stool.y
+        });
+      }
+    }
+
+    function createCustomer({ seatType, stool = null, table = null, chair = null, targetX, targetY, entryY, delay = 0 }) {
+      const recipe = pickRecipeForNight();
+      const type = pickType();
+      const maxPatience = getLevel(state.night).patience * type.patience;
+      const customer = {
+        id: Math.random().toString(36).slice(2),
+        x: CANVAS_W + 30 + delay * 90,
+        y: Math.max(95, Math.min(545, entryY)),
+        targetX,
+        targetY,
+        seatType,
+        stool,
+        table,
+        chair,
+        state: 'ENTERING', // ENTERING, SEATED, LEAVING
+        recipe,
+        type,
+        name: pick(type.names),
+        say: null,
+        angry: false,
+        seed: Math.random() * 4,
+        patience: maxPatience,
+        maxPatience,
+        color: CUSTOMER_COLORS[Math.floor(Math.random() * CUSTOMER_COLORS.length)],
+        bob: Math.random() * Math.PI * 2
+      };
+
+      if (stool) stool.occupant = customer;
+      if (chair) chair.occupant = customer;
+      state.customers.push(customer);
+    }
+
+    function startTableBrawl(table) {
+      if (table.brawling) return;
+      table.brawling = true;
+      table.brawlTimer = 0;
+      sfx.playBrawl();
+      state.shakeTimer = 0.45;
+
+      // Expulsar clientes de esa mesa
+      table.chairs.forEach(c => {
+        if (c.occupant) {
+          c.occupant.state = 'LEAVING';
+          c.occupant.angry = true;
+          say(c.occupant, pick(c.occupant.type.angry));
+          c.occupant.targetX = CANVAS_W + 50;
+          c.occupant = null;
+        }
+      });
+
+      // Penalizar reputación
+      const penalty = Math.max(1, Math.round(getLevel(state.night).brawlPenalty * (state.modifiers.repLossMult ?? 1)));
+      state.reputation = Math.max(0, state.reputation - penalty);
+      addFloatingText(table.x, table.y - 45, `💥 ¡PELEA! -${penalty}% Rep.`, '#ef4444');
+      spawnParticles(table.x, table.y, '#ef4444', 18);
+
+      if (state.reputation <= 0) {
+        triggerGameOver('Las peleas en el salón arruinaron la fama de tu cantina.');
+      }
+    }
+
+    function activateCalmBell() {
+      if (state.bellCharges <= 0 || state.screen !== 'PLAYING') return;
+      state.bellCharges -= 1;
+      sfx.playBell(1400);
+
+      // Calma peleas y restaura paciencia de todos los clientes
+      state.tables.forEach(t => {
+        if (t.brawling) {
+          t.brawling = false;
+          spawnParticles(t.x, t.y, '#fde047', 16);
+        }
+      });
+      state.customers.forEach(c => {
+        if (c.state === 'SEATED') {
+          c.patience = c.maxPatience;
+        }
+      });
+      addFloatingText(state.player.x, state.player.y - 35, '🔔 ¡Campana de Calma!', '#fde047');
+    }
+
+    /**
+     * ============================================================================
+     * 6. INTERACCIÓN CON BOTELLAS, VASOS, MOSTRADOR, TABURETES Y MESAS
+     * ============================================================================
+     */
+    function identifyDrink(ingredients) {
+      if (!ingredients || ingredients.length === 0) return null;
+      const sorted = [...ingredients].sort().join('+');
+      for (const r of RECIPES) {
+        const rSorted = [...r.ingredients].sort().join('+');
+        if (sorted === rSorted) return r;
+      }
+      return null;
+    }
+
+    // Solo se añade a un vaso si la mezcla sigue camino a alguna receta conocida
+    function canAddIngredient(currentList, ingId) {
+      if (currentList.includes(ingId)) return false;
+      const next = [...currentList, ingId];
+      return unlockedRecipes().some(r => next.every(i => r.ingredients.includes(i)));
+    }
+
+    // Ejecuta la acción sobre un objetivo clicado o, con teclado, sobre lo más cercano
+    function interactAtPoint(px, py, explicitTarget = null) {
+      if (explicitTarget) return useTarget(explicitTarget);
+
+      const nearby = [];
+      const consider = (target, d, reach) => { if (d < reach) nearby.push({ target, d }); };
+
+      if (px < 178) {
+        // Pegado a la estantería
+        for (const b of BOTTLES) consider(b, Math.abs(py - b.y), 38);
+      }
+      consider(TRASH_CAN, dist(px, py, TRASH_CAN.x, TRASH_CAN.y), 60);
+      consider(MIXING_GLASS, dist(px, py, MIXING_GLASS.x, MIXING_GLASS.y), 58);
+      for (const s of state.stools) consider(s, dist(px, py, s.x, s.y), 125);
+      for (const t of state.tables) consider(t, dist(px, py, t.x, t.y), t.radius + 58);
+
+      nearby.sort((a, b) => a.d - b.d);
+      return nearby.some(n => useTarget(n.target));
+    }
+
+    function useTarget(target) {
+      const p = state.player;
+
+      if (BOTTLES.includes(target)) {
+        handleBottlePickup(target);
+        return true;
+      }
+
+      if (target === TRASH_CAN) {
+        if (p.hands.length > 0) {
+          p.hands.pop();
+          sfx.playTrash();
+          addFloatingText(TRASH_CAN.x, TRASH_CAN.y - 20, '🗑️ Descartado', '#cbd5e1');
+          return true;
+        }
+        if (state.counterGlass.ingredients.length > 0) {
+          state.counterGlass.ingredients = [];
+          sfx.playTrash();
+          addFloatingText(TRASH_CAN.x, TRASH_CAN.y - 20, '🗑️ Vaso vaciado', '#cbd5e1');
+          return true;
+        }
+        return false;
+      }
+
+      if (target === MIXING_GLASS) {
+        if (state.counterGlass.ingredients.length > 0 && p.hands.length < p.maxHands) {
+          p.hands.push({ ingredients: [...state.counterGlass.ingredients] });
+          state.counterGlass.ingredients = [];
+          sfx.playBottle(660);
+          addFloatingText(MIXING_GLASS.x, MIXING_GLASS.y - 22, '🥂 Vaso recogido', '#fde68a');
+          return true;
+        }
+        if (p.hands.length > 0 && state.counterGlass.ingredients.length === 0) {
+          state.counterGlass.ingredients = [...p.hands.pop().ingredients];
+          sfx.playBottle(480);
+          addFloatingText(MIXING_GLASS.x, MIXING_GLASS.y - 22, 'En barra', '#e2e8f0');
+          return true;
+        }
+        return false;
+      }
+
+      if (state.stools.includes(target)) {
+        const c = target.occupant;
+        return !!(c && c.state === 'SEATED' && tryServeCustomer(c));
+      }
+
+      // Mesas: limpiar pelea o servir
+      if (target.brawling) {
+        target.brawling = false;
+        sfx.playBell(880);
+        spawnParticles(target.x, target.y, '#4ade80', 14);
+        addFloatingText(target.x, target.y - 30, '✨ ¡Mesa limpia!', '#4ade80');
+        return true;
+      }
+      // Primero el cliente con menos paciencia
+      const seated = target.chairs
+        .map(ch => ch.occupant)
+        .filter(c => c && c.state === 'SEATED')
+        .sort((a, b) => a.patience - b.patience);
+      return seated.some(c => tryServeCustomer(c));
+    }
+
+    function handleBottlePickup(bottle) {
+      const p = state.player;
+      if (bottle.level > state.night) {
+        addFloatingText(p.x + 30, p.y - 38, `🔒 ${bottle.name}: noche ${bottle.level}`, '#cbd5e1');
+        return;
+      }
+      sfx.playBottle(bottle.pitch);
+      spawnParticles(bottle.x + 15, bottle.y, bottle.color, 7);
+
+      // Si el jugador tiene un vaso en mano con menos de 3 ingredientes y no tiene ese ingrediente, mezclarlo ahí
+      if (p.hands.length > 0) {
+        const activeGlass = p.hands[p.hands.length - 1];
+        if (canAddIngredient(activeGlass.ingredients, bottle.id)) {
+          activeGlass.ingredients.push(bottle.id);
+          const match = identifyDrink(activeGlass.ingredients);
+          addFloatingText(p.x, p.y - 38, match ? `✨ ${match.name}` : `+ ${bottle.name}`, bottle.color);
+          return;
+        }
+      }
+
+      // Si tiene espacio libre en las manos, crea un nuevo vaso con ese ingrediente
+      if (p.hands.length < p.maxHands) {
+        p.hands.push({ ingredients: [bottle.id] });
+        const match = identifyDrink([bottle.id]);
+        addFloatingText(p.x, p.y - 38, match ? `✨ ${match.name}` : `+ ${bottle.name}`, bottle.color);
+        return;
+      }
+
+      // Si manos llenas, intenta mezclar en el vaso del mostrador
+      if (canAddIngredient(state.counterGlass.ingredients, bottle.id)) {
+        state.counterGlass.ingredients.push(bottle.id);
+        addFloatingText(MIXING_GLASS.x, MIXING_GLASS.y - 25, `+ ${bottle.name} (Barra)`, bottle.color);
+      } else {
+        addFloatingText(p.x, p.y - 38, '¡Manos llenas!', '#f87171');
+      }
+    }
+
+    function tryServeCustomer(customer) {
+      const p = state.player;
+      const reqId = customer.recipe.id;
+
+      // Buscar en el inventario del jugador un vaso que coincida con la receta pedida
+      const handIdx = p.hands.findIndex(glass => {
+        const drink = identifyDrink(glass.ingredients);
+        return drink && drink.id === reqId;
+      });
+
+      if (handIdx !== -1) {
+        p.hands.splice(handIdx, 1);
+        completeCustomerOrder(customer);
+        return true;
+      }
+
+      // También permitir servir si el vaso está listo en el mostrador y es un taburete
+      if (customer.seatType === 'stool') {
+        const barDrink = identifyDrink(state.counterGlass.ingredients);
+        if (barDrink && barDrink.id === reqId) {
+          state.counterGlass.ingredients = [];
+          completeCustomerOrder(customer);
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function completeCustomerOrder(customer) {
+      const patienceBonus = customer.patience / customer.maxPatience > 0.5 ? 5 : 0;
+      const earned = Math.round((customer.recipe.price + patienceBonus) * state.modifiers.tipMult * customer.type.tip);
+
+      state.money += earned;
+      state.levelMoney += earned;
+      state.totalServed += 1;
+      state.reputation = Math.min(100, state.reputation + 2);
+
+      sfx.playCoin();
+      say(customer, pick(customer.type.thanks), true);
+      spawnParticles(customer.x, customer.y, '#fbbf24', 15);
+      addFloatingText(customer.x, customer.y - 32, `+$${earned} ${customer.recipe.icon}`, '#fde047');
+
+      if (customer.stool) customer.stool.occupant = null;
+      if (customer.chair) customer.chair.occupant = null;
+
+      customer.state = 'LEAVING';
+      customer.targetX = CANVAS_W + 45;
+      customer.targetY = customer.y;
+    }
+
+    /**
+     * ============================================================================
+     * 7. COLISIONES CON EL ESCENARIO EXACTO (1000x600)
+     * ============================================================================
+     */
+    function resolveCollisions(x, y, radius) {
+      let nx = x;
+      let ny = y;
+
+      // Límites exteriores (dejando estantería izquierda x: 0-145 como sólido)
+      nx = Math.max(148 + radius, Math.min(CANVAS_W - 25 - radius, nx));
+      ny = Math.max((nx > 215 ? WALL_BOTTOM + 1 : 66) + radius, Math.min(CANVAS_H - 20 - radius, ny));
+
+      // Mostrador largo vertical: x: 210-260, y: 160-580 (pasillo abierto arriba y: 60-160)
+      if (!state.modifiers.canCrossCounter) {
+        nx = pushOutOfRect(nx, ny, radius, 210, 160, 50, 420).x;
+        ny = pushOutOfRect(nx, ny, radius, 210, 160, 50, 420).y;
+      }
+
+      // Chimenea
+      const fp = pushOutOfRect(nx, ny, radius, FIREPLACE.x, FIREPLACE.y, FIREPLACE.w, FIREPLACE.h);
+      nx = fp.x;
+      ny = fp.y;
+
+      // Mesas redondas grandes del salón derecho
+      for (const t of state.tables) {
+        const dx = nx - t.x;
+        const dy = ny - t.y;
+        const d = Math.hypot(dx, dy);
+        const minD = radius + t.radius;
+        if (d < minD && d > 0.001) {
+          nx = t.x + (dx / d) * minD;
+          ny = t.y + (dy / d) * minD;
+        }
+      }
+
+      return { x: nx, y: ny };
+    }
+
+    function pushOutOfRect(cx, cy, cr, rx, ry, rw, rh) {
+      const closestX = Math.max(rx, Math.min(cx, rx + rw));
+      const closestY = Math.max(ry, Math.min(cy, ry + rh));
+      const dx = cx - closestX;
+      const dy = cy - closestY;
+      const distSq = dx * dx + dy * dy;
+
+      if (distSq < cr * cr) {
+        const d = Math.sqrt(distSq) || 0.001;
+        const overlap = cr - d;
+        return {
+          x: cx + (dx / d) * overlap,
+          y: cy + (dy / d) * overlap
+        };
+      }
+      return { x: cx, y: cy };
+    }
+
+    /**
+     * ============================================================================
+     * 8. CONTROLES DE TECLADO Y CLIC / TOQUE INTELIGENTE
+     * ============================================================================
+     */
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const onControl = !!(e.target.closest && e.target.closest('button, input, select'));
+      const letter = /^Key/.test(e.code);
+
+      if (e.code === 'Escape' && !e.repeat) {
+        if (modal) closeModal(); else togglePause();
+        return;
+      }
+      if (letter && !settings.shortcuts) return;
+      if (e.code === 'KeyR' && !e.repeat) { if (modal === 'book') closeModal(); else openModal('book'); return; }
+      if (e.code === 'KeyU' && !e.repeat && (modal === 'upgrades' || (!modal && canShop()))) {
+        if (modal === 'upgrades') closeModal(); else openModal('upgrades');
+        return;
+      }
+      if (modal) return;
+      if (e.code === 'KeyP' && !e.repeat) { togglePause(); return; }
+      if (state.screen !== 'PLAYING') return;
+      // Sobre un botón, Espacio y flechas conservan su función normal
+      if (onControl && !letter) return;
+
+      keys[e.code] = true;
+
+      // Cancelar movimiento automático si el jugador usa teclas direccionales
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+        e.preventDefault();
+        state.player.target = null;
+      }
+
+      if (e.code === 'Space' || e.code === 'KeyE') {
+        e.preventDefault();
+        interactAtPoint(state.player.x, state.player.y);
+      }
+
+      if (e.code === 'KeyQ') {
+        activateCalmBell();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+    });
+
+    window.addEventListener('blur', () => {
+      for (const k in keys) keys[k] = false;
+      if (state.screen === 'PLAYING' && !modal) togglePause();
+    });
+
+    function walkTo(target) {
+      let x, y;
+      if (state.tables.includes(target)) {
+        // Punto de aproximación en el lado más cercano al jugador
+        const ang = Math.atan2(state.player.y - target.y, state.player.x - target.x);
+        x = target.x + Math.cos(ang) * (target.radius + 32);
+        y = target.y + Math.sin(ang) * (target.radius + 32);
+      } else {
+        x = BOTTLES.includes(target) ? 175 : 185;
+        y = target.y;
+      }
+      state.player.target = { x, y, onArrive: () => interactAtPoint(x, y, target) };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state.screen !== 'PLAYING') return;
+      sfx.init();
+
+      const rect = canvas.getBoundingClientRect();
+      const clickX = ((e.clientX - rect.left) / rect.width) * CANVAS_W;
+      const clickY = ((e.clientY - rect.top) / rect.height) * CANVAS_H;
+
+      // Clic en botón HUD de Campana de Calma (x: 875..985, y: 12..46)
+      if (state.bellCharges > 0 && clickX >= 870 && clickX <= 990 && clickY >= 10 && clickY <= 48) {
+        activateCalmBell();
+        return;
+      }
+
+      const hit =
+        BOTTLES.find(b => dist(clickX, clickY, b.x, b.y) < 34) ||
+        (dist(clickX, clickY, TRASH_CAN.x, TRASH_CAN.y) < 32 && TRASH_CAN) ||
+        (dist(clickX, clickY, MIXING_GLASS.x, MIXING_GLASS.y) < 30 && MIXING_GLASS) ||
+        state.stools.find(s => dist(clickX, clickY, s.x, s.y) < 38) ||
+        state.tables.find(t => dist(clickX, clickY, t.x, t.y) < t.radius + 32);
+      if (!hit && dist(clickX, clickY, CAT.x, CAT.y) < 30) {
+        petCat();
+        return;
+      }
+      if (hit) {
+        walkTo(hit);
+        return;
+      }
+
+      // 6. Caminar libremente al punto clicado
+      state.player.target = {
+        x: clickX,
+        y: clickX > FIREPLACE.x - 20 && clickY < FIREPLACE.y + FIREPLACE.h + 20
+          ? FIREPLACE.y + FIREPLACE.h + 24 : clickY,
+        onArrive: null
+      };
+    });
+
+    /**
+     * ============================================================================
+     * 9. BUCLE DE ACTUALIZACIÓN (UPDATE)
+     * ============================================================================
+     */
+    function update(dt) {
+      if (state.screen !== 'PLAYING' || modal) return;
+
+      // Temporizador de la noche
+      if (settings.noClock) {
+        if (state.levelMoney >= state.quota) {
+          finishNight();
+          return;
+        }
+      } else {
+        const before = state.timeLeft;
+        state.timeLeft -= dt;
+        for (const mark of [30, 10]) {
+          if (before > mark && state.timeLeft <= mark) announce(`Quedan ${mark} segundos`);
+        }
+      }
+      if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        if (state.levelMoney >= state.quota) {
+          finishNight();
+        } else {
+          triggerGameOver(`No alcanzaste la cuota de la Noche ${state.night} ($${state.levelMoney} / $${state.quota}).`);
+        }
+        return;
+      }
+
+      if (state.shakeTimer > 0) state.shakeTimer -= dt;
+
+      // Movimiento del jugador (Teclado o Autopilot por clic)
+      const p = state.player;
+      const speed = p.baseSpeed * p.speedMult;
+      let vx = 0;
+      let vy = 0;
+
+      if (keys['KeyW'] || keys['ArrowUp']) vy -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) vy += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) vx -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) vx += 1;
+
+      if (vx !== 0 || vy !== 0) {
+        const len = Math.hypot(vx, vy);
+        vx = (vx / len) * speed;
+        vy = (vy / len) * speed;
+        p.facing = Math.atan2(vy, vx);
+        p.walkBob += dt * 14;
+      } else if (p.target) {
+        // Navegación inteligente rodeando el mostrador si es necesario
+        let waypointX = p.target.x;
+        let waypointY = p.target.y;
+
+        // Cruzar el mostrador en dos tramos por el pasillo superior (y: 60 a 160)
+        if (!state.modifiers.canCrossCounter && (p.y > 145 || p.target.y > 145)) {
+          if (p.target.x > 235 && p.x < 265) {
+            waypointX = (p.y > 130 && p.x < 210) ? 185 : 285;
+            waypointY = 110;
+          } else if (p.target.x < 235 && p.x > 205) {
+            waypointX = (p.y > 130 && p.x > 260) ? 285 : 185;
+            waypointY = 110;
+          }
+        }
+
+        const dx = waypointX - p.x;
+        const dy = waypointY - p.y;
+        const d = Math.hypot(dx, dy);
+
+        if (d > 6) {
+          vx = (dx / d) * speed;
+          vy = (dy / d) * speed;
+          p.facing = Math.atan2(vy, vx);
+          p.walkBob += dt * 14;
+        } else if (dist(p.x, p.y, p.target.x, p.target.y) <= 10) {
+          const callback = p.target.onArrive;
+          p.target = null;
+          if (callback) callback();
+        }
+      }
+
+      const nextPos = resolveCollisions(p.x + vx * dt, p.y + vy * dt, p.radius);
+      p.x = nextPos.x;
+      p.y = nextPos.y;
+
+      // Aparición progresiva de clientes
+      state.spawnTimer -= dt;
+      if (state.spawnTimer <= 0) {
+        spawnCustomerOrGroup();
+        const baseInterval = getLevel(state.night).spawn;
+        state.spawnTimer = baseInterval + Math.random() * 1.5;
+      }
+
+      // Actualizar clientes
+      for (let i = state.customers.length - 1; i >= 0; i--) {
+        const c = state.customers[i];
+        c.bob += dt * 8;
+        if (c.say) {
+          c.say.t -= dt;
+          if (c.say.t <= 0) c.say = null;
+        }
+        if (c.state === 'SEATED' && !settings.calm) {
+          if (c.type.id === 'bardo' && Math.random() < dt * 0.12) {
+            state.floatingTexts.push({ x: c.x + 16, y: c.y - 60, text: '♪', color: '#fde68a', life: 1.4 });
+          }
+          if (c.type.id === 'bruja' && Math.random() < dt * 0.4) spawnParticles(c.x, c.y - 20, '#a3e635', 1);
+        }
+
+        if (c.state === 'ENTERING') {
+          const dx = c.targetX - c.x;
+          const dy = c.targetY - c.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 4) {
+            c.x += (dx / d) * 125 * dt;
+            c.y += (dy / d) * 125 * dt;
+          } else {
+            c.x = c.targetX;
+            c.y = c.targetY;
+            c.state = 'SEATED';
+            const line = say(c, pick(c.type.greet), true).text;
+            announce(`${c.type.label} ${c.name} pide ${c.recipe.name} en ${placeName(c)}: ${ingredientNames(c.recipe.ingredients)}. Dice: ${line}`);
+          }
+        } else if (c.state === 'SEATED') {
+          const factor = Number(settings.patience); // 0 = sin límite
+          if (factor > 0) c.patience -= (dt * state.modifiers.patienceDecayMult) / factor;
+          if (!c.warned && c.patience / c.maxPatience < 0.28) {
+            c.warned = true;
+            if (!c.say) say(c, pick(c.type.angry));
+            announce(`Urgente: ${c.recipe.name} en ${placeName(c)}`);
+          }
+          if (c.patience <= 0) {
+            c.patience = 0;
+            if (c.seatType === 'table' && c.table) {
+              startTableBrawl(c.table);
+            } else if (c.seatType === 'stool') {
+              // Cliente en taburete se marcha enfadado y baja reputación
+              if (c.stool) c.stool.occupant = null;
+              c.state = 'LEAVING';
+              c.angry = true;
+              say(c, pick(c.type.angry), true);
+              c.targetX = CANVAS_W + 45;
+              const penalty = Math.max(1, Math.round(getLevel(state.night).stoolPenalty * (state.modifiers.repLossMult ?? 1)));
+              state.reputation = Math.max(0, state.reputation - penalty);
+              sfx.playBrawl();
+              addFloatingText(c.x, c.y - 30, `😠 ¡Se marchó! -${penalty}% Rep.`, '#f87171');
+              if (state.reputation <= 0) {
+                triggerGameOver('Demasiados clientes se marcharon sin ser atendidos.');
+              }
+            }
+          }
+        } else if (c.state === 'LEAVING') {
+          c.x += 160 * dt;
+          if (c.x > CANVAS_W + 60) {
+            state.customers.splice(i, 1);
+          }
+        }
+      }
+
+      // Actualizar peleas en mesas
+      for (const t of state.tables) {
+        if (t.brawling) {
+          t.brawlTimer += dt;
+          if (Math.random() < 0.25) {
+            spawnParticles(t.x + (Math.random() * 50 - 25), t.y + (Math.random() * 50 - 25), '#f97316', 1);
+          }
+        }
+      }
+
+      // Actualizar partículas y textos flotantes
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y -= 28 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 10. RENDERIZADO ESTÉTICO DE TABERNA CÁLIDA (1000x600)
+     * ============================================================================
+     */
+    function render() {
+      ctx.save();
+
+      // Temblor sutil de cámara si ocurre una pelea
+      if (state.shakeTimer > 0 && !settings.calm) {
+        const mag = state.shakeTimer * 12;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+      }
+
+      drawTavernFloor();
+      drawRugs();
+      drawWall();
+      drawFireplace();
+      drawCat();
+      if (!settings.contrast) drawWarmLights();
+      drawLeftShelf();
+      drawBarCounter();
+      drawStools();
+      drawTables();
+      drawCustomers();
+      drawPlayer();
+      drawParticlesAndTexts();
+      drawAtmosphere();
+      drawHint();
+      drawTopHUD();
+
+      ctx.restore();
+    }
+
+    function drawTavernFloor() {
+      // Tablones de madera cálida oscura
+      ctx.fillStyle = settings.contrast ? '#000' : '#2a180d';
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+      const plankH = 38;
+      for (let y = 56; y < CANVAS_H && !settings.contrast; y += plankH) {
+        ctx.fillStyle = (Math.floor(y / plankH) % 2 === 0) ? '#311c0f' : '#29170c';
+        ctx.fillRect(0, y, CANVAS_W, plankH - 2);
+        ctx.fillStyle = '#1b0e07';
+        ctx.fillRect(0, y + plankH - 2, CANVAS_W, 2);
+      }
+
+      // Zona detrás de la barra (alfombra/tarima de servicio)
+      ctx.fillStyle = 'rgba(18, 9, 4, 0.45)';
+      ctx.fillRect(145, 56, 70, CANVAS_H - 56);
+
+      // Alfombra acogedora en la entrada derecha
+      ctx.fillStyle = '#5c1d18';
+      roundRect(ctx, CANVAS_W - 35, 220, 35, 160, 8, true, false);
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      roundRect(ctx, CANVAS_W - 31, 225, 27, 150, 6, false, true);
+    }
+
+    // Parpadeo suave de la luz (quieto si se reduce el movimiento)
+    function flicker(seed) {
+      return settings.calm ? 1 : 1 + Math.sin(animT * 9 + seed) * 0.05 + Math.sin(animT * 23 + seed * 2) * 0.03;
+    }
+
+    function drawWarmLights() {
+      const lightSources = [
+        { x: 235, y: 340, r: 190, alpha: 0.14 },
+        { x: FIREPLACE.x + FIREPLACE.w / 2, y: 110, r: 210, alpha: 0.26 },
+        ...[250, 560, 810].map(x => ({ x, y: 72, r: 120, alpha: 0.2 })),
+        ...state.tables.map(t => ({ x: t.x, y: t.y, r: 145, alpha: 0.16 }))
+      ];
+
+      for (const ls of lightSources) {
+        const k = flicker(ls.x);
+        const grad = ctx.createRadialGradient(ls.x, ls.y, 10, ls.x, ls.y, ls.r * k);
+        grad.addColorStop(0, `rgba(255, 195, 95, ${ls.alpha * k})`);
+        grad.addColorStop(1, 'rgba(255, 150, 40, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(ls.x, ls.y, ls.r * k, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Alfombras bajo cada mesa
+    function drawRugs() {
+      if (settings.contrast) return;
+      const palettes = [['#6b1d1d', '#d6a461'], ['#1e3a5f', '#93c5fd'], ['#14532d', '#bbf7d0'], ['#581c87', '#e9d5ff']];
+      state.tables.forEach((t, i) => {
+        const [base, trim] = palettes[i % palettes.length];
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.beginPath();
+        ctx.arc(t.x + 3, t.y + 4, 80, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = base;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, 78, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = trim;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, 70, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+    }
+
+    // Pared del fondo con ventana, letrero, barriles y decoración que cambia por noche
+    function drawWall() {
+      const night = state.night;
+      const top = 56;
+      ctx.fillStyle = '#3a2113';
+      ctx.fillRect(0, top, CANVAS_W, WALL_BOTTOM - top);
+      ctx.fillStyle = '#2b180c';
+      for (let x = 0; x < CANVAS_W; x += 26) ctx.fillRect(x, top, 2, WALL_BOTTOM - top);
+      ctx.fillStyle = '#5c381c';
+      ctx.fillRect(0, top, CANVAS_W, 4);
+      ctx.fillStyle = '#1b0e07';
+      ctx.fillRect(0, WALL_BOTTOM - 4, CANVAS_W, 4);
+
+      // Ventana con luna que crece a lo largo de las noches
+      ctx.fillStyle = '#5c381c';
+      ctx.fillRect(331, 61, 70, 30);
+      ctx.fillStyle = '#0b1230';
+      ctx.fillRect(335, 65, 62, 22);
+      ctx.fillStyle = '#e2e8f0';
+      for (const [sx, sy] of [[342, 70], [352, 82], [384, 69], [390, 80], [372, 85]]) ctx.fillRect(sx, sy, 1.5, 1.5);
+      ctx.fillStyle = '#fef9c3';
+      ctx.beginPath();
+      ctx.arc(366, 76, 7, 0, Math.PI * 2);
+      ctx.fill();
+      const cut = night <= 2 ? 4 : night <= 4 ? 8 : 0;
+      if (cut) {
+        ctx.fillStyle = '#0b1230';
+        ctx.beginPath();
+        ctx.arc(366 + cut, 76 - 1, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (night >= 6) { // fuegos artificiales
+        const colors = ['#f472b6', '#facc15', '#38bdf8'];
+        for (let i = 0; i < 3; i++) {
+          const ph = settings.calm ? 0.5 : (animT * 0.7 + i / 3) % 1;
+          ctx.strokeStyle = colors[i];
+          ctx.lineWidth = 1.5;
+          ctx.globalAlpha = 1 - ph;
+          const fx = 346 + i * 22, fy = 74 + (i % 2) * 4;
+          for (let a = 0; a < 8; a++) {
+            const ang = (a / 8) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(fx + Math.cos(ang) * ph * 3, fy + Math.sin(ang) * ph * 3);
+            ctx.lineTo(fx + Math.cos(ang) * (ph * 8 + 2), fy + Math.sin(ang) * (ph * 8 + 2));
+            ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+      ctx.strokeStyle = '#5c381c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(366, 65); ctx.lineTo(366, 87);
+      ctx.stroke();
+
+      // Letrero colgante
+      ctx.strokeStyle = '#a8a29e';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(615, top + 4); ctx.lineTo(615, 64);
+      ctx.moveTo(715, top + 4); ctx.lineTo(715, 64);
+      ctx.stroke();
+      ctx.fillStyle = '#6b3e21';
+      roundRect(ctx, 600, 64, 130, 24, 5, true, false);
+      ctx.strokeStyle = '#d6a461';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, 600, 64, 130, 24, 5, false, true);
+      ctx.fillStyle = '#fde68a';
+      ctx.font = font(11, true);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🌳 EL VIEJO ROBLE', 665, 77, 120);
+
+      // Barriles
+      for (const bx of [472, 506]) {
+        ctx.fillStyle = '#6b3410';
+        roundRect(ctx, bx - 14, 62, 28, 28, 7, true, false);
+        ctx.strokeStyle = '#1c1917';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(bx - 14, 71); ctx.lineTo(bx + 14, 71);
+        ctx.moveTo(bx - 14, 82); ctx.lineTo(bx + 14, 82);
+        ctx.stroke();
+        ctx.fillStyle = '#d6a461';
+        ctx.fillRect(bx - 2, 75, 4, 5);
+      }
+
+      // Faroles sobre las mesas y la barra
+      for (const lx of [250, 560, 810]) {
+        ctx.strokeStyle = '#78716c';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(lx, top + 4); ctx.lineTo(lx, 64);
+        ctx.stroke();
+        ctx.fillStyle = '#78350f';
+        roundRect(ctx, lx - 8, 64, 16, 18, 4, true, false);
+        ctx.fillStyle = `rgba(253, 224, 71, ${0.85 * Math.min(1, flicker(lx))})`;
+        roundRect(ctx, lx - 5, 67, 10, 12, 3, true, false);
+      }
+
+      if (night >= 4) { // hachas cruzadas
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(420, 64); ctx.lineTo(444, 86);
+        ctx.moveTo(444, 64); ctx.lineTo(420, 86);
+        ctx.stroke();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(416, 62, 9, 6);
+        ctx.fillRect(439, 62, 9, 6);
+      }
+
+      if (night >= 5) { // tarros de miel y una abeja
+        ctx.fillStyle = '#5c381c';
+        ctx.fillRect(760, 80, 96, 4);
+        for (let i = 0; i < 3; i++) {
+          ctx.fillStyle = '#d97706';
+          roundRect(ctx, 768 + i * 30, 66, 18, 14, 4, true, false);
+          ctx.fillStyle = '#fde68a';
+          ctx.fillRect(771 + i * 30, 62, 12, 5);
+        }
+        const bx = 800 + (settings.calm ? 0 : Math.sin(animT * 2) * 20);
+        const by = 70 + (settings.calm ? 0 : Math.sin(animT * 5) * 3);
+        ctx.font = font(12);
+        ctx.fillText('🐝', bx, by);
+      }
+
+      if (night >= 6) { // banderines de fiesta
+        const flags = ['#f43f5e', '#facc15', '#38bdf8', '#4ade80', '#c084fc'];
+        ctx.strokeStyle = '#d6d3d1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 150; x <= 870; x += 20) {
+          const y = top + 8 + Math.sin(((x - 150) / 720) * Math.PI * 6) * 3;
+          if (x === 150) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        for (let x = 160, i = 0; x < 860; x += 40, i++) {
+          const y = top + 8 + Math.sin(((x - 150) / 720) * Math.PI * 6) * 3;
+          ctx.fillStyle = flags[i % flags.length];
+          ctx.beginPath();
+          ctx.moveTo(x, y); ctx.lineTo(x + 14, y); ctx.lineTo(x + 7, y + 11);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawFireplace() {
+      const f = FIREPLACE;
+      ctx.fillStyle = '#57534e';
+      roundRect(ctx, f.x, f.y, f.w, f.h, 6, true, false);
+      ctx.strokeStyle = '#292524';
+      ctx.lineWidth = 1.5;
+      for (let y = f.y + 12; y < f.y + f.h; y += 12) {
+        ctx.beginPath(); ctx.moveTo(f.x, y); ctx.lineTo(f.x + f.w, y); ctx.stroke();
+      }
+      ctx.fillStyle = '#78350f';
+      roundRect(ctx, f.x - 6, f.y, f.w + 12, 10, 3, true, false);
+      ctx.fillStyle = '#1c1917';
+      roundRect(ctx, f.x + 16, f.y + 26, f.w - 32, f.h - 26, 8, true, false);
+
+      // Troncos y llamas
+      ctx.fillStyle = '#5c3a1c';
+      roundRect(ctx, f.x + 24, f.y + f.h - 8, 58, 7, 3, true, false);
+      const cx = f.x + f.w / 2;
+      const flames = [[-14, 26, '#ea580c'], [0, 36, '#f97316'], [14, 24, '#ea580c']];
+      flames.forEach(([dx, h, color], i) => {
+        const sway = settings.calm ? 0 : Math.sin(animT * 8 + i * 2) * 3;
+        const hh = h + (settings.calm ? 0 : Math.sin(animT * 11 + i) * 4);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(cx + dx - 9, f.y + f.h - 7);
+        ctx.quadraticCurveTo(cx + dx - 6 + sway, f.y + f.h - hh * 0.6, cx + dx + sway, f.y + f.h - 7 - hh);
+        ctx.quadraticCurveTo(cx + dx + 6 + sway, f.y + f.h - hh * 0.6, cx + dx + 9, f.y + f.h - 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.ellipse(cx + dx, f.y + f.h - 13, 3.5, hh * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (!settings.calm) { // chispas
+        ctx.fillStyle = '#fbbf24';
+        for (let i = 0; i < 4; i++) {
+          const ph = (animT * 0.6 + i * 0.25) % 1;
+          ctx.globalAlpha = 1 - ph;
+          ctx.fillRect(cx - 16 + i * 11 + Math.sin(animT * 3 + i) * 5, f.y + f.h - 30 - ph * 34, 2, 2);
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // El gato de la taberna, dormido sobre un cojín (haz clic para acariciarlo)
+    function drawCat() {
+      const awake = state.catWake > 0;
+      if (awake && state.screen === 'PLAYING') state.catWake -= 1 / 60;
+      const { x, y } = CAT;
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.beginPath();
+      ctx.ellipse(x + 2, y + 6, 27, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#7f1d1d';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 3, 25, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const breathe = settings.calm || awake ? 1 : 1 + Math.sin(animT * 2) * 0.05;
+      ctx.fillStyle = '#ea8a2c';
+      ctx.beginPath();
+      ctx.ellipse(x, y, 16, 9 * breathe, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#9a4a0c';
+      ctx.lineWidth = 2;
+      for (const dx of [-5, 1, 7]) {
+        ctx.beginPath(); ctx.moveTo(x + dx, y - 7 * breathe); ctx.lineTo(x + dx + 2, y - 2); ctx.stroke();
+      }
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x + 4, y + 3, 15, 0.2, 1.7);
+      ctx.stroke();
+
+      const hx = x - 13, hy = awake ? y - 9 : y - 2;
+      ctx.fillStyle = '#ea8a2c';
+      ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(hx - 7, hy - 3); ctx.lineTo(hx - 5, hy - 12); ctx.lineTo(hx - 1, hy - 6);
+      ctx.moveTo(hx + 7, hy - 3); ctx.lineTo(hx + 5, hy - 12); ctx.lineTo(hx + 1, hy - 6);
+      ctx.fill();
+      ctx.strokeStyle = '#1c1917';
+      ctx.lineWidth = 1.5;
+      if (awake) {
+        ctx.fillStyle = '#1c1917';
+        ctx.beginPath(); ctx.arc(hx - 3, hy - 1, 1.6, 0, Math.PI * 2); ctx.arc(hx + 3, hy - 1, 1.6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(hx - 3, hy - 1, 2, 0.2, Math.PI - 0.2); ctx.arc(hx + 3, hy - 1, 2, 0.2, Math.PI - 0.2); ctx.stroke();
+        if (!settings.calm) {
+          const ph = (animT * 0.5) % 1;
+          ctx.globalAlpha = 1 - ph;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = font(12, true);
+          ctx.textAlign = 'center';
+          ctx.fillText('z', x - 4 + ph * 10, y - 18 - ph * 16);
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+
+    // Viñeta y tono de color de cada noche
+    function drawAtmosphere() {
+      if (settings.contrast) return;
+      const g = ctx.createRadialGradient(500, 340, 260, 500, 340, 680);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(0,0,0,0.42)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 56, CANVAS_W, CANVAS_H - 56);
+
+      const tints = ['rgba(255,170,60,0.04)', 'rgba(90,120,255,0.05)', 'rgba(150,80,220,0.05)',
+                     'rgba(40,160,80,0.05)', 'rgba(255,190,40,0.07)', 'rgba(255,80,140,0.06)'];
+      ctx.fillStyle = tints[Math.min(state.night, tints.length) - 1];
+      ctx.fillRect(0, 56, CANVAS_W, CANVAS_H - 56);
+    }
+
+    function drawLeftShelf() {
+      // Estantería vertical izquierda (x: 0-150)
+      ctx.fillStyle = '#1e1008';
+      ctx.fillRect(0, 56, 150, CANVAS_H - 56);
+
+      ctx.fillStyle = '#472714';
+      ctx.fillRect(138, 56, 12, CANVAS_H - 56);
+
+      // Repisas y las 5 botellas interactivas
+      for (const b of BOTTLES) {
+        const locked = b.level > state.night;
+        ctx.save();
+        if (locked) ctx.globalAlpha = settings.contrast ? 0.6 : 0.35;
+
+        // Repisa de madera
+        ctx.fillStyle = '#361d0e';
+        roundRect(ctx, 12, b.y - 34, 122, 68, 10, true, false);
+        ctx.strokeStyle = settings.contrast ? '#fff' : '#6b3e21';
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, 12, b.y - 34, 122, 68, 10, false, true);
+
+        // Resplandor suave del color de la botella
+        const glow = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, 32);
+        glow.addColorStop(0, b.color + '55');
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 32, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Silueta de botella codificada por color
+        ctx.fillStyle = b.color;
+        roundRect(ctx, b.x - 13, b.y - 14, 26, 32, 6, true, false);
+        ctx.fillStyle = b.dark;
+        roundRect(ctx, b.x - 6, b.y - 24, 12, 11, 3, true, false);
+
+        // Ícono y etiqueta clara
+        ctx.font = font(18);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(b.icon, b.x, b.y + 3);
+
+        ctx.fillStyle = '#f8e9d6';
+        ctx.font = font(11, true);
+        ctx.fillText(settings.letters ? `${b.name} (${b.short})` : b.name, b.x, b.y + 26, 118);
+        ctx.restore();
+
+        if (locked) {
+          ctx.font = font(20);
+          ctx.fillText('🔒', b.x + 40, b.y);
+        }
+      }
+    }
+
+    function drawBarCounter() {
+      // Mostrador largo vertical: x: 210-260, y: 160-580
+      // Pasillo abierto arriba: y: 60 a y: 160
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      roundRect(ctx, 214, 164, 52, 420, 10, true, false);
+
+      const barGrad = ctx.createLinearGradient(210, 160, 260, 160);
+      barGrad.addColorStop(0, '#6e3d1e');
+      barGrad.addColorStop(0.5, '#8a4f28');
+      barGrad.addColorStop(1, '#542d15');
+
+      ctx.fillStyle = barGrad;
+      roundRect(ctx, 210, 160, 50, 420, 10, true, false);
+
+      ctx.strokeStyle = settings.contrast ? '#fff' : '#b46936';
+      ctx.lineWidth = 2;
+      roundRect(ctx, 210, 160, 50, 420, 10, false, true);
+
+      // Si tiene la mejora "Barra Abatible", dibujar marcas de compuerta
+      if (state.modifiers.canCrossCounter) {
+        ctx.strokeStyle = '#fbbf24';
+        ctx.setLineDash([5, 5]);
+        ctx.strokeRect(213, 255, 44, 190);
+        ctx.setLineDash([]);
+      }
+
+      // Vaso mezclador permanente sobre la barra (y: 285)
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.beginPath();
+      ctx.arc(MIXING_GLASS.x, MIXING_GLASS.y, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      if (state.counterGlass.ingredients.length > 0) {
+        drawDrinkGlass(MIXING_GLASS.x, MIXING_GLASS.y, state.counterGlass.ingredients, 1.05);
+      } else {
+        ctx.fillStyle = '#d6c1a9';
+        ctx.font = font(10);
+        ctx.textAlign = 'center';
+        ctx.fillText('Vaso', MIXING_GLASS.x, MIXING_GLASS.y + 3);
+      }
+
+      // Bote de basura en esquina inferior del mostrador (y: 555)
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.arc(TRASH_CAN.x, TRASH_CAN.y, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.font = font(16);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🗑️', TRASH_CAN.x, TRASH_CAN.y);
+    }
+
+    function drawStools() {
+      // 3 taburetes individuales en x: 300, y: 220, 350, 480
+      for (const s of state.stools) {
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.beginPath();
+        ctx.arc(s.x + 2, s.y + 3, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#7c2d12';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 17, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+    }
+
+    function drawTables() {
+      for (const t of state.tables) {
+        // Sillas alrededor
+        for (const c of t.chairs) {
+          ctx.fillStyle = '#4a2813';
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#854d27';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Sombra de la mesa
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+        ctx.beginPath();
+        ctx.arc(t.x + 4, t.y + 5, t.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tablero redondo de madera
+        const tGrad = ctx.createRadialGradient(t.x - 10, t.y - 10, 6, t.x, t.y, t.radius);
+        tGrad.addColorStop(0, '#8c5027');
+        tGrad.addColorStop(1, '#4f2a12');
+        ctx.fillStyle = tGrad;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = t.brawling ? '#ef4444' : settings.contrast ? '#fff' : '#b86e38';
+        ctx.lineWidth = t.brawling ? 4 : 2.5;
+        ctx.stroke();
+
+        // Número de mesa
+        ctx.fillStyle = 'rgba(255, 235, 200, 0.55)';
+        ctx.font = font(13, true);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(state.tables.indexOf(t) + 1, t.x, t.y + 18);
+
+        // Vela cálida en el centro de la mesa (o nube de pelea)
+        if (t.brawling) {
+          const pulse = settings.calm ? 1 : 1 + Math.sin(t.brawlTimer * 16) * 0.14;
+          ctx.save();
+          ctx.translate(t.x, t.y);
+          ctx.scale(pulse, pulse);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.88)';
+          ctx.beginPath();
+          ctx.arc(0, 0, 32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = font(26);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('💥🥊', 0, -2);
+          ctx.fillStyle = '#fff';
+          ctx.font = font(10, true);
+          ctx.fillText('¡LIMPIAR!', 0, 20);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#f5f5f4';
+          ctx.fillRect(t.x - 3, t.y - 2, 6, 8);
+          const fl = settings.calm ? 1 : 1 + Math.sin(animT * 12 + t.x) * 0.25;
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.ellipse(t.x, t.y - 6, 3, 5 * fl, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fb923c';
+          ctx.beginPath();
+          ctx.ellipse(t.x, t.y - 4, 1.5, 2.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawPerson(x, y, t, mood, seed) {
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 15, 15, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ropa
+      ctx.fillStyle = t.body;
+      ctx.beginPath();
+      ctx.ellipse(x, y + 5, 15, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1e1b18';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (t.plaid) {
+        ctx.moveTo(x - 6, y + 0); ctx.lineTo(x - 6, y + 14);
+        ctx.moveTo(x + 6, y + 0); ctx.lineTo(x + 6, y + 14);
+        ctx.moveTo(x - 12, y + 8); ctx.lineTo(x + 12, y + 8);
+      } else {
+        ctx.moveTo(x - 10, y + 8); ctx.lineTo(x + 10, y + 8);
+      }
+      ctx.stroke();
+
+      if (t.longHair) {
+        ctx.fillStyle = t.hair;
+        ctx.beginPath();
+        ctx.ellipse(x, y - 3, 12.5, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Cabeza
+      ctx.fillStyle = t.skin;
+      ctx.beginPath();
+      ctx.arc(x, y - 6, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1e1b18';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      if (t.beard === 'full') {
+        ctx.fillStyle = t.hair;
+        ctx.beginPath();
+        ctx.ellipse(x, y + 1.5, 9, 7.5, 0, 0, Math.PI);
+        ctx.fill();
+      }
+      if (t.beard === 'stache') {
+        ctx.fillStyle = t.hair;
+        ctx.beginPath();
+        ctx.ellipse(x - 3.2, y - 2.5, 3.6, 1.8, 0.3, 0, Math.PI * 2);
+        ctx.ellipse(x + 3.2, y - 2.5, 3.6, 1.8, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Ojos y cejas
+      const blink = ((animT * 0.8 + seed) % 4) > 3.88 && !settings.calm;
+      ctx.strokeStyle = '#1c1917';
+      ctx.fillStyle = '#1c1917';
+      ctx.lineWidth = 1.4;
+      for (const ex of [-3.6, 3.6]) {
+        if (blink) {
+          ctx.beginPath(); ctx.moveTo(x + ex - 1.6, y - 7); ctx.lineTo(x + ex + 1.6, y - 7); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.arc(x + ex, y - 7, 1.6, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      if (mood === 'angry') {
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x - 6.5, y - 11.5); ctx.lineTo(x - 1.5, y - 9);
+        ctx.moveTo(x + 6.5, y - 11.5); ctx.lineTo(x + 1.5, y - 9);
+        ctx.stroke();
+      }
+      if (t.glasses) {
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(x - 3.6, y - 7, 3.4, 0, Math.PI * 2);
+        ctx.moveTo(x + 7, y - 7);
+        ctx.arc(x + 3.6, y - 7, 3.4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (t.patch) {
+        ctx.fillStyle = '#0c0a09';
+        ctx.beginPath(); ctx.arc(x - 3.6, y - 7, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0c0a09';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x - 9, y - 12); ctx.lineTo(x + 8, y - 3); ctx.stroke();
+      }
+
+      // Boca
+      ctx.strokeStyle = t.beard === 'full' ? '#fde68a' : '#7c2d12';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (mood === 'happy') ctx.arc(x, y - 3.5, 3.4, 0.15 * Math.PI, 0.85 * Math.PI);
+      else if (mood === 'angry') ctx.arc(x, y + 0.5, 3, 1.15 * Math.PI, 1.85 * Math.PI);
+      else { ctx.moveTo(x - 2.5, y - 0.5); ctx.lineTo(x + 2.5, y - 0.5); }
+      ctx.stroke();
+
+      // Sombreros
+      ctx.strokeStyle = '#1e1b18';
+      ctx.lineWidth = 1.5;
+      ctx.fillStyle = t.hatColor || '#444';
+      switch (t.hat) {
+        case 'helm':
+          ctx.fillStyle = '#9ca3af';
+          ctx.beginPath(); ctx.arc(x, y - 8, 10.8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e5e7eb';
+          ctx.fillRect(x - 1.5, y - 18, 3, 9);
+          break;
+        case 'feather':
+          ctx.beginPath(); ctx.arc(x, y - 8, 10.8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(x + 5, y - 15); ctx.quadraticCurveTo(x + 16, y - 20, x + 12, y - 31); ctx.stroke();
+          break;
+        case 'witch':
+          ctx.beginPath(); ctx.ellipse(x, y - 12, 14, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x - 8, y - 12); ctx.lineTo(x + 4, y - 37); ctx.lineTo(x + 8, y - 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(x - 8, y - 16, 16, 3);
+          break;
+        case 'cap':
+          ctx.beginPath(); ctx.arc(x, y - 8, 10.8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(x, y - 8, 11, 3, 0, 0, Math.PI); ctx.fill(); ctx.stroke();
+          break;
+        case 'tricorn':
+          ctx.fillStyle = '#111827';
+          ctx.beginPath(); ctx.moveTo(x - 15, y - 8); ctx.lineTo(x, y - 24); ctx.lineTo(x + 15, y - 8);
+          ctx.quadraticCurveTo(x, y - 13, x - 15, y - 8); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#fbbf24'; ctx.stroke();
+          break;
+        case 'merchant':
+          ctx.fillStyle = '#14532d';
+          ctx.beginPath(); ctx.ellipse(x, y - 12, 12, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillRect(x - 7, y - 27, 14, 15); ctx.strokeRect(x - 7, y - 27, 14, 15);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(x - 7, y - 18, 14, 3);
+          break;
+        case 'bun':
+          ctx.fillStyle = t.hair;
+          ctx.beginPath(); ctx.arc(x, y - 8, 10.5, Math.PI, 0); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y - 19, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          break;
+      }
+    }
+
+    function drawSpeech(c) {
+      const text = c.say.text;
+      ctx.font = font(11, true);
+      const w = Math.min(190, ctx.measureText(text).width + 16);
+      const side = c.x > 740 ? -1 : 1;
+      const bx = side > 0 ? c.x + 22 : c.x - 22 - w;
+      const by = Math.max(60, c.y - 44);
+      ctx.globalAlpha = Math.min(1, c.say.t * 2);
+      ctx.fillStyle = settings.contrast ? '#000' : '#fff7ea';
+      roundRect(ctx, bx, by, w, 22, 8, true, false);
+      ctx.strokeStyle = settings.contrast ? '#fff' : c.type.body;
+      ctx.lineWidth = 2;
+      roundRect(ctx, bx, by, w, 22, 8, false, true);
+      ctx.fillStyle = settings.contrast ? '#fff' : '#2a180d';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, bx + w / 2, by + 11, w - 10);
+      ctx.globalAlpha = 1;
+    }
+
+    function drawCustomers() {
+      for (const c of state.customers) {
+        const ratio = Math.max(0, c.patience / c.maxPatience);
+        const seated = c.state === 'SEATED';
+        const bounce = !settings.calm && !seated ? Math.sin(c.bob) * 3 : 0;
+        const shake = seated && ratio < 0.28 && !settings.calm ? Math.sin(animT * 40) * 1.2 : 0;
+        const mood = c.angry ? 'angry' : !seated || ratio > 0.55 ? 'happy' : ratio > 0.28 ? 'flat' : 'angry';
+        drawPerson(c.x + shake, c.y + bounce, c.type, mood, c.seed);
+
+        // Burbuja con pedido y anillo de paciencia cuando está sentado
+        if (seated) {
+          drawOrderBubble(c.x, c.y - 50, c.recipe, ratio);
+          if (settings.alwaysHints || getLevel(state.night).showHints) drawIngredientDots(c.x, c.y + 24, c.recipe);
+        }
+      }
+      for (const c of state.customers) if (c.say) drawSpeech(c);
+    }
+
+    function drawOrderBubble(x, y, recipe, ratio) {
+      const r = 19;
+      // Fondo de la burbuja
+      ctx.fillStyle = '#1f130b';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Puntero inferior de la burbuja
+      ctx.beginPath();
+      ctx.moveTo(x - 5, y + r - 2);
+      ctx.lineTo(x + 5, y + r - 2);
+      ctx.lineTo(x, y + r + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Anillo de paciencia (verde -> amarillo -> rojo)
+      let ringColor = '#22c55e';
+      if (ratio < 0.55) ringColor = '#facc15';
+      if (ratio < 0.28) ringColor = '#ef4444';
+
+      ctx.strokeStyle = '#3f2a1d';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, ratio));
+      ctx.stroke();
+
+      // Ícono del trago pedido
+      ctx.font = font(18);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(recipe.icon, x, y + 1);
+
+      // Aviso de urgencia que no depende del color
+      if (ratio < 0.28) {
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(x + 20, y - 12, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#000';
+        ctx.font = font(13, true);
+        ctx.fillText('!', x + 20, y - 11);
+      }
+    }
+
+    function drawIngredientDot(x, y, id, radius) {
+      const b = BOTTLES.find(item => item.id === id);
+      ctx.fillStyle = b.color;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      if (settings.letters) {
+        ctx.fillStyle = '#000';
+        ctx.font = `bold ${radius + 1}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(b.short, x, y + 0.5);
+      }
+    }
+
+    function drawIngredientDots(cx, y, recipe) {
+      const radius = settings.letters ? 8 : 4.5;
+      const gap = radius * 2 + 1;
+      let x = cx - ((recipe.ingredients.length - 1) * gap) / 2;
+      for (const id of recipe.ingredients) {
+        drawIngredientDot(x, y, id, radius);
+        x += gap;
+      }
+    }
+
+    function waitingCustomers() {
+      return state.customers
+        .filter(c => c.state === 'SEATED')
+        .sort((a, b) => a.patience - b.patience);
+    }
+
+    // Ayuda de aprendizaje de la primera noche
+    function drawHint() {
+      if (state.night !== 1 || state.screen !== 'PLAYING') return;
+      const next = waitingCustomers()[0];
+      let text = 'Espera a que se siente el primer cliente…';
+      if (next) {
+        const ready = state.player.hands.some(g => identifyDrink(g.ingredients) === next.recipe);
+        text = ready
+          ? `💡 ¡Listo! Haz clic en el cliente que pide ${next.recipe.name}`
+          : `💡 Pide ${next.recipe.name}: toma ${ingredientText(next.recipe)}`;
+      }
+      ctx.font = font(13, true);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(20, 11, 6, 0.9)';
+      roundRect(ctx, 272, 566, 380, 28, 8, true, false);
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText(text, 462, 581, 366);
+    }
+
+    function drawPlayer() {
+      const p = state.player;
+      const bob = settings.calm ? 0 : Math.sin(p.walkBob) * 2.2;
+
+      // Indicador de destino por clic
+      if (p.target) {
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(p.target.x, p.target.y, 12, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const px = p.x, py = p.y + bob;
+      const fx = Math.cos(p.facing) * 1.5, fy = Math.sin(p.facing) * 1;
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(px, p.y + 16, 16, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Camisa, delantal y manos
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 5, 17, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = '#f5f5f4';
+      roundRect(ctx, px - 8, py + 3, 16, 13, 3, true, false);
+      ctx.strokeStyle = '#b91c1c';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px - 3, py + 4); ctx.lineTo(px - 3, py + 15);
+      ctx.moveTo(px + 3, py + 4); ctx.lineTo(px + 3, py + 15);
+      ctx.stroke();
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.arc(px - 17, py + 5, 4, 0, Math.PI * 2);
+      ctx.arc(px + 17, py + 5, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cabeza calva con pañuelo rojo y bigote canoso
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.arc(px, py - 6, 10.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.arc(px, py - 8, 10.8, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(px + 9, py - 11); ctx.lineTo(px + 16, py - 8); ctx.lineTo(px + 10, py - 5);
+      ctx.fill();
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath();
+      ctx.arc(px - 3.5 + fx, py - 6 + fy, 1.6, 0, Math.PI * 2);
+      ctx.arc(px + 3.5 + fx, py - 6 + fy, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#d6d3d1';
+      ctx.beginPath();
+      ctx.ellipse(px - 4.5 + fx, py - 1.5 + fy, 5, 2.4, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(px + 4.5 + fx, py - 1.5 + fy, 5, 2.4, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Espacios de inventario visibles sobre el personaje (2 a 4 manos)
+      const slotSpacing = 28;
+      const totalW = (p.maxHands - 1) * slotSpacing;
+      const startX = p.x - totalW / 2;
+      const slotY = p.y - 34;
+
+      for (let i = 0; i < p.maxHands; i++) {
+        const sx = startX + i * slotSpacing;
+        ctx.fillStyle = 'rgba(20, 11, 6, 0.85)';
+        ctx.beginPath();
+        ctx.arc(sx, slotY, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = p.hands[i] ? '#fbbf24' : '#784b26';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        if (p.hands[i]) {
+          drawDrinkGlass(sx, slotY, p.hands[i].ingredients, 0.82);
+        }
+      }
+    }
+
+    function drawDrinkGlass(x, y, ingredients, scale = 1) {
+      const matched = identifyDrink(ingredients);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      if (matched) {
+        ctx.font = font(18);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(matched.icon, 0, 1);
+      } else {
+        // Mezcla parcial: dibujar puntos de colores de los ingredientes actuales
+        const offset = ingredients.length === 1 ? 0 : 6;
+        ingredients.forEach((ingId, idx) => {
+          const angle = (idx * Math.PI * 2) / ingredients.length;
+          drawIngredientDot(Math.cos(angle) * offset, Math.sin(angle) * offset, ingId, settings.letters ? 7 : 5);
+        });
+      }
+      ctx.restore();
+    }
+
+    function drawParticlesAndTexts() {
+      for (const pt of state.particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      for (const ft of state.floatingTexts) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, ft.life * 1.4));
+        ctx.font = font(14, true);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#000';
+        ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawTopHUD() {
+      // Barra superior discreta (y: 0..56) con estadísticas y las 5 recetas
+      ctx.fillStyle = '#170d06';
+      ctx.fillRect(0, 0, CANVAS_W, 56);
+      ctx.fillStyle = '#5c381c';
+      ctx.fillRect(0, 54, CANVAS_W, 2);
+
+      // Bloque izquierdo: Noche, Tiempo, Dinero/Cuota, Reputación
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = font(13, true);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(`🌙 Noche ${state.night}`, 14, 18);
+
+      const timeColor = state.timeLeft <= 10 ? '#ef4444' : '#f8fafc';
+      ctx.fillStyle = timeColor;
+      ctx.fillText(settings.noClock ? '⏱️ Sin reloj' : `⏱️ ${Math.ceil(state.timeLeft)}s`, 105, 18, 90);
+
+      const moneyColor = state.levelMoney >= state.quota ? '#4ade80' : '#fde047';
+      ctx.fillStyle = moneyColor;
+      ctx.fillText(`💰 $${state.levelMoney}/$${state.quota}`, 14, 39);
+
+      const repColor = state.reputation > 40 ? '#38bdf8' : '#ef4444';
+      ctx.fillStyle = repColor;
+      ctx.fillText(`⭐ ${state.reputation}%`, 122, 39);
+
+      // Bloque central: los 4 pedidos más urgentes
+      const orders = waitingCustomers().slice(0, 4);
+      let rx = 200;
+      const rw = 165;
+      if (orders.length === 0) {
+        ctx.fillStyle = '#b99d7e';
+        ctx.fillText('Sin pedidos pendientes · pulsa R para ver el recetario', rx + 10, 28);
+      }
+      for (const c of orders) {
+        const r = c.recipe;
+        const ratio = Math.max(0, c.patience / c.maxPatience);
+        ctx.fillStyle = '#29170c';
+        roundRect(ctx, rx, 5, rw - 6, 46, 7, true, false);
+        ctx.strokeStyle = ratio < 0.28 ? '#ef4444' : '#633c1e';
+        ctx.lineWidth = 1.2;
+        roundRect(ctx, rx, 5, rw - 6, 46, 7, false, true);
+
+        ctx.font = font(13);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(r.icon, rx + 7, 17);
+        ctx.fillStyle = '#f5e6d3';
+        ctx.font = font(10.5, true);
+        ctx.fillText(r.name, rx + 27, 17, rw - 40);
+
+        // Ingredientes y dónde está el cliente
+        ctx.font = font(12);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(r.ingredients.map(id => BOTTLES.find(b => b.id === id).icon).join(' '), rx + 8, 33);
+        ctx.fillStyle = '#b99d7e';
+        ctx.font = font(10, true);
+        ctx.fillText(c.seatType === 'stool' ? 'Barra' : `Mesa ${state.tables.indexOf(c.table) + 1}`, rx + rw - 48, 34);
+
+        ctx.fillStyle = ratio < 0.28 ? '#ef4444' : ratio < 0.55 ? '#facc15' : '#22c55e';
+        ctx.fillRect(rx + 8, 44, (rw - 22) * ratio, 3);
+
+        rx += rw;
+      }
+
+      // Botón derecho: Campana de Calma (si el jugador la desbloqueó)
+      if (state.bellCharges > 0) {
+        ctx.fillStyle = '#78350f';
+        roundRect(ctx, 868, 9, 120, 38, 8, true, false);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, 868, 9, 120, 38, 8, false, true);
+
+        ctx.fillStyle = '#fef08a';
+        ctx.font = font(12, true);
+        ctx.textAlign = 'center';
+        ctx.fillText(`🔔 Calma (${state.bellCharges}) [Q]`, 928, 28);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 11. UTILIDADES VISUALES Y BUCLE PRINCIPAL
+     * ============================================================================
+     */
+    function dist(x1, y1, x2, y2) {
+      return Math.hypot(x2 - x1, y2 - y1);
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function spawnParticles(x, y, color, count) {
+      if (settings.calm) return;
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 30 + Math.random() * 85;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 2.5 + Math.random() * 3,
+          color,
+          life: 0.45 + Math.random() * 0.3,
+          maxLife: 0.75
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color) {
+      announce(text);
+      state.floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        life: 1.15
+      });
+    }
+
+    function ingredientText(recipe) {
+      return recipe.ingredients
+        .map(id => BOTTLES.find(b => b.id === id))
+        .map(b => `${b.icon}${b.name}`)
+        .join(' + ');
+    }
+
+    const canShop = () => ['PLAYING', 'PAUSED', 'UPGRADE', 'INTRO'].includes(state.screen);
+
+    function buildRecipeBook(focusId = null) {
+      const inMenu = state.screen === 'START';
+      const known = inMenu ? progress.unlocked : state.night;
+      const container = document.getElementById('recipe-book');
+      container.innerHTML = '';
+      document.getElementById('book-subtitle').textContent = inMenu
+        ? 'Aquí ves las recetas que has descubierto'
+        : `Desbloquea recetas con oro: pagan más y dan variedad. Tu oro: $${state.money}`;
+      RECIPES.forEach(r => {
+        const card = document.createElement('div');
+        card.dataset.id = r.id;
+        card.tabIndex = -1;
+        if (inMenu) {
+          const locked = r.level > known;
+          card.className = 'recipe-card' + (locked ? ' locked' : '');
+          card.innerHTML = locked
+            ? `<h3><span>🔒 ???</span></h3><em>Se descubre en la noche ${r.level}</em>`
+            : `<h3><span>${r.icon} ${r.name}</span><span>$${r.price}</span></h3><em>${r.desc}</em>${ingredientText(r)}`;
+        } else if (state.recipes[r.id]) {
+          card.className = 'recipe-card';
+          card.innerHTML = `<h3><span>${r.icon} ${r.name}</span><span>$${r.price}</span></h3><em>${r.desc}</em>${ingredientText(r)}<div class="own">✔ Desbloqueada</div>`;
+        } else if (r.level <= known) {
+          const cost = recipeCost(r), can = state.money >= cost;
+          card.className = 'recipe-card forsale';
+          card.innerHTML = `<h3><span>${r.icon} ${r.name}</span><span>paga $${r.price}</span></h3><em>${r.desc}</em>${ingredientText(r)}
+            <div class="buy-row"><span>🪙 $${cost}${can ? '' : ` · faltan $${cost - state.money}`}</span>
+            <button type="button" class="btn-secondary" aria-disabled="${can ? 'false' : 'true'}" aria-label="Desbloquear ${r.name} por ${cost} de oro${can ? '' : ', te faltan ' + (cost - state.money)}">Desbloquear</button></div>`;
+          card.querySelector('button').onclick = () => buyRecipe(r.id);
+        } else {
+          card.className = 'recipe-card locked';
+          card.innerHTML = `<h3><span>🔒 ???</span></h3><em>Se ofrece desde la noche ${r.level}</em>`;
+        }
+        container.appendChild(card);
+      });
+      if (focusId) {
+        const el = container.querySelector(`[data-id="${focusId}"]`);
+        if (el) el.focus({ preventScroll: true });
+      }
+    }
+
+    function buyRecipe(id) {
+      const r = RECIPES.find(x => x.id === id);
+      const cost = recipeCost(r);
+      if (!canShop() || state.recipes[id]) return;
+      if (state.money < cost) { sfx.playBell(300); announce(`Te faltan ${cost - state.money} de oro para ${r.name}.`); return; }
+      state.money -= cost;
+      state.recipes[id] = true;
+      sfx.playBell(1500);
+      announce(`Desbloqueaste ${r.name} por ${cost} de oro. Te quedan ${state.money}.`);
+      buildRecipeBook(id);
+    }
+
+    // ---- Menú de mejoras del tabernero (dentro del juego) ----
+    function buildStatMenu(focusId = null) {
+      document.getElementById('upg-gold').textContent = `🪙 Tu oro: $${state.money}`;
+      const list = document.getElementById('stat-list');
+      list.innerHTML = '';
+      STAT_UPGRADES.forEach(u => {
+        const lv = state.lv[u.id] || 0;
+        const maxed = lv >= u.max;
+        const cost = u.costs[lv];
+        const can = !maxed && state.money >= cost;
+        const row = document.createElement('div');
+        row.className = 'stat-row';
+        row.innerHTML = `
+          <span class="stat-icon" aria-hidden="true">${u.icon}</span>
+          <div class="stat-info"><b>${u.title}</b><span class="pips" role="img" aria-label="Nivel ${lv} de ${u.max}">${'●'.repeat(lv)}${'○'.repeat(u.max - lv)}</span><small>${u.per}</small></div>
+          <button type="button" class="btn-secondary" data-id="${u.id}" aria-disabled="${can ? 'false' : 'true'}"
+            aria-label="${maxed ? u.title + ': nivel máximo' : `Subir ${u.title} al nivel ${lv + 1} por ${cost} de oro` + (can ? '' : `, te faltan ${cost - state.money}`)}">
+            ${maxed ? '✔ Máximo' : `Subir · $${cost}`}</button>`;
+        row.querySelector('button').onclick = () => {
+          if (maxed) return;
+          if (!can) { sfx.playBell(300); announce(`Te faltan ${cost - state.money} de oro para ${u.title}.`); return; }
+          state.money -= cost;
+          state.lv[u.id] = lv + 1;
+          u.apply(state);
+          sfx.playBell(1500);
+          announce(`${u.title} sube al nivel ${lv + 1} por ${cost} de oro. Te quedan ${state.money}.`);
+          buildStatMenu(u.id);
+        };
+        list.appendChild(row);
+      });
+      if (focusId) {
+        const b = list.querySelector(`button[data-id="${focusId}"]`);
+        if (b) b.focus({ preventScroll: true });
+      }
+    }
+
+    function togglePause() {
+      if (state.screen === 'PLAYING') {
+        state.screen = 'PAUSED';
+        showOverlay('pause');
+      } else if (state.screen === 'PAUSED') {
+        state.screen = 'PLAYING';
+        showOverlay(null);
+      }
+    }
+
+    // Menú principal: fichas de noche (bloqueadas o disponibles) y texto del botón principal
+    function buildLevelButtons() {
+      const grid = document.getElementById('level-grid');
+      grid.innerHTML = '';
+      LEVELS.forEach((lv, i) => {
+        const n = i + 1;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'token';
+        btn.disabled = n > progress.unlocked;
+        const stars = progress.stars[n] || 0;
+        btn.style.setProperty('--img', `url(assets/${btn.disabled ? 'bloqueada' : 'ficha'}${n}.png)`);
+        btn.innerHTML = btn.disabled ? ''
+          : `<span class="num">${n}</span><span class="stars" aria-hidden="true">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`;
+        btn.title = btn.disabled ? `Noche ${n}: bloqueada` : `Noche ${n}: ${lv.name}`;
+        btn.setAttribute('aria-label', btn.disabled
+          ? `Noche ${n}, bloqueada. Supera la noche ${n - 1} para abrirla`
+          : `Noche ${n}, ${lv.name}, ${stars} de 3 estrellas`);
+        btn.onclick = () => startNewGame(n);
+        grid.appendChild(btn);
+      });
+      const next = Math.min(progress.unlocked, LEVELS.length);
+      document.getElementById('start-btn').textContent =
+        progress.unlocked > 1 ? `Continuar: Noche ${next}` : '¡Abrir la Cantina!';
+    }
+
+    // Cargar de antemano las imágenes de los botones para que no parpadeen
+    ['placa1', 'placa2', 'placa3'].forEach(p => ['hover', 'pressed'].forEach(st => {
+      new Image().src = `assets/${p}_${st}.png`;
+    }));
+    ['hover', 'pressed'].forEach(st => { new Image().src = `assets/boton_${st}.png`; });
+
+    function ingredientNames(ids) {
+      return ids.map(id => BOTTLES.find(b => b.id === id).name).join(', ');
+    }
+
+    function placeName(c) {
+      return c.seatType === 'stool'
+        ? `barra ${state.stools.indexOf(c.stool) + 1}`
+        : `mesa ${state.tables.indexOf(c.table) + 1}`;
+    }
+
+    // ----- Botones de acción (alternativa al ratón y al movimiento manual) -----
+    const panelButtons = [];
+
+    function addPanelButton(rowId, getTarget, getLabel, run = null) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-secondary';
+      btn.onclick = () => {
+        if (state.screen !== 'PLAYING') return;
+        sfx.init();
+        if (run) run(); else walkTo(getTarget());
+      };
+      document.getElementById(rowId).appendChild(btn);
+      panelButtons.push({ btn, getLabel });
+    }
+
+    function buildActionPanel() {
+      BOTTLES.forEach(b => addPanelButton('ingredient-buttons', () => b,
+        () => (b.level > state.night ? null : `${b.icon} ${b.name}`)));
+
+      const orderAt = (list) => list.map(c => c.recipe.name).join(', ') || 'sin pedido';
+      STOOLS_CONFIG.forEach((_, i) => addPanelButton('serve-buttons', () => state.stools[i], () => {
+        const c = state.stools[i].occupant;
+        return `Barra ${i + 1}: ${orderAt(c && c.state === 'SEATED' ? [c] : [])}`;
+      }));
+      TABLES_CONFIG.forEach((_, i) => addPanelButton('serve-buttons', () => state.tables[i], () => {
+        const t = state.tables[i];
+        if (t.brawling) return `Mesa ${i + 1}: limpiar pelea`;
+        return `Mesa ${i + 1}: ${orderAt(t.chairs.map(ch => ch.occupant).filter(c => c && c.state === 'SEATED'))}`;
+      }));
+      addPanelButton('serve-buttons', () => MIXING_GLASS, () => 'Dejar o tomar vaso de la barra');
+      addPanelButton('serve-buttons', () => TRASH_CAN, () => 'Tirar último vaso');
+      addPanelButton('serve-buttons', null,
+        () => (state.bellCharges > 0 ? `🔔 Campana de calma (${state.bellCharges})` : null),
+        activateCalmBell);
+    }
+
+    function describeGlass(ingredients) {
+      const drink = identifyDrink(ingredients);
+      return drink ? drink.name : `mezcla de ${ingredientNames(ingredients)}`;
+    }
+
+    // Solo cambia lo que cambió, para no perder el foco
+    function refreshActionPanel() {
+      if (!settings.panel) return;
+      for (const { btn, getLabel } of panelButtons) {
+        const label = getLabel();
+        btn.hidden = label === null;
+        if (label !== null && btn.textContent !== label) btn.textContent = label;
+      }
+      const hands = state.player.hands.map(g => describeGlass(g.ingredients)).join(' y ') || 'nada';
+      const bar = state.counterGlass.ingredients.length
+        ? ` · En la barra: ${describeGlass(state.counterGlass.ingredients)}` : '';
+      const text = `Llevas: ${hands}${bar}`;
+      const el = document.getElementById('hands-status');
+      if (el.textContent !== text) el.textContent = text;
+    }
+
+    // ----- Ajustes -----
+    function applySettings() {
+      document.documentElement.style.fontSize = `${Number(settings.textScale) * 100}%`;
+      document.documentElement.style.setProperty('--ts', settings.textScale);
+      document.body.classList.toggle('contrast', settings.contrast);
+      document.body.classList.toggle('calm', settings.calm);
+      document.body.classList.toggle('with-panel', settings.panel);
+      document.getElementById('action-panel').classList.toggle('hidden', !settings.panel);
+      if (sfx.out) sfx.out.gain.value = settings.volume / 100;
+      if (!settings.captions) document.getElementById('captions').textContent = '';
+
+      for (const input of document.querySelectorAll('[data-setting]')) {
+        const value = settings[input.dataset.setting];
+        if (input.type === 'checkbox') input.checked = value; else input.value = value;
+      }
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* ignorar */ }
+    }
+
+    for (const input of document.querySelectorAll('[data-setting]')) {
+      input.addEventListener(input.type === 'range' ? 'input' : 'change', () => {
+        const key = input.dataset.setting;
+        settings[key] = input.type === 'checkbox' ? input.checked
+          : input.type === 'range' ? Number(input.value) : input.value;
+        applySettings();
+        if (key === 'volume') sfx.playBottle(600);
+      });
+    }
+
+    const onClick = (id, fn) => document.getElementById(id).addEventListener('click', fn);
+
+    onClick('upg-btn', () => openModal('upgrades'));
+    onClick('upg-close-btn', closeModal);
+    onClick('shop-book-btn', () => openModal('book'));
+    onClick('shop-stats-btn', () => openModal('upgrades'));
+    onClick('rotate-dismiss-btn', () => document.getElementById('rotate-hint').classList.add('dismissed'));
+    onClick('reroll-btn', rerollShop);
+    onClick('shop-continue-btn', () => openIntro(state.night + 1));
+    onClick('start-btn', () => startNewGame(Math.min(progress.unlocked, LEVELS.length)));
+    onClick('start-help-btn', () => openModal('help'));
+    onClick('help-close-btn', closeModal);
+    onClick('start-book-btn', () => openModal('book'));
+    onClick('start-settings-btn', () => openModal('settings'));
+    onClick('intro-go-btn', beginNight);
+    onClick('intro-menu-btn', goToMenu);
+    onClick('book-btn', () => openModal('book'));
+    onClick('book-close-btn', closeModal);
+    onClick('settings-btn', () => openModal('settings'));
+    onClick('settings-close-btn', closeModal);
+    onClick('pause-btn', togglePause);
+    onClick('resume-btn', togglePause);
+    onClick('pause-settings-btn', () => openModal('settings'));
+    onClick('pause-book-btn', () => openModal('book'));
+    onClick('pause-menu-btn', () => {
+      if (confirm('¿Salir al menú? Se perderá la noche en curso.')) goToMenu();
+    });
+    onClick('restart-btn', retryNight);
+    onClick('gameover-menu-btn', goToMenu);
+    onClick('endless-btn', openUpgradeScreen);
+    onClick('victory-menu-btn', goToMenu);
+    onClick('settings-reset-btn', () => {
+      Object.assign(settings, DEFAULT_SETTINGS);
+      applySettings();
+      announce('Ajustes restablecidos');
+    });
+    onClick('progress-reset-btn', () => {
+      if (!confirm('¿Borrar las noches desbloqueadas y las estrellas? No se puede deshacer.')) return;
+      progress.unlocked = 1;
+      progress.stars = {};
+      saveProgress();
+      buildLevelButtons();
+      announce('Progreso borrado');
+    });
+    onClick('mute-btn', () => {
+      const muted = sfx.toggleMute();
+      document.getElementById('mute-btn').textContent = muted ? '🔇 Silencio' : '🔊 Sonido';
+    });
+
+    // Bucle principal a 60 FPS
+    let lastTime = performance.now();
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      animT += dt;
+
+      update(dt);
+      render();
+      refreshActionPanel();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = () => {
+      buildLevelButtons();
+      initEntitiesForNight();
+      buildActionPanel();
+      applySettings();
+      syncOverlays();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
