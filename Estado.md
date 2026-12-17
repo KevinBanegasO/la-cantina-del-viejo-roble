@@ -142,7 +142,7 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 2. Al terminar una tarea: marcar su casilla y, si la fase se cierra, cambiar su estado. **No marcar ✅ sin verificar**; si no se pudo verificar, usar ⚠️ y decir por qué.
 3. Reescribir «Ahora mismo» (siguiente paso, bloqueos) y la fecha de «Última actualización».
 4. Añadir una línea al Registro (fecha, qué se hizo, cómo se verificó).
-5. Commit con el mensaje `Estado: …` en el mismo commit que el trabajo, o justo después.
+5. **No hacer commit ni push salvo que el usuario lo pida.** Cuando lo pida, usar el mensaje `Estado: …` si el cambio es solo de estado.
 
 ## Registro
 

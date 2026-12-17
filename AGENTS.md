@@ -8,7 +8,7 @@ Proyecto: **La Cantina del Viejo Roble**, roguelike de gestión 2D. Existe una v
 2. Trabaja en la fase activa. Si el usuario pide otra cosa, hazlo y deja anotado en Estado.md que se salió del plan.
 3. **Verifica** antes de declarar algo hecho: compilar, correr pruebas, ver el resultado. Si no pudiste verificar, dilo claramente.
 4. **Actualiza Estado.md** al terminar: casillas, «Ahora mismo», fecha y una línea en el Registro (qué y cómo se verificó). Nunca marques ✅ sin verificación.
-5. Haz commit con mensajes claros (`Estado: …` para cambios solo de estado). **No hagas `push`, no publiques ni borres nada sin que el usuario lo pida.**
+5. **No hagas `git commit` ni `git push` por tu cuenta: solo cuando el usuario lo pida explícitamente** (cada vez; un permiso no vale para la siguiente). Deja los cambios sin commitear y avisa de qué quedó pendiente. Cuando te lo pidan, usa mensajes claros (`Estado: …` para cambios solo de estado). Tampoco publiques ni borres nada sin que lo pida.
 
 ## Estructura del repo
 
