@@ -87,3 +87,22 @@ Ver [TRADUCCION.md](TRADUCCION.md). La versión web ya tiene diccionarios por cl
 - ¿Móvil, PC o ambos? (la web admite teclado y clic/toque; define el input principal.)
 - ¿Mantener la cámara fija de un solo salón o ampliar el mapa?
 - ¿Arte 2D dibujado a mano, o conservar el estilo de la ilustración del menú?
+
+## 9. Estado del porte
+
+Proyecto Unity: `../CantinaRoble` (Unity 6000.6.4f1, URP 2D). Orden de §7:
+
+| Paso | Estado |
+|---|---|
+| 1. Proyecto Unity 2D, PPU 100 | hecho |
+| 2. Datos y reglas en C# con pruebas | **escrito, pendiente de compilar y ejecutar las pruebas en el editor** |
+| 3. Prototipo en grises (jugador, barra, mesas, un cliente) | pendiente |
+| 4–7 | pendiente |
+
+**Capa de datos y reglas (paso 2)**
+- `Assets/Resources/Data/*.json`: copia de `web/export/`. Se actualiza con `npm run sync-unity` (en la carpeta `web`).
+- `Assets/Scripts/Data/`: modelos (`DataModels.cs`), cargador (`GameDatabase`) y conversión de coordenadas (`CanvasSpace`).
+- `Assets/Scripts/Rules/GameRules.cs`: noches y modo infinito, estrellas, pago, identificar bebidas, ingredientes permitidos y pool de pedidos.
+- `Assets/Tests/EditMode/`: pruebas de datos y de reglas (Window → General → Test Runner → EditMode).
+- Paridad con la web: el pago redondea a 4 decimales antes de redondear, porque los multiplicadores llegan como `float` (0.9f ≠ 0.9) y la web usa `double`.
+- Pendiente de localizar: el nombre y el consejo de las "Noches Eternas" están en español dentro de `GameRules`.
