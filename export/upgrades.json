@@ -1,0 +1,44 @@
+[
+  {
+    "id": "fast_boots",
+    "icon": "👢",
+    "title": "Botas Rápidas",
+    "desc": "Aumenta la velocidad de movimiento del tabernero un +25%.",
+    "tag": "Movilidad"
+  },
+  {
+    "id": "extra_tray",
+    "icon": "🍽️",
+    "title": "Bandeja Extra",
+    "desc": "Añade +1 espacio de mano en tu inventario (hasta un máximo de 4).",
+    "tag": "Capacidad"
+  },
+  {
+    "id": "eternal_ice",
+    "icon": "❄️",
+    "title": "Hielo Eterno",
+    "desc": "Los tragos se mantienen fríos: la paciencia de los clientes baja un 20% más lento.",
+    "tag": "Paciencia"
+  },
+  {
+    "id": "swing_bar",
+    "icon": "🚪",
+    "title": "Barra Abatible",
+    "desc": "Instala compuertas ocultas: puedes cruzar el mostrador en cualquier punto.",
+    "tag": "Atajo"
+  },
+  {
+    "id": "generous_tips",
+    "icon": "💰",
+    "title": "Propinas Generosas",
+    "desc": "Los clientes agradecen el buen servicio pagando +30% de oro por cada trago.",
+    "tag": "Economía"
+  },
+  {
+    "id": "calm_bell",
+    "icon": "🔔",
+    "title": "Campana de Calma",
+    "desc": "Te otorga una campana activable (Tecla Q o clic en HUD) que detiene peleas y calma todas las mesas.",
+    "tag": "Habilidad Activa"
+  }
+]

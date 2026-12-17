@@ -1,0 +1,75 @@
+{
+  "canvas": {
+    "width": 1000,
+    "height": 600,
+    "note": "origen arriba-izquierda, Y hacia abajo"
+  },
+  "wallBottom": 92,
+  "stools": [
+    {
+      "id": "stool_0",
+      "x": 300,
+      "y": 220
+    },
+    {
+      "id": "stool_1",
+      "x": 300,
+      "y": 350
+    },
+    {
+      "id": "stool_2",
+      "x": 300,
+      "y": 480
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_0",
+      "x": 560,
+      "y": 200,
+      "radius": 44,
+      "seats": 3
+    },
+    {
+      "id": "table_1",
+      "x": 810,
+      "y": 220,
+      "radius": 44,
+      "seats": 4
+    },
+    {
+      "id": "table_2",
+      "x": 590,
+      "y": 420,
+      "radius": 44,
+      "seats": 4
+    },
+    {
+      "id": "table_3",
+      "x": 830,
+      "y": 450,
+      "radius": 44,
+      "seats": 3
+    }
+  ],
+  "trashCan": {
+    "x": 235,
+    "y": 555,
+    "radius": 22
+  },
+  "fireplace": {
+    "x": 870,
+    "y": 56,
+    "w": 105,
+    "h": 78
+  },
+  "cat": {
+    "x": 915,
+    "y": 176
+  },
+  "mixingGlass": {
+    "x": 235,
+    "y": 285,
+    "radius": 20
+  }
+}

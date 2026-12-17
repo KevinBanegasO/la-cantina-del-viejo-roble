@@ -1,0 +1,11 @@
+{
+  "name": "la-cantina-del-viejo-roble",
+  "version": "0.1.0",
+  "description": "Roguelike de gestion: sirve tragos, calma peleas y haz famosa tu taberna.",
+  "private": true,
+  "scripts": {
+    "serve": "python -m http.server 8080",
+    "export-data": "node tools/export-data.js",
+    "extract-strings": "node tools/extract-strings.js"
+  }
+}

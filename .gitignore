@@ -1,5 +1,6 @@
-﻿Thumbs.db
+Thumbs.db
 .DS_Store
 *.bak
 .vscode/
-
+node_modules/
+.claude/
