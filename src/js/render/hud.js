@@ -33,11 +33,11 @@ function drawTopHUD() {
   ctx.font = font(13, true);
 
   ctx.fillStyle = '#fbbf24';
-  ctx.fillText(`🌙 Noche ${state.night}`, 14, 18);
+  ctx.fillText(t('hud.night', { n: state.night }), 14, 18);
 
   const timeColor = state.timeLeft <= 10 ? '#ef4444' : '#f8fafc';
   ctx.fillStyle = timeColor;
-  ctx.fillText(settings.noClock ? '⏱️ Sin reloj' : `⏱️ ${Math.ceil(state.timeLeft)}s`, 105, 18, 90);
+  ctx.fillText(settings.noClock ? t('hud.noClock') : `⏱️ ${Math.ceil(state.timeLeft)}s`, 105, 18, 90);
 
   const moneyColor = state.levelMoney >= state.quota ? '#4ade80' : '#fde047';
   ctx.fillStyle = moneyColor;
@@ -53,7 +53,7 @@ function drawTopHUD() {
   const rw = 165;
   if (orders.length === 0) {
     ctx.fillStyle = '#b99d7e';
-    ctx.fillText('Sin pedidos pendientes · pulsa R para ver el recetario', rx + 10, 28);
+    ctx.fillText(t('hud.noOrders'), rx + 10, 28);
   }
   for (const c of orders) {
     const r = c.recipe;
@@ -77,7 +77,7 @@ function drawTopHUD() {
     ctx.fillText(r.ingredients.map(id => BOTTLES.find(b => b.id === id).icon).join(' '), rx + 8, 33);
     ctx.fillStyle = '#b99d7e';
     ctx.font = font(10, true);
-    ctx.fillText(c.seatType === 'stool' ? 'Barra' : `Mesa ${state.tables.indexOf(c.table) + 1}`, rx + rw - 48, 34);
+    ctx.fillText(c.seatType === 'stool' ? t('hud.bar') : t('hud.table', { n: state.tables.indexOf(c.table) + 1 }), rx + rw - 48, 34);
 
     ctx.fillStyle = ratio < 0.28 ? '#ef4444' : ratio < 0.55 ? '#facc15' : '#22c55e';
     ctx.fillRect(rx + 8, 44, (rw - 22) * ratio, 3);
@@ -96,6 +96,6 @@ function drawTopHUD() {
     ctx.fillStyle = '#fef08a';
     ctx.font = font(12, true);
     ctx.textAlign = 'center';
-    ctx.fillText(`🔔 Calma (${state.bellCharges}) [Q]`, 928, 28);
+    ctx.fillText(t('hud.bell', { n: state.bellCharges }), 928, 28);
   }
 }

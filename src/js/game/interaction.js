@@ -52,13 +52,13 @@ function useTarget(target) {
     if (p.hands.length > 0) {
       p.hands.pop();
       sfx.playTrash();
-      addFloatingText(TRASH_CAN.x, TRASH_CAN.y - 20, '🗑️ Descartado', '#cbd5e1');
+      addFloatingText(TRASH_CAN.x, TRASH_CAN.y - 20, t('float.discarded'), '#cbd5e1');
       return true;
     }
     if (state.counterGlass.ingredients.length > 0) {
       state.counterGlass.ingredients = [];
       sfx.playTrash();
-      addFloatingText(TRASH_CAN.x, TRASH_CAN.y - 20, '🗑️ Vaso vaciado', '#cbd5e1');
+      addFloatingText(TRASH_CAN.x, TRASH_CAN.y - 20, t('float.emptied'), '#cbd5e1');
       return true;
     }
     return false;
@@ -69,13 +69,13 @@ function useTarget(target) {
       p.hands.push({ ingredients: [...state.counterGlass.ingredients] });
       state.counterGlass.ingredients = [];
       sfx.playBottle(660);
-      addFloatingText(MIXING_GLASS.x, MIXING_GLASS.y - 22, '🥂 Vaso recogido', '#fde68a');
+      addFloatingText(MIXING_GLASS.x, MIXING_GLASS.y - 22, t('float.picked'), '#fde68a');
       return true;
     }
     if (p.hands.length > 0 && state.counterGlass.ingredients.length === 0) {
       state.counterGlass.ingredients = [...p.hands.pop().ingredients];
       sfx.playBottle(480);
-      addFloatingText(MIXING_GLASS.x, MIXING_GLASS.y - 22, 'En barra', '#e2e8f0');
+      addFloatingText(MIXING_GLASS.x, MIXING_GLASS.y - 22, t('float.onBar'), '#e2e8f0');
       return true;
     }
     return false;
@@ -91,7 +91,7 @@ function useTarget(target) {
     target.brawling = false;
     sfx.playBell(880);
     spawnParticles(target.x, target.y, '#4ade80', 14);
-    addFloatingText(target.x, target.y - 30, '✨ ¡Mesa limpia!', '#4ade80');
+    addFloatingText(target.x, target.y - 30, t('float.cleaned'), '#4ade80');
     return true;
   }
   // Primero el cliente con menos paciencia
@@ -105,7 +105,7 @@ function useTarget(target) {
 function handleBottlePickup(bottle) {
   const p = state.player;
   if (bottle.level > state.night) {
-    addFloatingText(p.x + 30, p.y - 38, `🔒 ${bottle.name}: noche ${bottle.level}`, '#cbd5e1');
+    addFloatingText(p.x + 30, p.y - 38, t('float.locked', { name: bottle.name, level: bottle.level }), '#cbd5e1');
     return;
   }
   sfx.playBottle(bottle.pitch);
@@ -117,7 +117,7 @@ function handleBottlePickup(bottle) {
     if (canAddIngredient(activeGlass.ingredients, bottle.id)) {
       activeGlass.ingredients.push(bottle.id);
       const match = identifyDrink(activeGlass.ingredients);
-      addFloatingText(p.x, p.y - 38, match ? `✨ ${match.name}` : `+ ${bottle.name}`, bottle.color);
+      addFloatingText(p.x, p.y - 38, match ? t('float.discovered', { name: match.name }) : t('float.added', { name: bottle.name }), bottle.color);
       return;
     }
   }
@@ -126,16 +126,16 @@ function handleBottlePickup(bottle) {
   if (p.hands.length < p.maxHands) {
     p.hands.push({ ingredients: [bottle.id] });
     const match = identifyDrink([bottle.id]);
-    addFloatingText(p.x, p.y - 38, match ? `✨ ${match.name}` : `+ ${bottle.name}`, bottle.color);
+    addFloatingText(p.x, p.y - 38, match ? t('float.discovered', { name: match.name }) : t('float.added', { name: bottle.name }), bottle.color);
     return;
   }
 
   // Si manos llenas, intenta mezclar en el vaso del mostrador
   if (canAddIngredient(state.counterGlass.ingredients, bottle.id)) {
     state.counterGlass.ingredients.push(bottle.id);
-    addFloatingText(MIXING_GLASS.x, MIXING_GLASS.y - 25, `+ ${bottle.name} (Barra)`, bottle.color);
+    addFloatingText(MIXING_GLASS.x, MIXING_GLASS.y - 25, t('float.addedBar', { name: bottle.name }), bottle.color);
   } else {
-    addFloatingText(p.x, p.y - 38, '¡Manos llenas!', '#f87171');
+    addFloatingText(p.x, p.y - 38, t('float.full'), '#f87171');
   }
 }
 

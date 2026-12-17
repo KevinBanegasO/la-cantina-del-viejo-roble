@@ -6,61 +6,60 @@
   <title>La Cantina del Viejo Roble — Roguelike de Gestión</title>
   <link rel="stylesheet" href="src/css/styles.css" />
 </head>
-</head>
 <body>
   <div id="game-wrapper">
     <canvas id="gameCanvas" width="1000" height="600" tabindex="0" role="application"
-      aria-label="Salón de la cantina. Muévete con las flechas y actúa con Espacio. En Ajustes puedes activar botones de acción."></canvas>
+      data-i18n-attr="aria-label:canvas.aria" aria-label="Salón de la cantina. Muévete con las flechas y actúa con Espacio. En Ajustes puedes activar botones de acción."></canvas>
     <div id="captions" aria-hidden="true"></div>
     <div id="hud-buttons">
-      <button id="settings-btn" title="Ajustes y accesibilidad">⚙️ Ajustes</button>
-      <button id="pause-btn" title="Pausa (Escape o P)">⏸️ Pausa</button>
-      <button id="book-btn" title="Libro de recetas (R)">📖 Recetas</button>
-      <button id="mute-btn" title="Silenciar / Activar sonido">🔊 Sonido</button>
+      <button id="settings-btn" title="Ajustes y accesibilidad" data-i18n="hud.settings.btn" data-i18n-attr="title:hud.settings.title">⚙️ Ajustes</button>
+      <button id="pause-btn" title="Pausa (Escape o P)" data-i18n="hud.pause.btn" data-i18n-attr="title:hud.pause.title">⏸️ Pausa</button>
+      <button id="book-btn" title="Libro de recetas (R)" data-i18n="hud.book.btn" data-i18n-attr="title:hud.book.title">📖 Recetas</button>
+      <button id="mute-btn" title="Silenciar / Activar sonido" data-i18n="hud.sound.btn" data-i18n-attr="title:hud.sound.title">🔊 Sonido</button>
     </div>
 
     <!-- PANTALLA DE INICIO (menú con arte) -->
     <div role="dialog" aria-modal="true" aria-labelledby="start-heading" id="start-screen" class="overlay">
       <div id="start-stage">
         <div class="menu-sign">
-          <h1 tabindex="-1" id="start-heading" aria-label="La Cantina del Viejo Roble">
-            <span class="t1" aria-hidden="true">La Cantina</span>
-            <span class="t2" aria-hidden="true">del Viejo Roble</span>
+          <h1 tabindex="-1" id="start-heading" aria-label="La Cantina del Viejo Roble" data-i18n-attr="aria-label:app.name">
+            <span class="t1" aria-hidden="true" data-i18n="menu.title1">La Cantina</span>
+            <span class="t2" aria-hidden="true" data-i18n="menu.title2">del Viejo Roble</span>
           </h1>
         </div>
 
-        <button type="button" class="menu-pill" id="start-help-btn">❔ Cómo jugar</button>
+        <button type="button" class="menu-pill" id="start-help-btn" data-i18n="menu.how">❔ Cómo jugar</button>
 
         <div class="menu-buttons">
-          <button type="button" class="plaque p1" id="start-btn">¡Abrir la Cantina!</button>
-          <button type="button" class="plaque p2" id="start-book-btn">Ver recetario</button>
-          <button type="button" class="plaque p3" id="start-settings-btn">Ajustes y accesibilidad</button>
+          <button type="button" class="plaque p1" id="start-btn" data-i18n="menu.start">¡Abrir la Cantina!</button>
+          <button type="button" class="plaque p2" id="start-book-btn" data-i18n="menu.book">Ver recetario</button>
+          <button type="button" class="plaque p3" id="start-settings-btn" data-i18n="menu.settings">Ajustes y accesibilidad</button>
         </div>
 
-        <p class="menu-caption" id="menu-caption">Elige tu noche</p>
+        <p class="menu-caption" id="menu-caption" data-i18n="menu.pick">Elige tu noche</p>
         <div class="menu-tokens" id="level-grid" role="group" aria-labelledby="menu-caption"></div>
       </div>
     </div>
 
     <!-- CÓMO JUGAR -->
     <div role="dialog" aria-modal="true" aria-labelledby="help-heading" id="help-screen" class="overlay hidden">
-      <h1 tabindex="-1" id="help-heading">❔ Cómo se juega</h1>
-      <p class="subtitle">Seis noches, trece recetas y una clientela cada vez con menos paciencia</p>
+      <h1 tabindex="-1" id="help-heading" data-i18n="help.title">❔ Cómo se juega</h1>
+      <p class="subtitle" data-i18n="help.sub">Seis noches, trece recetas y una clientela cada vez con menos paciencia</p>
       <div class="rules-grid">
         <div class="rule-card">
-          <h3>🕹️ Controles</h3>
-          <p>Muévete con <b>WASD / Flechas</b> y actúa con <b>Espacio / E</b>, o haz <b>Clic</b> en botellas, vaso, basura, clientes y mesas. <b>R</b> abre el recetario y <b>P</b> pausa.</p>
+          <h3 data-i18n="help.controls.h">🕹️ Controles</h3>
+          <p data-i18n-html="help.controls.p">Muévete con <b>WASD / Flechas</b> y actúa con <b>Espacio / E</b>, o haz <b>Clic</b> en botellas, vaso, basura, clientes y mesas. <b>R</b> abre el recetario y <b>P</b> pausa.</p>
         </div>
         <div class="rule-card">
-          <h3>🍹 Mezcla y Servicio</h3>
-          <p>Toma ingredientes de la estantería para armar la receta. Arriba ves los <b>pedidos más urgentes</b> con lo que lleva cada uno. La basura descarta el último vaso.</p>
+          <h3 data-i18n="help.mix.h">🍹 Mezcla y Servicio</h3>
+          <p data-i18n-html="help.mix.p">Toma ingredientes de la estantería para armar la receta. Arriba ves los <b>pedidos más urgentes</b> con lo que lleva cada uno. La basura descarta el último vaso.</p>
         </div>
         <div class="rule-card">
-          <h3>⚔️ Paciencia y Peleas</h3>
-          <p>En la primera noche los clientes esperan mucho; cada noche esperan menos. Si una mesa se harta, hay <b>pelea</b>: límpiala. Alcanza la <b>cuota</b> antes de cerrar.</p>
+          <h3 data-i18n="help.fight.h">⚔️ Paciencia y Peleas</h3>
+          <p data-i18n-html="help.fight.p">En la primera noche los clientes esperan mucho; cada noche esperan menos. Si una mesa se harta, hay <b>pelea</b>: límpiala. Alcanza la <b>cuota</b> antes de cerrar.</p>
         </div>
       </div>
-      <div class="btn-row"><button class="btn-primary" id="help-close-btn">Cerrar</button></div>
+      <div class="btn-row"><button class="btn-primary" id="help-close-btn" data-i18n="common.close">Cerrar</button></div>
     </div>
 
     <!-- PRESENTACIÓN DE CADA NIVEL -->
@@ -72,71 +71,73 @@
       </div>
       <div class="recipes-preview" id="intro-recipes"></div>
       <div class="btn-row" style="margin-top:0">
-        <button class="btn-primary" id="intro-go-btn">Empezar la noche</button>
-        <button class="btn-secondary" id="intro-menu-btn">Menú</button>
+        <button class="btn-primary" id="intro-go-btn" data-i18n="intro.go">Empezar la noche</button>
+        <button class="btn-secondary" id="intro-menu-btn" data-i18n="intro.menu">Menú</button>
       </div>
     </div>
 
     <!-- RECETARIO -->
     <div role="dialog" aria-modal="true" aria-labelledby="book-heading" id="book-screen" class="overlay hidden">
-      <h1 tabindex="-1" data-h="book" id="book-heading">📖 Recetario del Viejo Roble</h1>
-      <p class="subtitle">El juego queda en pausa mientras lees</p>
+      <h1 tabindex="-1" data-h="book" id="book-heading" data-i18n="book.title">📖 Recetario del Viejo Roble</h1>
+      <p class="subtitle" data-i18n="book.sub">El juego queda en pausa mientras lees</p>
       <div class="recipe-book" id="recipe-book"></div>
-      <div class="btn-row"><button class="btn-primary" id="book-close-btn">Cerrar</button></div>
+      <div class="btn-row"><button class="btn-primary" id="book-close-btn" data-i18n="common.close">Cerrar</button></div>
     </div>
 
     <!-- AJUSTES Y ACCESIBILIDAD -->
     <div role="dialog" aria-modal="true" aria-labelledby="settings-heading" id="settings-screen" class="overlay hidden">
-      <h1 tabindex="-1" id="settings-heading">⚙️ Ajustes y accesibilidad</h1>
-      <p class="subtitle">Los cambios se aplican al momento y quedan guardados. El juego espera mientras estás aquí.</p>
+      <h1 tabindex="-1" id="settings-heading" data-i18n="settings.title">⚙️ Ajustes y accesibilidad</h1>
+      <p class="subtitle" data-i18n="settings.sub">Los cambios se aplican al momento y quedan guardados. El juego espera mientras estás aquí.</p>
       <div class="settings-grid">
         <fieldset>
-          <legend>👁️ Ver</legend>
-          <label class="opt">Tamaño del texto
-            <select data-setting="textScale"><option value="1">Normal</option><option value="1.25">Grande</option><option value="1.5">Muy grande</option></select></label>
-          <label class="opt">Alto contraste <input type="checkbox" data-setting="contrast"></label>
-          <label class="opt">Letras en los ingredientes <input type="checkbox" data-setting="letters"></label>
-          <p class="help">Para no depender solo del color: Ce, Lc, So, Li, Hi, Me, Mi.</p>
-          <label class="opt">Ver ingredientes en todas las noches <input type="checkbox" data-setting="alwaysHints"></label>
-          <label class="opt">Reducir movimiento y destellos <input type="checkbox" data-setting="calm"></label>
+          <legend data-i18n="settings.see">👁️ Ver</legend>
+          <label class="opt"><span data-i18n="settings.lang">🌐 Idioma / Language</span>
+            <select data-setting="lang"><option value="es">Español</option><option value="en">English</option></select></label>
+          <label class="opt"><span data-i18n="settings.textsize">Tamaño del texto</span>
+            <select data-setting="textScale"><option value="1" data-i18n="settings.size.normal">Normal</option><option value="1.25" data-i18n="settings.size.large">Grande</option><option value="1.5" data-i18n="settings.size.xlarge">Muy grande</option></select></label>
+          <label class="opt"><span data-i18n="settings.contrast">Alto contraste</span> <input type="checkbox" data-setting="contrast"></label>
+          <label class="opt"><span data-i18n="settings.letters">Letras en los ingredientes</span> <input type="checkbox" data-setting="letters"></label>
+          <p class="help" id="settings-letters-help">Para no depender solo del color: Ce, Lc, So, Li, Hi, Me, Mi.</p>
+          <label class="opt"><span data-i18n="settings.hints">Ver ingredientes en todas las noches</span> <input type="checkbox" data-setting="alwaysHints"></label>
+          <label class="opt"><span data-i18n="settings.calm">Reducir movimiento y destellos</span> <input type="checkbox" data-setting="calm"></label>
         </fieldset>
         <fieldset>
-          <legend>🔊 Oír</legend>
-          <label class="opt">Volumen <input type="range" min="0" max="100" step="10" data-setting="volume"></label>
-          <label class="opt">Música de taberna <input type="checkbox" data-setting="music"></label>
-          <label class="opt">Ambiente (fuego y murmullos) <input type="checkbox" data-setting="ambience"></label>
-          <label class="opt">Subtítulos de los sonidos <input type="checkbox" data-setting="captions"></label>
+          <legend data-i18n="settings.hear">🔊 Oír</legend>
+          <label class="opt"><span data-i18n="settings.volume">Volumen</span> <input type="range" min="0" max="100" step="10" data-setting="volume"></label>
+          <label class="opt"><span data-i18n="settings.music">Música de taberna</span> <input type="checkbox" data-setting="music"></label>
+          <label class="opt"><span data-i18n="settings.ambience">Ambiente (fuego y murmullos)</span> <input type="checkbox" data-setting="ambience"></label>
+          <label class="opt"><span data-i18n="settings.captions">Subtítulos de los sonidos</span> <input type="checkbox" data-setting="captions"></label>
         </fieldset>
         <fieldset>
-          <legend>🕹️ Manejar</legend>
-          <label class="opt">Botones de acción en pantalla <input type="checkbox" data-setting="panel"></label>
-          <p class="help">Permite jugar solo con Tab y Enter, por voz o con lector de pantalla.</p>
-          <label class="opt">Atajos de una tecla (WASD, E, Q, R, P) <input type="checkbox" data-setting="shortcuts"></label>
-          <p class="help">Flechas, Espacio y Escape funcionan siempre.</p>
+          <legend data-i18n="settings.control">🕹️ Manejar</legend>
+          <label class="opt"><span data-i18n="settings.panel">Botones de acción en pantalla</span> <input type="checkbox" data-setting="panel"></label>
+          <p class="help" data-i18n="settings.panel.help">Permite jugar solo con Tab y Enter, por voz o con lector de pantalla.</p>
+          <label class="opt"><span data-i18n="settings.shortcuts">Atajos de una tecla (WASD, E, Q, R, P)</span> <input type="checkbox" data-setting="shortcuts"></label>
+          <p class="help" data-i18n="settings.shortcuts.help">Flechas, Espacio y Escape funcionan siempre.</p>
         </fieldset>
         <fieldset>
-          <legend>⏳ Ritmo</legend>
-          <label class="opt">Paciencia de los clientes
-            <select data-setting="patience"><option value="1">Normal</option><option value="1.5">50 % más</option><option value="2">El doble</option><option value="0">Sin límite</option></select></label>
-          <label class="opt">Jugar sin reloj <input type="checkbox" data-setting="noClock"></label>
-          <p class="help">Sin reloj, la noche termina cuando alcanzas la cuota.</p>
+          <legend data-i18n="settings.pace">⏳ Ritmo</legend>
+          <label class="opt"><span data-i18n="settings.patience">Paciencia de los clientes</span>
+            <select data-setting="patience"><option value="1" data-i18n="settings.pat.normal">Normal</option><option value="1.5" data-i18n="settings.pat.more">50 % más</option><option value="2" data-i18n="settings.pat.double">El doble</option><option value="0" data-i18n="settings.pat.none">Sin límite</option></select></label>
+          <label class="opt"><span data-i18n="settings.noclock">Jugar sin reloj</span> <input type="checkbox" data-setting="noClock"></label>
+          <p class="help" data-i18n="settings.noclock.help">Sin reloj, la noche termina cuando alcanzas la cuota.</p>
         </fieldset>
       </div>
       <div class="btn-row">
-        <button class="btn-primary" id="settings-close-btn">Listo</button>
-        <button class="btn-secondary" id="settings-reset-btn">Restablecer ajustes</button>
-        <button class="btn-secondary" id="progress-reset-btn">Borrar progreso</button>
+        <button class="btn-primary" id="settings-close-btn" data-i18n="settings.done">Listo</button>
+        <button class="btn-secondary" id="settings-reset-btn" data-i18n="settings.reset">Restablecer ajustes</button>
+        <button class="btn-secondary" id="progress-reset-btn" data-i18n="settings.progress">Borrar progreso</button>
       </div>
     </div>
 
     <!-- PAUSA -->
     <div role="dialog" aria-modal="true" aria-labelledby="pause-heading" id="pause-screen" class="overlay hidden">
-      <h1 tabindex="-1" data-h="pause" id="pause-heading">⏸️ Pausa</h1>
+      <h1 tabindex="-1" data-h="pause" id="pause-heading" data-i18n="pause.title">⏸️ Pausa</h1>
       <div class="btn-row">
-        <button class="btn-primary" id="resume-btn">Continuar</button>
-        <button class="btn-secondary" id="pause-settings-btn">⚙️ Ajustes</button>
-        <button class="btn-secondary" id="pause-book-btn">📖 Recetario</button>
-        <button class="btn-secondary" id="pause-menu-btn">Salir al menú</button>
+        <button class="btn-primary" id="resume-btn" data-i18n="pause.resume">Continuar</button>
+        <button class="btn-secondary" id="pause-settings-btn" data-i18n="pause.settings">⚙️ Ajustes</button>
+        <button class="btn-secondary" id="pause-book-btn" data-i18n="pause.book">📖 Recetario</button>
+        <button class="btn-secondary" id="pause-menu-btn" data-i18n="pause.menu">Salir al menú</button>
       </div>
     </div>
 
@@ -152,9 +153,9 @@
           <i style="left:91%;--c:#f43f5e;--d:7.2s;--t:0.9s"></i><i style="left:96%;--c:#facc15;--d:6s;--t:2.1s"></i>
         </div>
         <div class="menu-sign sway">
-          <h1 tabindex="-1" id="victory-heading" aria-label="Leyenda del Viejo Roble">
-            <span class="t1" aria-hidden="true">¡Leyenda!</span>
-            <span class="t2" aria-hidden="true">del Viejo Roble</span>
+          <h1 tabindex="-1" id="victory-heading" aria-label="Leyenda del Viejo Roble" data-i18n-attr="aria-label:victory.aria">
+            <span class="t1" aria-hidden="true" data-i18n="victory.title1">¡Leyenda!</span>
+            <span class="t2" aria-hidden="true" data-i18n="victory.title2">del Viejo Roble</span>
           </h1>
         </div>
 
@@ -162,11 +163,11 @@
           <div class="gameover-panel">
             <p id="victory-text"></p>
             <dl id="victory-stats"></dl>
-            <p id="victory-tip">Desbloqueaste el modo infinito: cada noche será más difícil que la anterior.</p>
+            <p id="victory-tip" data-i18n="victory.tip">Desbloqueaste el modo infinito: cada noche será más difícil que la anterior.</p>
           </div>
           <div class="gameover-buttons">
-            <button type="button" class="plaque p1" id="endless-btn">Seguir en modo infinito</button>
-            <button type="button" class="plaque p3" id="victory-menu-btn">Volver al menú</button>
+            <button type="button" class="plaque p1" id="endless-btn" data-i18n="victory.endless">Seguir en modo infinito</button>
+            <button type="button" class="plaque p3" id="victory-menu-btn" data-i18n="victory.menu">Volver al menú</button>
           </div>
         </div>
       </div>
@@ -174,8 +175,8 @@
 
     <!-- PANTALLA DE MEJORAS ROGUELIKE -->
     <div role="dialog" aria-modal="true" aria-labelledby="upgrade-title" id="upgrade-screen" class="overlay hidden">
-      <h1 tabindex="-1" data-h="upgrade" id="upgrade-title">🌙 ¡Noche Superada!</h1>
-      <p class="subtitle" id="upgrade-subtitle">Elige una mejora permanente para tu cantina antes de la siguiente ronda</p>
+      <h1 tabindex="-1" data-h="upgrade" id="upgrade-title" data-i18n="upgrade.heading">🌙 ¡Noche Superada!</h1>
+      <p class="subtitle" id="upgrade-subtitle" data-i18n="upgrade.sub.default">Elige una mejora permanente para tu cantina antes de la siguiente ronda</p>
       <div class="cards-container" id="cards-container"></div>
     </div>
 
@@ -183,36 +184,39 @@
     <div role="dialog" aria-modal="true" aria-labelledby="gameover-heading" id="gameover-screen" class="overlay hidden">
       <div id="gameover-stage">
         <div class="menu-sign sway">
-          <h1 tabindex="-1" id="gameover-heading" aria-label="Cantina clausurada">
-            <span class="t1" aria-hidden="true">Cantina</span>
-            <span class="t2" aria-hidden="true">Clausurada</span>
+          <h1 tabindex="-1" id="gameover-heading" aria-label="Cantina clausurada" data-i18n-attr="aria-label:gameover.aria">
+            <span class="t1" aria-hidden="true" data-i18n="gameover.title1">Cantina</span>
+            <span class="t2" aria-hidden="true" data-i18n="gameover.title2">Clausurada</span>
           </h1>
         </div>
 
         <div class="gameover-body">
           <div class="gameover-panel">
-            <p id="gameover-reason">La reputación cayó al 0% por demasiados disturbios.</p>
+            <p id="gameover-reason" data-i18n="gameover.reason.default">La reputación cayó al 0% por demasiados disturbios.</p>
             <dl id="gameover-stats"></dl>
             <p id="gameover-tip"></p>
           </div>
           <div class="gameover-buttons">
-            <button type="button" class="plaque p1" id="restart-btn">Reintentar esta noche</button>
-            <button type="button" class="plaque p3" id="gameover-menu-btn">Volver al menú</button>
+            <button type="button" class="plaque p1" id="restart-btn" data-i18n="gameover.retry">Reintentar esta noche</button>
+            <button type="button" class="plaque p3" id="gameover-menu-btn" data-i18n="gameover.menu">Volver al menú</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <section id="action-panel" class="hidden" aria-label="Botones de acción">
+  <section id="action-panel" class="hidden" aria-label="Botones de acción" data-i18n-attr="aria-label:panel.aria">
     <p id="hands-status"></p>
-    <div class="row" id="ingredient-buttons" role="group" aria-label="Tomar ingrediente"></div>
-    <div class="row" id="serve-buttons" role="group" aria-label="Servir y otras acciones"></div>
+    <div class="row" id="ingredient-buttons" role="group" aria-label="Tomar ingrediente" data-i18n-attr="aria-label:panel.take"></div>
+    <div class="row" id="serve-buttons" role="group" aria-label="Servir y otras acciones" data-i18n-attr="aria-label:panel.serve"></div>
   </section>
 
   <div id="announcer" class="sr-only" role="log" aria-live="polite"></div>
 
   <!-- Scripts clasicos (sin bundler): el orden importa, comparten el mismo ambito global -->
+  <script src="src/js/i18n/i18n.js"></script>
+  <script src="src/js/i18n/es.js"></script>
+  <script src="src/js/i18n/en.js"></script>
   <script src="src/js/core/settings.js"></script>
   <script src="src/js/audio/soundfx.js"></script>
   <script src="src/js/data/layout.js"></script>

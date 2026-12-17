@@ -24,7 +24,7 @@ function say(c, text, voice = false) {
 function petCat() {
   state.catWake = 3;
   sfx.playMeow();
-  addFloatingText(CAT.x, CAT.y - 30, '💗 Prrr…', '#f9a8d4');
+  addFloatingText(CAT.x, CAT.y - 30, t('float.purr'), '#f9a8d4');
   spawnParticles(CAT.x, CAT.y - 10, '#f9a8d4', 8);
 }
 
@@ -140,11 +140,11 @@ function startTableBrawl(table) {
   // Penalizar reputación
   const penalty = getLevel(state.night).brawlPenalty;
   state.reputation = Math.max(0, state.reputation - penalty);
-  addFloatingText(table.x, table.y - 45, `💥 ¡PELEA! -${penalty}% Rep.`, '#ef4444');
+  addFloatingText(table.x, table.y - 45, t('float.brawl', { penalty }), '#ef4444');
   spawnParticles(table.x, table.y, '#ef4444', 18);
 
   if (state.reputation <= 0) {
-    triggerGameOver('Las peleas en el salón arruinaron la fama de tu cantina.');
+    triggerGameOver(t('gameover.brawls'));
   }
 }
 
@@ -165,5 +165,5 @@ function activateCalmBell() {
       c.patience = c.maxPatience;
     }
   });
-  addFloatingText(state.player.x, state.player.y - 35, '🔔 ¡Campana de Calma!', '#fde047');
+  addFloatingText(state.player.x, state.player.y - 35, t('float.bell'), '#fde047');
 }

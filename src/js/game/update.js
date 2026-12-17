@@ -16,7 +16,7 @@ function update(dt) {
     const before = state.timeLeft;
     state.timeLeft -= dt;
     for (const mark of [30, 10]) {
-      if (before > mark && state.timeLeft <= mark) announce(`Quedan ${mark} segundos`);
+      if (before > mark && state.timeLeft <= mark) announce(t('announce.timeLeft', { n: mark }));
     }
   }
   if (state.timeLeft <= 0) {
@@ -24,7 +24,7 @@ function update(dt) {
     if (state.levelMoney >= state.quota) {
       finishNight();
     } else {
-      triggerGameOver(`No alcanzaste la cuota de la Noche ${state.night} ($${state.levelMoney} / $${state.quota}).`);
+      triggerGameOver(t('gameover.quota', { n: state.night, money: state.levelMoney, quota: state.quota }));
     }
     return;
   }
@@ -119,7 +119,7 @@ function update(dt) {
         c.y = c.targetY;
         c.state = 'SEATED';
         const line = say(c, pick(c.type.greet), true).text;
-        announce(`${c.type.label} ${c.name} pide ${c.recipe.name} en ${placeName(c)}: ${ingredientNames(c.recipe.ingredients)}. Dice: ${line}`);
+        announce(t('announce.order', { type: c.type.label, customer: c.name, recipe: c.recipe.name, place: placeName(c), ingredients: ingredientNames(c.recipe.ingredients), line }));
       }
     } else if (c.state === 'SEATED') {
       const factor = Number(settings.patience); // 0 = sin límite
@@ -127,7 +127,7 @@ function update(dt) {
       if (!c.warned && c.patience / c.maxPatience < 0.28) {
         c.warned = true;
         if (!c.say) say(c, pick(c.type.angry));
-        announce(`Urgente: ${c.recipe.name} en ${placeName(c)}`);
+        announce(t('announce.urgent', { recipe: c.recipe.name, place: placeName(c) }));
       }
       if (c.patience <= 0) {
         c.patience = 0;
@@ -143,9 +143,9 @@ function update(dt) {
           const penalty = getLevel(state.night).stoolPenalty;
           state.reputation = Math.max(0, state.reputation - penalty);
           sfx.playBrawl();
-          addFloatingText(c.x, c.y - 30, `😠 ¡Se marchó! -${penalty}% Rep.`, '#f87171');
+          addFloatingText(c.x, c.y - 30, t('float.left', { penalty }), '#f87171');
           if (state.reputation <= 0) {
-            triggerGameOver('Demasiados clientes se marcharon sin ser atendidos.');
+            triggerGameOver(t('gameover.left'));
           }
         }
       }

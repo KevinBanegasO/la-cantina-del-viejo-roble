@@ -18,26 +18,26 @@ function buildActionPanel() {
   BOTTLES.forEach(b => addPanelButton('ingredient-buttons', () => b,
     () => (b.level > state.night ? null : `${b.icon} ${b.name}`)));
 
-  const orderAt = (list) => list.map(c => c.recipe.name).join(', ') || 'sin pedido';
+  const orderAt = (list) => list.map(c => c.recipe.name).join(', ') || t('panel.noOrder');
   STOOLS_CONFIG.forEach((_, i) => addPanelButton('serve-buttons', () => state.stools[i], () => {
     const c = state.stools[i].occupant;
-    return `Barra ${i + 1}: ${orderAt(c && c.state === 'SEATED' ? [c] : [])}`;
+    return t('panel.bar', { n: i + 1, order: orderAt(c && c.state === 'SEATED' ? [c] : []) });
   }));
   TABLES_CONFIG.forEach((_, i) => addPanelButton('serve-buttons', () => state.tables[i], () => {
-    const t = state.tables[i];
-    if (t.brawling) return `Mesa ${i + 1}: limpiar pelea`;
-    return `Mesa ${i + 1}: ${orderAt(t.chairs.map(ch => ch.occupant).filter(c => c && c.state === 'SEATED'))}`;
+    const tb = state.tables[i];
+    if (tb.brawling) return t('panel.tableClean', { n: i + 1 });
+    return t('panel.table', { n: i + 1, order: orderAt(tb.chairs.map(ch => ch.occupant).filter(c => c && c.state === 'SEATED')) });
   }));
-  addPanelButton('serve-buttons', () => MIXING_GLASS, () => 'Dejar o tomar vaso de la barra');
-  addPanelButton('serve-buttons', () => TRASH_CAN, () => 'Tirar último vaso');
+  addPanelButton('serve-buttons', () => MIXING_GLASS, () => t('panel.glass'));
+  addPanelButton('serve-buttons', () => TRASH_CAN, () => t('panel.trash'));
   addPanelButton('serve-buttons', null,
-    () => (state.bellCharges > 0 ? `🔔 Campana de calma (${state.bellCharges})` : null),
+    () => (state.bellCharges > 0 ? t('panel.bell', { n: state.bellCharges }) : null),
     activateCalmBell);
 }
 
 function describeGlass(ingredients) {
   const drink = identifyDrink(ingredients);
-  return drink ? drink.name : `mezcla de ${ingredientNames(ingredients)}`;
+  return drink ? drink.name : t('panel.mix', { ingredients: ingredientNames(ingredients) });
 }
 
 // Solo cambia lo que cambió, para no perder el foco
@@ -48,10 +48,10 @@ function refreshActionPanel() {
     btn.hidden = label === null;
     if (label !== null && btn.textContent !== label) btn.textContent = label;
   }
-  const hands = state.player.hands.map(g => describeGlass(g.ingredients)).join(' y ') || 'nada';
+  const hands = state.player.hands.map(g => describeGlass(g.ingredients)).join(t('panel.and')) || t('panel.nothing');
   const bar = state.counterGlass.ingredients.length
-    ? ` · En la barra: ${describeGlass(state.counterGlass.ingredients)}` : '';
-  const text = `Llevas: ${hands}${bar}`;
+    ? t('panel.onBar', { glass: describeGlass(state.counterGlass.ingredients) }) : '';
+  const text = t('panel.holding', { hands, bar });
   const el = document.getElementById('hands-status');
   if (el.textContent !== text) el.textContent = text;
 }

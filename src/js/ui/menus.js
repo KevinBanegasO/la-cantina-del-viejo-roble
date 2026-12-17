@@ -15,7 +15,7 @@ function buildRecipeBook() {
     const card = document.createElement('div');
     card.className = 'recipe-card' + (locked ? ' locked' : r.level === known && known > 1 ? ' fresh' : '');
     card.innerHTML = locked
-      ? `<h3><span>🔒 ???</span></h3><em>Se descubre en la noche ${r.level}</em>`
+      ? `<h3><span>🔒 ???</span></h3><em>${t('book.locked', { n: r.level })}</em>`
       : `<h3><span>${r.icon} ${r.name}</span><span>$${r.price}</span></h3><em>${r.desc}</em>${ingredientText(r)}`;
     container.appendChild(card);
   });
@@ -46,16 +46,16 @@ function buildLevelButtons() {
     btn.style.setProperty('--img', `url(../../assets/ui/${btn.disabled ? 'bloqueada' : 'ficha'}${n}.png)`);
     btn.innerHTML = btn.disabled ? ''
       : `<span class="num">${n}</span><span class="stars" aria-hidden="true">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`;
-    btn.title = btn.disabled ? `Noche ${n}: bloqueada` : `Noche ${n}: ${lv.name}`;
+    btn.title = btn.disabled ? t('token.locked.title', { n }) : t('token.title', { n, name: lv.name });
     btn.setAttribute('aria-label', btn.disabled
-      ? `Noche ${n}, bloqueada. Supera la noche ${n - 1} para abrirla`
-      : `Noche ${n}, ${lv.name}, ${stars} de 3 estrellas`);
+      ? t('token.locked.aria', { n, prev: n - 1 })
+      : t('token.aria', { n, name: lv.name, stars }));
     btn.onclick = () => startNewGame(n);
     grid.appendChild(btn);
   });
   const next = Math.min(progress.unlocked, LEVELS.length);
   document.getElementById('start-btn').textContent =
-    progress.unlocked > 1 ? `Continuar: Noche ${next}` : '¡Abrir la Cantina!';
+    progress.unlocked > 1 ? t('menu.continue', { n: next }) : t('menu.start');
 }
 
 // Cargar de antemano las imágenes de los botones para que no parpadeen
@@ -70,6 +70,6 @@ function ingredientNames(ids) {
 
 function placeName(c) {
   return c.seatType === 'stool'
-    ? `barra ${state.stools.indexOf(c.stool) + 1}`
-    : `mesa ${state.tables.indexOf(c.table) + 1}`;
+    ? t('place.stool', { n: state.stools.indexOf(c.stool) + 1 })
+    : t('place.table', { n: state.tables.indexOf(c.table) + 1 });
 }

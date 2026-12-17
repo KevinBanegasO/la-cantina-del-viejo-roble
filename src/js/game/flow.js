@@ -104,24 +104,24 @@ function openIntro(level) {
   };
 
   const lv = getLevel(level);
-  document.getElementById('intro-title').textContent = `🌙 Noche ${level}: ${lv.name}`;
+  document.getElementById('intro-title').textContent = t('intro.title', { n: level, name: lv.name });
   document.getElementById('intro-subtitle').textContent = lv.tip;
   document.getElementById('intro-stats').innerHTML =
-    `⏳ Paciencia: <b>${lv.patience}s</b> &nbsp; ⏱️ Duración: <b>${lv.time}s</b> &nbsp; 💰 Cuota: <b>$${lv.quota}</b>`;
+    t('intro.stats', { patience: lv.patience, time: lv.time, quota: lv.quota });
 
   const list = document.getElementById('intro-recipes');
   list.innerHTML = '';
   RECIPES.filter(r => r.level === level).forEach(r => {
     const pill = document.createElement('div');
     pill.className = 'recipe-pill';
-    pill.innerHTML = `<b>¡Nueva! ${r.icon} ${r.name}:</b> <span>${ingredientText(r)}</span> <b style="color:#fbbf24;">($${r.price})</b>`;
+    pill.innerHTML = t('intro.newRecipe', { icon: r.icon, name: r.name, ingredients: ingredientText(r), price: r.price });
     list.appendChild(pill);
   });
 
-  CUSTOMER_TYPES.filter(t => t.level === level).forEach(t => {
+  CUSTOMER_TYPES.filter(ct => ct.level === level).forEach(ct => {
     const pill = document.createElement('div');
     pill.className = 'recipe-pill';
-    pill.innerHTML = `<b>${t.icon} Llega: ${t.label}</b> <span>${t.blurb}</span>`;
+    pill.innerHTML = t('intro.newCustomer', { icon: ct.icon, label: ct.label, blurb: ct.blurb });
     list.appendChild(pill);
   });
 
@@ -160,12 +160,12 @@ function finishNight() {
     sfx.playBell(1500);
     const totalStars = Object.values(progress.stars).reduce((a, b) => a + b, 0);
     document.getElementById('victory-text').textContent =
-      `¡Superaste las ${LEVELS.length} noches! La Cantina del Viejo Roble ya es una leyenda.`;
+      t('victory.text', { n: LEVELS.length });
     document.getElementById('victory-stats').innerHTML = [
-      ['🌙 Noches superadas', LEVELS.length],
-      ['⭐ Estrellas conseguidas', `${totalStars} de ${LEVELS.length * 3}`],
-      ['🍹 Tragos servidos', state.totalServed],
-      ['🪙 Oro acumulado', `$${state.money}`]
+      [t('stat.nights'), LEVELS.length],
+      [t('stat.stars'), t('stat.starsValue', { n: totalStars, total: LEVELS.length * 3 })],
+      [t('stat.served'), state.totalServed],
+      [t('stat.gold'), `$${state.money}`]
     ].map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('');
     showOverlay('victory');
   } else {
@@ -180,9 +180,9 @@ function openUpgradeScreen() {
   container.innerHTML = '';
 
   const stars = '⭐'.repeat(starsFor(state.levelMoney, state.quota));
-  document.getElementById('upgrade-title').textContent = `🌙 ¡Noche ${state.night} Completada! ${stars}`;
+  document.getElementById('upgrade-title').textContent = t('upgrade.title', { n: state.night, stars });
   document.getElementById('upgrade-subtitle').textContent =
-    `Recaudado: $${state.levelMoney} / Cuota: $${state.quota} — Elige 1 mejora para la Noche ${state.night + 1}`;
+    t('upgrade.sub', { money: state.levelMoney, quota: state.quota, next: state.night + 1 });
 
   // Filtrar mejoras disponibles y elegir 3 aleatorias
   const available = UPGRADES_POOL.filter(u => !u.canAppear || u.canAppear(state));
@@ -215,21 +215,14 @@ function triggerGameOver(reason) {
   sfx.playBrawl();
   document.getElementById('gameover-reason').textContent = reason;
   const rows = [
-    ['🌙 Noche en que caíste', state.night],
-    ['💰 Recaudado esta noche', `$${state.levelMoney} de $${state.quota}`],
-    ['🍹 Tragos servidos', state.totalServed],
-    ['🪙 Oro acumulado', `$${state.money}`]
+    [t('stat.nightFell'), state.night],
+    [t('stat.raised'), t('stat.raisedValue', { money: state.levelMoney, quota: state.quota })],
+    [t('stat.served'), state.totalServed],
+    [t('stat.gold'), `$${state.money}`]
   ];
   document.getElementById('gameover-stats').innerHTML =
     rows.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('');
-  const tips = [
-    'Consejo: toma los pedidos con el anillo en rojo primero.',
-    'Consejo: lleva dos vasos a la vez para ahorrar viajes.',
-    'Consejo: una mesa en pelea no paga; límpiala antes de que crezca el problema.',
-    'Consejo: el recetario (R) muestra todos los ingredientes.',
-    'Consejo: las mejoras de Hielo Eterno y Botas Rápidas dan más margen.',
-    'Consejo: en Ajustes puedes dar más paciencia a los clientes.'
-  ];
+  const tips = [1, 2, 3, 4, 5, 6].map(i => t(`gameover.tip${i}`));
   document.getElementById('gameover-tip').textContent = pick(tips);
   showOverlay('gameover');
 }

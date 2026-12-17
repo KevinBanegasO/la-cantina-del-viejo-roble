@@ -177,7 +177,7 @@ function drawWall() {
   ctx.font = font(11, true);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('🌳 EL VIEJO ROBLE', 665, 77, 120);
+  ctx.fillText(t('scene.sign'), 665, 77, 120);
 
   // Barriles
   for (const bx of [472, 506]) {
@@ -468,7 +468,7 @@ function drawBarCounter() {
     ctx.fillStyle = '#d6c1a9';
     ctx.font = font(10);
     ctx.textAlign = 'center';
-    ctx.fillText('Vaso', MIXING_GLASS.x, MIXING_GLASS.y + 3);
+    ctx.fillText(t('scene.glass'), MIXING_GLASS.x, MIXING_GLASS.y + 3);
   }
 
   // Bote de basura en esquina inferior del mostrador (y: 555)
@@ -505,6 +505,7 @@ function drawStools() {
 }
 
 function drawTables() {
+  const cleanLabel = t('scene.clean'); // fuera del bucle: dentro, `t` es la mesa
   for (const t of state.tables) {
     // Sillas alrededor
     for (const c of t.chairs) {
@@ -559,7 +560,7 @@ function drawTables() {
       ctx.fillText('💥🥊', 0, -2);
       ctx.fillStyle = '#fff';
       ctx.font = font(10, true);
-      ctx.fillText('¡LIMPIAR!', 0, 20);
+      ctx.fillText(cleanLabel, 0, 20);
       ctx.restore();
     } else {
       ctx.fillStyle = '#f5f5f4';

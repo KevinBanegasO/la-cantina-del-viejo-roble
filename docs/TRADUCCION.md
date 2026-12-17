@@ -1,36 +1,57 @@
-# Traducción
+# Traducción (i18n)
 
-Idioma original: **español**. Estado actual: los textos **siguen escritos dentro del código** (no hay sistema i18n todavía).
+El juego ya tiene sistema de idiomas. Idioma original: **español**. Idiomas incluidos: **español** y **inglés**.
+El jugador elige idioma en **Ajustes → 🌐 Idioma / Language** (se guarda en el navegador; por defecto usa el idioma del navegador si está disponible).
 
-## Dónde están los textos
+## Cómo funciona
 
-1. **`src/js/data/*.js`** — nombres y descripciones de recetas, ingredientes, noches, mejoras y clientes (frases `greet`, `thanks`, `angry`).
-   Es la parte grande y ya está separada de la lógica; se exporta a `export/*.json`.
-2. **`index.html`** — títulos, reglas ("Cómo se juega"), ajustes, botones y etiquetas `aria-label`.
-3. **`src/js/**`** — mensajes de juego (texto flotante, anuncios para lector de pantalla, pistas, consejos de game over, HUD en canvas).
+| Qué | Dónde |
+|---|---|
+| Núcleo (`t()`, traducción del HTML y de los datos) | `src/js/i18n/i18n.js` |
+| Español: textos de interfaz y mensajes | `src/js/i18n/es.js` (`ui`) |
+| Inglés: interfaz **y** datos | `src/js/i18n/en.js` (`ui` + `data`) |
+| Español de los datos (recetas, ingredientes, noches, mejoras, clientes) | `src/js/data/*.js` (es la fuente; los otros idiomas lo sobreescriben) |
+| HTML estático | atributos `data-i18n`, `data-i18n-html`, `data-i18n-attr` en `index.html` |
 
-`docs/textos.csv` es un inventario **aproximado** (≈310 textos) con archivo y línea. Se regenera con:
+- `t('clave', { variable: valor })` busca en el idioma actual, si falta cae al español y si tampoco existe devuelve la clave.
+- Las variables se escriben `{asi}` y **deben conservarse** en la traducción. Los textos `*-html` pueden llevar `<b>`.
+- **Datos**: `en.js` → `data` solo lista los campos que traduce (`name`, `desc`, `tip`, `greet`…). Lo que falte queda en español.
+  Los nombres propios de clientes (`names`) no se traducen. Las noches se identifican por posición (`1` a `6`).
+- Al cambiar de idioma se reaplican los datos, el HTML y el menú; las pantallas ya construidas (p. ej. una noche en curso)
+  muestran el cambio en lo siguiente que se genere.
+
+## Añadir un idioma (p. ej. portugués)
+
+1. Copia `src/js/i18n/en.js` a `src/js/i18n/pt.js`, cambia `I18N.en` por `I18N.pt` y traduce `name`, `data` y `ui`.
+2. Añade `<script src="src/js/i18n/pt.js"></script>` en `index.html`, junto a `es.js` y `en.js`.
+3. Añade `<option value="pt">Português</option>` al `<select data-setting="lang">` de Ajustes.
+4. Ejecuta la comprobación:
+
+```powershell
+npm run check-i18n
+```
+
+Verifica que no falten ni sobren claves, que las `{variables}` coincidan con el español, que todos los ingredientes, recetas, noches,
+mejoras y clientes tengan traducción, que cada cliente tenga el mismo número de frases y que las letras de ingredientes no se repitan.
+
+## Cosas a tener en cuenta al traducir
+
+- **Letras de ingredientes** (`short`): sirven para no depender del color; deben ser únicas por idioma.
+- **Plurales y género**: no hay plurales automáticos; los textos con números ("{n} segundos") hay que redactarlos de forma neutra.
+- **Ancho de texto**: parte del texto se dibuja en el canvas con ancho fijo; las traducciones largas se comprimen o se cortan.
+- **Emojis**: están dentro de las cadenas; se pueden cambiar por idioma.
+- **Lector de pantalla**: `announce.*` y los `aria-label` también son texto traducible y ya están en los diccionarios.
+
+## Detectar textos sueltos
 
 ```powershell
 npm run extract-strings
 ```
 
-Es búsqueda por patrones: puede traer ruido y no ve textos formados con variables (p. ej. `` `pide ${receta}` ``); úsalo como lista de trabajo, no como verdad absoluta.
+Busca textos en español que sigan escritos en el código fuera de `i18n/` y `data/` y los lista en `docs/textos-pendientes.csv`.
+Hoy solo queda ruido (formatos como `"${n}%"` y la cabecera por defecto del HTML).
 
-## Dos caminos
+## En Unity
 
-**A. Seguir en web (JS):** crear `src/js/i18n/` con un diccionario por idioma (`es.js`, `en.js`…) y una función `t('clave', {vars})`;
-sustituir los textos del CSV por claves; para el HTML, atributos `data-i18n`. Los datos de `data/*.js` pasarían a tener
-`name` → `nameKey`. Es un cambio mecánico pero extenso (≈310 puntos).
-
-**B. Ir directo a Unity:** no traducir en la web. Importar `export/*.json` y el CSV a **Unity Localization** (String Tables)
-y hacer allí la traducción. Si el destino real es Unity, esta es la opción más barata.
-
-## Cosas a tener en cuenta al traducir
-
-- **Letras de ingredientes** (accesibilidad): `Ce, Lc, So, Li, Hi, Me, Mi` son abreviaturas en español (`short` en `ingredients.js`); hay que redefinirlas por idioma.
-- **Género y plurales**: hay textos con "tragos servidos", "noche(s)", "estrellas"; usar formas plurales del sistema de localización.
-- **Nombres propios** de clientes (`names`) y de recetas pueden dejarse o adaptarse; decídelo una vez.
-- **Emojis** se usan como iconos; en Unity conviene reemplazarlos por sprites (las fuentes TMP no siempre los incluyen).
-- **Ancho de texto**: algunos rótulos se dibujan en canvas con tamaño fijo; otros idiomas pueden desbordar.
-- **Lector de pantalla**: los `announce(...)` y `aria-label` también son texto traducible.
+Si el destino final es Unity, usa el paquete **Localization**: crea las String Tables a partir de `es.js`/`en.js` (clave → texto)
+y de `export/*.json` para los datos. Las claves (`menu.start`, `float.brawl`…) pueden mantenerse tal cual.

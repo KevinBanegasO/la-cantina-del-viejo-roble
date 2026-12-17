@@ -6,7 +6,8 @@ const reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motio
 const moreContrast = !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches);
 const DEFAULT_SETTINGS = {
   textScale: '1', contrast: moreContrast, letters: true, alwaysHints: false, calm: reducedMotion,
-  volume: 100, music: true, ambience: true, captions: false, panel: false, shortcuts: true, patience: '1', noClock: false
+  volume: 100, music: true, ambience: true, captions: false, panel: false, shortcuts: true, patience: '1', noClock: false,
+  lang: detectLang()
 };
 
 function loadSettings() {
@@ -18,6 +19,7 @@ function loadSettings() {
 }
 
 const settings = loadSettings();
+currentLang = I18N[settings.lang] ? settings.lang : DEFAULT_LANG;
 
 let captionTimer = null;
 function showCaption(text) {

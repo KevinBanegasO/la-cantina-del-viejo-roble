@@ -4,6 +4,7 @@ Roguelike de gestión en 2D: sirve tragos combinando ingredientes, atiende a cli
 evita que las mesas se líen a golpes y haz famosa tu taberna a lo largo de 6 noches (y un modo infinito).
 
 - 6 noches · 7 ingredientes · 13 recetas · 7 tipos de cliente · 6 mejoras permanentes
+- Idiomas: español e inglés (se cambia en Ajustes)
 - Pensado con accesibilidad: alto contraste, subtítulos de sonido, botones de acción en pantalla, paciencia ajustable
 - Hecho con JavaScript puro y `<canvas>`; sin dependencias ni instalación
 
@@ -34,7 +35,7 @@ Con GitHub Pages activado (Settings → Pages → `main` / root) el juego queda 
 ```
 index.html          pantallas + carga de scripts
 src/css/            estilos
-src/js/             código (core, game, render, ui, audio) y src/js/data (reglas en datos)
+src/js/             código (core, game, render, ui, audio), src/js/data (reglas en datos) y src/js/i18n (idiomas)
 assets/ui/          imágenes del menú
 export/             datos en JSON para Unity (generados)
 docs/               arquitectura, guía de porte a Unity, guía de traducción
@@ -51,7 +52,8 @@ tools/              scripts de Node (export-data, extract-strings)
 
 ```powershell
 npm run export-data       # regenera export/*.json desde src/js/data
-npm run extract-strings   # regenera docs/textos.csv (inventario para traducir)
+npm run check-i18n        # comprueba que los idiomas estén completos
+npm run extract-strings   # busca textos en español que sigan escritos en el código
 ```
 
 ## Licencia

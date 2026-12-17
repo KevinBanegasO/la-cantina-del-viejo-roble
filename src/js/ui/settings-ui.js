@@ -5,6 +5,7 @@ function applySettings() {
   document.body.classList.toggle('contrast', settings.contrast);
   document.body.classList.toggle('calm', settings.calm);
   document.body.classList.toggle('with-panel', settings.panel);
+  applyLanguage();
   document.getElementById('action-panel').classList.toggle('hidden', !settings.panel);
   if (sfx.out) sfx.out.gain.value = settings.volume / 100;
   if (!settings.captions) document.getElementById('captions').textContent = '';

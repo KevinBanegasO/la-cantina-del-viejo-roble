@@ -70,7 +70,7 @@ En Unity: UI navegable con teclado/mando (EventSystem), escalado de texto, y `pr
 
 ## 6. Localización
 
-Ver [TRADUCCION.md](TRADUCCION.md). En Unity usa el paquete **Localization** (String Tables) y carga `export/*.json` ya con claves.
+Ver [TRADUCCION.md](TRADUCCION.md). La versión web ya tiene diccionarios por clave (`src/js/i18n/es.js`, `en.js`) que se pueden pasar a las String Tables del paquete **Localization** de Unity; los datos traducidos (recetas, clientes…) están en la sección `data` de `en.js`.
 
 ## 7. Orden de trabajo recomendado
 

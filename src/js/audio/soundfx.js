@@ -29,7 +29,7 @@ class SoundFX {
 
   // Sonido cristalino de botella / servir líquido
   playBottle(pitch = 520) {
-    showCaption('Líquido al servir');
+    showCaption(t('caption.pour'));
     if (this.muted) return;
     this.init();
     const now = this.ctx.currentTime;
@@ -50,7 +50,7 @@ class SoundFX {
 
   // Sonido metálico de monedas al cobrar
   playCoin() {
-    showCaption('Monedas');
+    showCaption(t('caption.coins'));
     if (this.muted) return;
     this.init();
     const now = this.ctx.currentTime;
@@ -70,7 +70,7 @@ class SoundFX {
 
   // Campana de barra / calma / fin de noche
   playBell(freq = 1180) {
-    showCaption('Campana');
+    showCaption(t('caption.bell'));
     if (this.muted) return;
     this.init();
     const now = this.ctx.currentTime;
@@ -90,7 +90,7 @@ class SoundFX {
 
   // Golpe grave de pelea / error
   playBrawl() {
-    showCaption('Golpe y gritos');
+    showCaption(t('caption.brawl'));
     if (this.muted) return;
     this.init();
     const now = this.ctx.currentTime;
@@ -127,7 +127,7 @@ class SoundFX {
   }
 
   playMeow() {
-    showCaption('Miau');
+    showCaption(t('caption.meow'));
     if (this.muted) return;
     this.init();
     const now = this.ctx.currentTime;
@@ -240,7 +240,7 @@ class SoundFX {
 
   // Descarte en basura
   playTrash() {
-    showCaption('Vaso a la basura');
+    showCaption(t('caption.trash'));
     if (this.muted) return;
     this.init();
     const now = this.ctx.currentTime;

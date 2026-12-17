@@ -274,12 +274,12 @@ function waitingCustomers() {
 function drawHint() {
   if (state.night !== 1 || state.screen !== 'PLAYING') return;
   const next = waitingCustomers()[0];
-  let text = 'Espera a que se siente el primer cliente…';
+  let text = t('hint.wait');
   if (next) {
     const ready = state.player.hands.some(g => identifyDrink(g.ingredients) === next.recipe);
     text = ready
-      ? `💡 ¡Listo! Haz clic en el cliente que pide ${next.recipe.name}`
-      : `💡 Pide ${next.recipe.name}: toma ${ingredientText(next.recipe)}`;
+      ? t('hint.ready', { recipe: next.recipe.name })
+      : t('hint.ask', { recipe: next.recipe.name, ingredients: ingredientText(next.recipe) });
   }
   ctx.font = font(13, true);
   ctx.textAlign = 'center';

@@ -10,6 +10,7 @@ Eso permite abrir `index.html` con doble clic, pero **el orden de los `<script>`
 index.html              HTML de las pantallas (overlays) + lista ordenada de scripts
 src/css/styles.css      Estilos (usa ../../assets/ui/ para las imágenes)
 src/js/
+  i18n/                 idiomas: núcleo t() + es.js + en.js (ver docs/TRADUCCION.md)
   core/                 settings, state, input, utils, events
   audio/soundfx.js      Sonido sintetizado con Web Audio (no hay archivos de audio)
   data/                 DATOS puros: ingredientes, recetas, niveles, mejoras, clientes, escenario
@@ -24,7 +25,7 @@ tools/                  scripts de Node (export-data, extract-strings)
 
 ## Orden de carga (no cambiar sin revisar)
 
-`settings → soundfx → data/* → state → flow → customers → interaction → collisions → input → update → render/* → utils → ui/* → events → main`
+`i18n → es → en → settings → soundfx → data/* → state → flow → customers → interaction → collisions → input → update → render/* → utils → ui/* → events → main`
 
 Los archivos de `data/` solo contienen constantes, por eso pueden ir antes que `state`.
 
@@ -61,5 +62,8 @@ y abrir http://localhost:8080.
 ## Notas para mantenedores
 
 - `url()` dentro de una variable CSS (`--img` en `ui/menus.js`) se resuelve respecto a `src/css/styles.css`, no a `index.html`.
+- Los textos visibles van por `t('clave')` o `data-i18n`, nunca escritos directamente; ver [TRADUCCION.md](TRADUCCION.md).
 - Si añades un script nuevo, agrégalo en `index.html` en la posición correcta.
 - Tras tocar `src/js/data/*.js`, ejecuta `npm run export-data` para regenerar `export/`.
+- Tras tocar textos o añadir claves, ejecuta `npm run check-i18n`.
+- Cuidado con variables locales llamadas `t` (mesa, tipo de cliente…): tapan la función `t()` de traducción.

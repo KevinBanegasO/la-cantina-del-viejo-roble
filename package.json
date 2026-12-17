@@ -6,6 +6,7 @@
   "scripts": {
     "serve": "python -m http.server 8080",
     "export-data": "node tools/export-data.js",
+    "check-i18n": "node tools/check-i18n.js",
     "extract-strings": "node tools/extract-strings.js"
   }
 }

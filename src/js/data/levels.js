@@ -14,10 +14,10 @@ function getLevel(n) {
   const last = LEVELS[LEVELS.length - 1];
   return {
     ...last,
-    name: `Noche Eterna ${extra}`,
+    name: t('level.endless.name', { n: extra }),
     quota: last.quota + extra * 40,
     patience: Math.max(21, last.patience - extra * 1.5),
     spawn: Math.max(3.2, last.spawn - extra * 0.2),
-    tip: 'Modo infinito: aguanta todo lo que puedas.'
+    tip: t('level.endless.tip')
   };
 }
