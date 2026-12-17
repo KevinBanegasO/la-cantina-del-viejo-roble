@@ -25,9 +25,11 @@ Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hech
 
 ## Ahora mismo
 
-- **Siguiente paso concreto:** subir el repo a GitHub (crear repo vacío, `git remote add origin …`, `git push -u origin main`) y activar Pages con *Settings → Pages → Source: GitHub Actions*.
+- **Web publicada:** https://kevinbanegaso.github.io/la-cantina-del-viejo-roble/ (repo https://github.com/KevinBanegasO/la-cantina-del-viejo-roble). Se republica sola al hacer push de cambios en `web/`.
+- **Siguiente paso concreto:** cerrar la fase 1 (autor de git, licencia, conectar el MCP de Unity) y arrancar la fase 3.
 - **Después:** Fase 3. Conviene hacerla con el MCP de Unity conectado (ver AGENTS.md → «Unity MCP»).
-- **Bloqueos / pendientes del usuario:** crear el repo en GitHub; poner nombre y correo reales en git (hoy los commits llevan `kdban` / `noreply@example.com`); elegir licencia.
+- **Bloqueos / pendientes del usuario:** poner nombre y correo reales en git (hoy los commits llevan `kdban` / `noreply@example.com`); elegir licencia; comprobar a mano que el juego arranca en el enlace publicado.
+- **Regla:** commit y push solo cuando el usuario lo pida.
 
 ## Fases en detalle
 
@@ -46,8 +48,8 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - [x] `.gitignore` de Unity y Node, `.gitattributes`
 - [x] Estado.md, AGENTS.md, CLAUDE.md, README
 - [x] Proyecto Unity creado (6000.6.4f1, URP 2D, paquete AI Assistant)
-- [ ] Crear el repo en GitHub y hacer el primer `push`
-- [ ] Activar GitHub Pages (el flujo `.github/workflows/pages.yml` ya existe, **sin probar**)
+- [x] Repo en GitHub (público) y primer `push`
+- [x] GitHub Pages activo: el flujo `pages.yml` terminó en verde y el sitio sirve index, CSS, JS e imágenes (HTTP 200). ⚠️ Falta comprobar jugando en el navegador
 - [ ] Configurar autor real de git
 - [ ] Elegir licencia (hoy: «pendiente», todos los derechos reservados)
 - [ ] Conectar el MCP de Unity en una sesión de Claude Code abierta en `CantinaRoble/`
@@ -152,3 +154,4 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 | 2026-12-17 | Proyecto Unity creado; MCP de Unity configurado (pendiente de conectar) | Bridge «Running» en Project Settings |
 | 2026-12-17 | Fase 2: modelos, `GameDatabase`, `GameRules` y 22 pruebas | Compila sin errores; Test Runner EditMode 22/22 en verde |
 | 2026-12-17 | Fase 1 (parcial): monorepo, `.gitignore`, Estado.md, AGENTS.md, flujo de Pages | Historial conservado (`git log --follow`); flujo de Pages **sin probar** |
+| 2026-12-17 | Repo subido a GitHub y web publicada en Pages | Ejecución manual del flujo en verde; recursos del sitio responden 200 (verificado con curl); no se probó jugar en navegador |
