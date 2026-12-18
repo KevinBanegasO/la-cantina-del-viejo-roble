@@ -87,7 +87,8 @@ namespace Cantina.Game
         PointDef cat;
         TextMesh counterLabel;
         SpriteRenderer catBody;
-        bool catHasArt;
+        bool catHasArt, trashHasArt;
+        TextMesh trashLabel;
         float catWake;
         float spawnTimer = 1.2f;             // el primer cliente llega casi enseguida
         readonly Random rng = new Random();
@@ -101,6 +102,8 @@ namespace Cantina.Game
             public SpriteRenderer r;
             public Sprite plain, art;
             public Vector3 plainScale, artScale;
+            public bool flipX;                    // sprite volteado (p. ej. silla de perfil a la derecha de la mesa)
+            public Vector3 plainPos, artOffset;   // el sprite puede ir algo desplazado respecto a la forma gris (p. ej. la mesa con patas)
             public Color artColor;
             public bool hide;                 // la pieza gris queda tapada por otra imagen (p. ej. el fondo)
         }
@@ -160,7 +163,7 @@ namespace Cantina.Game
         /// Si existe Resources/Art/&lt;name&gt;, la pieza se dibuja con ese sprite (ajustado a su caja actual); si no, queda la forma gris.
         /// Con alto contraste se vuelve a la forma plana, que es la que contrasta. Devuelve true si habia arte.
         /// </summary>
-        public bool ApplyArt(SpriteRenderer r, string name, bool cover = false, Color? tint = null, Vector2? box = null, bool hide = false)
+        public bool ApplyArt(SpriteRenderer r, string name, bool cover = false, Color? tint = null, Vector2? box = null, bool hide = false, Vector2? offset = null, bool flipX = false, bool stretch = false)
         {
             var sprite = Art.Get(name);
             if (sprite == null) return false;
@@ -169,8 +172,11 @@ namespace Cantina.Game
             {
                 r = r, plain = r.sprite, art = sprite,
                 plainScale = r.transform.localScale,
-                artScale = cover ? Art.Cover(sprite, size) : Art.Fit(sprite, size),
+                plainPos = r.transform.localPosition,
+                artOffset = offset.HasValue ? (Vector3)offset.Value : Vector3.zero,
+                artScale = stretch ? Art.Stretch(sprite, size) : cover ? Art.Cover(sprite, size) : Art.Fit(sprite, size),
                 artColor = tint ?? Color.white,
+                flipX = flipX,
                 hide = hide
             };
             arts.Add(skin);
@@ -182,6 +188,8 @@ namespace Cantina.Game
         {
             bool plain = HighContrast;
             if (a.hide) { a.r.enabled = plain; return; }
+            a.r.transform.localPosition = plain ? a.plainPos : a.plainPos + a.artOffset;
+            a.r.flipX = !plain && a.flipX;
             a.r.sprite = plain ? a.plain : a.art;
             a.r.transform.localScale = plain ? a.plainScale : a.artScale;
             if (!plain) a.r.color = a.artColor;
@@ -197,6 +205,8 @@ namespace Cantina.Game
                 label.gameObject.SetActive(letters);
             }
             if (catLabel != null) catLabel.text = Loc.T("scene.cat");
+            if (catLabel != null) catLabel.gameObject.SetActive(!catHasArt || HighContrast);        // con arte, el gato no lleva rotulo
+            if (trashLabel != null) trashLabel.gameObject.SetActive(!trashHasArt || HighContrast);
             foreach (var t in Tables) if (t.brawlLabel != null) t.brawlLabel.text = Loc.T("scene.clean");
 
             tints.RemoveAll(t => t.r == null);
@@ -232,34 +242,34 @@ namespace Cantina.Game
             var root = new GameObject("Salon").transform;
             root.SetParent(transform, false);
 
-            ApplyArt(RegisterTint(Greybox.Rect("Suelo", root, W(500, 300), new Vector2(10f, 6f), new Color(0.24f, 0.17f, 0.12f), -50), Color.black), "salon_fondo", cover: true);
+            ApplyArt(RegisterTint(Greybox.Rect("Suelo", root, W(500, 300), new Vector2(10f, 6f), new Color(0.24f, 0.17f, 0.12f), -50), Color.black), "salon_fondo", stretch: true);
             ApplyArt(RegisterTint(Greybox.Rect("Pared", root, W(500, layout.wallBottom / 2f), new Vector2(10f, L(layout.wallBottom)), new Color(0.15f, 0.11f, 0.09f), -49), new Color(0.2f, 0.2f, 0.2f)), "salon_fondo", hide: true);
             ApplyArt(RegisterTint(Greybox.Rect("Estanteria", root, W(ShelfRight / 2f, 300), new Vector2(L(ShelfRight), 6f), new Color(0.32f, 0.2f, 0.1f), -48), new Color(0.12f, 0.12f, 0.12f)), "salon_fondo", hide: true);
-            ApplyArt(RegisterTint(Greybox.Rect("Barra", root, W(CounterRect.center.x, CounterRect.center.y), new Vector2(L(CounterRect.width), L(CounterRect.height)), new Color(0.5f, 0.33f, 0.18f), -40), new Color(1f, 0.9f, 0.3f)), "barra");
-            ApplyArt(RegisterTint(Greybox.Rect("Chimenea", root, W(fireplace.x + fireplace.w / 2f, fireplace.y + fireplace.h / 2f), new Vector2(L(fireplace.w), L(fireplace.h)), new Color(0.55f, 0.2f, 0.1f), -40), new Color(1f, 0.4f, 0.1f)), "chimenea");
+            ApplyArt(RegisterTint(Greybox.Rect("Barra", root, W(CounterRect.center.x, CounterRect.center.y), new Vector2(L(CounterRect.width), L(CounterRect.height)), new Color(0.5f, 0.33f, 0.18f), -40), new Color(1f, 0.9f, 0.3f)), "barra", box: new Vector2(L(80f), L(CounterRect.height)));   // la barra es muy estrecha: se ajusta a su largo
+            ApplyArt(RegisterTint(Greybox.Rect("Chimenea", root, W(fireplace.x + fireplace.w / 2f, fireplace.y + fireplace.h / 2f), new Vector2(L(fireplace.w), L(fireplace.h)), new Color(0.55f, 0.2f, 0.1f), -40), new Color(1f, 0.4f, 0.1f)), "chimenea", box: new Vector2(L(128f), L(98f)));
 
             foreach (var ing in GameDatabase.Ingredients)
             {
                 bool locked = ing.level > night;
                 var col = ing.Color; if (locked) col = Color.Lerp(col, Color.black, 0.65f);
                 var bottle = Greybox.Circle("Botella_" + ing.id, root, ing.ShelfPosition, L(30), col, -30);
-                ApplyArt(bottle, "botella_" + ing.id, tint: locked ? new Color(0.35f, 0.35f, 0.35f) : Color.white);
+                ApplyArt(bottle, "botella_" + ing.id, tint: locked ? new Color(0.35f, 0.35f, 0.35f) : Color.white, box: new Vector2(L(50f), L(50f)));
                 letterLabels.Add((ing, Greybox.Label("Letras_" + ing.id, root, ing.ShelfPosition, ing.@short, Color.black, -29, 0.035f)));
             }
 
-            ApplyArt(Greybox.Circle("Basura", root, W(trash.x, trash.y), L(trash.radius * 2), new Color(0.35f, 0.38f, 0.42f), -30), "basura");
-            Greybox.Label("BasuraTxt", root, W(trash.x, trash.y), Loc.T("scene.trash"), Color.white, -29, 0.04f);
-            ApplyArt(Greybox.Circle("VasoMezclador", root, W(mixing.x, mixing.y), L(mixing.radius * 2), new Color(0.85f, 0.9f, 0.95f, 0.8f), -30), "vaso_mezclador");
+            trashHasArt = ApplyArt(Greybox.Circle("Basura", root, W(trash.x, trash.y), L(trash.radius * 2), new Color(0.35f, 0.38f, 0.42f), -30), "basura", box: new Vector2(L(46f), L(46f)));
+            trashLabel = Greybox.Label("BasuraTxt", root, W(trash.x, trash.y), Loc.T("scene.trash"), Color.white, -29, 0.04f);
+            ApplyArt(Greybox.Circle("VasoMezclador", root, W(mixing.x, mixing.y), L(mixing.radius * 2), new Color(0.85f, 0.9f, 0.95f, 0.8f), -30), "vaso_mezclador", box: new Vector2(L(36f), L(36f)));
             counterLabel = Greybox.Label("VasoMezcladorTxt", root, W(mixing.x, mixing.y), "", Color.black, -29, 0.03f);
 
             catBody = Greybox.Circle("Gato", root, W(cat.x, cat.y), L(26), new Color(0.55f, 0.5f, 0.5f), -30);
-            catHasArt = ApplyArt(catBody, "gato");
+            catHasArt = ApplyArt(catBody, "gato", box: new Vector2(L(44f), L(44f)));
             catLabel = Greybox.Label("GatoTxt", root, W(cat.x, cat.y), "", Color.black, -29, 0.025f);
 
             foreach (var s in layout.stools)
             {
                 Stools.Add(new Stool { id = s.id, pos = new Vector2(s.x, s.y) });
-                ApplyArt(RegisterTint(Greybox.Circle(s.id, root, W(s.x, s.y), L(30), new Color(0.6f, 0.4f, 0.25f), -35), new Color(1f, 0.9f, 0.3f)), "taburete");
+                ApplyArt(RegisterTint(Greybox.Circle(s.id, root, W(s.x, s.y), L(30), new Color(0.6f, 0.4f, 0.25f), -35), new Color(1f, 0.9f, 0.3f)), "taburete", box: new Vector2(L(42f), L(42f)));
             }
 
             foreach (var t in layout.tables)
@@ -270,9 +280,20 @@ namespace Cantina.Game
                     float angle = (Mathf.PI * 2f * i) / t.seats - Mathf.PI / 4f;   // mismo reparto que state.js (Y hacia abajo)
                     var pos = table.pos + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (t.radius + 22f);
                     table.chairs.Add(new Chair { pos = pos });
-                    ApplyArt(RegisterTint(Greybox.Circle("Silla", root, W(pos.x, pos.y), L(24), new Color(0.45f, 0.3f, 0.2f), -36), new Color(0.9f, 0.8f, 0.2f)), "silla");
+
+                    // La silla mira hacia la mesa: arriba se ve de frente, abajo de espalda y a los lados de perfil (el arte de perfil mira a la derecha).
+                    // Si falta alguna vista, se usa la de frente.
+                    var rel = pos - table.pos;
+                    bool above = rel.y < 0f;
+                    bool sideways = Mathf.Abs(rel.x) > Mathf.Abs(rel.y) * 1.2f;
+                    string chairArt = sideways ? "silla_lado" : above ? "silla" : "silla_espalda";
+                    if (Art.Get(chairArt) == null) chairArt = "silla";
+                    bool flip = sideways && rel.x > 0f && chairArt == "silla_lado";   // a la derecha de la mesa mira a la izquierda
+                    int chairOrder = above ? -41 : -36;                               // detras de la mesa si esta arriba, delante si esta abajo
+                    ApplyArt(RegisterTint(Greybox.Circle("Silla", root, W(pos.x, pos.y), L(24), new Color(0.45f, 0.3f, 0.2f), chairOrder), new Color(0.9f, 0.8f, 0.2f)),
+                             chairArt, box: new Vector2(L(38f), L(38f)), flipX: flip);
                 }
-                ApplyArt(RegisterTint(Greybox.Circle(t.id, root, W(t.x, t.y), L(t.radius * 2), new Color(0.55f, 0.38f, 0.22f), -37), new Color(1f, 0.9f, 0.3f)), "mesa");
+                ApplyArt(RegisterTint(Greybox.Circle(t.id, root, W(t.x, t.y), L(t.radius * 2), new Color(0.55f, 0.38f, 0.22f), -37), new Color(1f, 0.9f, 0.3f)), "mesa", box: new Vector2(L(104f), L(104f)), offset: new Vector2(0f, -L(15f)));   // el tablero queda centrado en la mesa (el sprite tiene patas debajo)
                 table.brawlRing = Greybox.Circle("PeleaAro", root, W(t.x, t.y), L(t.radius * 2 + 24), new Color(0.94f, 0.27f, 0.27f, 0.6f), -38);
                 table.brawlLabel = Greybox.Label("PeleaTxt", root, W(t.x, t.y), "", Color.white, -34, 0.035f);
                 table.SetBrawling(false);
@@ -434,6 +455,18 @@ namespace Cantina.Game
         {
             GameSession.Run = GameSession.Snapshot.Clone();
             ReloadAs(SalonPhase.Intro);
+        }
+
+        /// <summary>Cierra el juego. En el editor detiene Play Mode; en WebGL no hay nada que cerrar (el boton se oculta).</summary>
+        public static bool CanQuit => Application.platform != RuntimePlatform.WebGLPlayer;
+
+        public void QuitGame()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         public void GoToMenu()

@@ -237,9 +237,9 @@
     border-color: rgb(60, 38, 18); border-width: 3px;
     border-top-left-radius: 15px; border-top-right-radius: 15px; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px;
 }
-.hc .setting-slider { background-image: none; background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 3px; }
+.hc .setting-slider { -unity-background-image-tint-color: rgb(70, 56, 46); background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 3px; }
 .hc .slider-label { color: rgb(255, 255, 255); }
-.hc .setting-slider.selected, .hc .setting-slider:hover { background-image: none; background-color: rgb(60, 60, 0); border-color: rgb(255, 255, 0); }
+.hc .setting-slider.selected, .hc .setting-slider:hover { -unity-background-image-tint-color: rgb(120, 104, 0); border-color: rgb(255, 255, 0); }
 .hc .setting-slider.selected .slider-label, .hc .setting-slider:hover .slider-label { color: rgb(255, 255, 255); }
 .hc .slider-track { background-color: rgb(60, 60, 60); }
 .hc .slider-fill { background-color: rgb(255, 255, 0); }
@@ -306,18 +306,19 @@
 
 /* ---------- alto contraste ---------- */
 .hc .scrim { background-color: rgba(0, 0, 0, 0.94); }
-.hc .panel { background-image: none; background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 4px; }
+.hc .panel { -unity-background-image-tint-color: rgb(52, 42, 34); background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 4px; }
 .hc .panel.bare { border-width: 0; background-color: transparent; }
-.hc .menu-bg { background-image: none; }
-.hc .sign { background-image: none; padding-top: 0; }
-.hc .sign-title { color: rgb(255, 255, 0); }
+.hc .menu-bg { -unity-background-image-tint-color: rgb(80, 80, 80); }
+.hc .sign { -unity-background-image-tint-color: rgb(120, 100, 84); }
+.hc .sign-title { color: rgb(255, 255, 0); -unity-text-outline-width: 2px; -unity-text-outline-color: rgb(0, 0, 0); }
 .hc .title { color: rgb(255, 255, 0); }
 .hc .muted, .hc .stat-label, .hc .tick-label { color: rgb(255, 255, 255); }
-.hc .btn { background-image: none; background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 3px; color: rgb(255, 255, 255); }
-.hc .btn:hover { background-image: none; background-color: rgb(60, 60, 60); color: rgb(255, 255, 255); }
-.hc .token { background-image: none; background-color: rgb(0, 0, 0); border-radius: 52px; }
+.hc .btn { -unity-background-image-tint-color: rgb(70, 56, 46); background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 3px; color: rgb(255, 255, 255); }
+.hc .btn:hover { -unity-background-image-tint-color: rgb(110, 92, 76); color: rgb(255, 255, 255); }
+.hc .token { -unity-background-image-tint-color: rgb(255, 255, 255); background-color: rgb(0, 0, 0); border-radius: 52px; border-color: rgb(255, 255, 255); border-width: 3px; }
+.hc .token:hover, .hc .token.selected { border-color: rgb(255, 255, 0); }
 .hc .btn:disabled { color: rgb(150, 150, 150); border-color: rgb(150, 150, 150); }
-.hc .btn.selected { background-image: none; background-color: rgb(255, 255, 0); color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); }
+.hc .btn.selected { -unity-background-image-tint-color: rgb(255, 232, 40); color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); }
 .hc .btn.selected .card-title, .hc .btn.selected .card-key, .hc .btn.selected .badge { color: rgb(0, 0, 0); }
 .hc .stat, .hc .recipe, .hc .badge { background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 2px; }
 .hc .stat-value, .hc .recipe-price, .hc .hud-bell, .hc .card-title { color: rgb(255, 255, 0); }

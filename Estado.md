@@ -3,7 +3,7 @@
 > **Archivo vivo.** Cualquier persona o agente que empiece a trabajar aquí debe leerlo primero y actualizarlo al terminar.
 > Reglas de trabajo y convenciones: [AGENTS.md](AGENTS.md).
 
-**Última actualización:** 2026-12-17 · **Fase activa:** 8 (arte y animación, en curso) · 9 hecha · **Fase 1:** casi cerrada
+**Última actualización:** 2026-12-18 · **Fase activa:** 10 (en curso) · 8 y 9 hechas · **Fase 1:** casi cerrada
 
 Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hecho pero sin verificar
 
@@ -19,14 +19,14 @@ Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hech
 | 5 | Progresión (6 noches, mejoras, modo infinito, guardado) | ✅ |
 | 6 | Interfaz y menús | ✅ |
 | 7 | Accesibilidad e idiomas (ES/EN) | ✅ |
-| 8 | Arte y animación | 🟨 |
+| 8 | Arte y animación | ✅ |
 | 9 | Audio | ✅ |
-| 10 | Pulido, builds y publicación | ⬜ |
+| 10 | Pulido, builds y publicación | 🟨 |
 
 ## Ahora mismo
 
 - **Web publicada:** https://kevinbanegaso.github.io/la-cantina-del-viejo-roble/ (repo https://github.com/KevinBanegasO/la-cantina-del-viejo-roble). Se republica sola al hacer push de cambios en `web/`.
-- **Siguiente paso concreto:** fase 8: conseguir los sprites del salón (ver docs/ARTE.md) y soltarlos en `Resources/Art/`; después animaciones. Después, fase 10 (pulido, builds y publicación). Pendiente de la fase 7: anuncios para lector de pantalla.
+- **Siguiente paso concreto:** fase 10: probar las 6 noches a mano, pasar las pruebas EditMode (incluye `BalanceTests`), animación de pelea y partículas, página de descarga (GitHub Releases o itch.io), README final, licencia y créditos. Pendiente de la fase 7: anuncios para lector de pantalla.
 - **Detalles y diseño:** el usuario quiere dedicar un tiempo a pulir el aspecto y el diseño más adelante (la interfaz actual es funcional pero provisional).
 - **Flujo actual:** menú → intro → noche → mejoras (o victoria tras la noche 6, o fin de partida), con pausa, recetario y ajustes. La escena `Salon` se recarga entre pantallas; el estado vive en `GameSession`; el progreso y los ajustes en `progress.json` y `settings.json` (`Application.persistentDataPath`).
 - **Pendiente de fase 1:** autor de git, licencia y conectar el MCP de Unity (hoy se trabaja sin MCP, comprobando con `Logs/Editor.log`).
@@ -103,14 +103,16 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - [x] Toque en toda la pantalla de juego (hecho durante la fase 8): clic o toque mueve al tabernero esquivando muebles (`GridPath`, con pruebas) y usa botellas, vaso, basura, gato, taburetes y mesas; botones opcionales de pausa, recetas y campana en la barra superior
 - [ ] Pendiente: anuncios para lector de pantalla
 
-### Fase 8 — Arte y animación 🟨
-**Cierre:** sin formas grises; personajes y salón con arte final. *Hecho y verificado por el usuario en Play Mode (2026-12-17): interfaz con el arte existente. Hecho pero sin sprites reales: sistema de arte del salón.*
-- [x] Estilo de la interfaz: placas, botones, barriles de noche, letrero y fondo del menú (`Resources/UI/Art/`, 9-slice en `cantina.uss`); alto contraste vuelve a colores planos
+### Fase 8 — Arte y animación ✅
+**Cierre:** sin formas grises; personajes y salón con arte final. *Verificado: compila; el usuario vio en Play Mode (2026-12-17 y 2026-12-18) la interfaz con arte de madera, el salón con fondo, mobiliario, sillas y botellas, y los 7 clientes y el tabernero con sus tres vistas, caminando, sentándose y con los textos sobre la cabeza. Las pruebas EditMode no se volvieron a pasar tras estos cambios. Animación de pelea, partículas y animación de sentarse pasan a la fase 10 como pulido.*
+- [x] Estilo de la interfaz: placas, botones, barriles de noche, letrero y fondo del menú (`Resources/UI/Art/`, 9-slice en `cantina.uss`); alto contraste conserva la madera pero la oscurece con un tinte (texto blanco/amarillo, bordes blancos, selección amarilla). Probado por el usuario: «se ve bien»
 - [x] Ajustes y recetario como ventanas de tamaño fijo con recuadro desplazable (rueda, dedo, teclado)
 - [x] Sistema de arte del salón (`Art.cs`, `SalonController.ApplyArt`): usa `Resources/Art/<nombre>.png` si existe y, si no, la forma gris. Lista, medidas y prompts en [docs/ARTE.md](docs/ARTE.md)
-- [ ] Sprites de salón, jugador, 7 clientes, botellas, mobiliario (**faltan; la web los pintaba con primitivas, no hay arte original**)
-- [ ] Animaciones (caminar, sentarse, pelea) y partículas (necesitan los sprites)
-- [ ] Decidir estilo de vista del salón (propuesta: desde arriba, ligeramente inclinada)
+- [ ] Herramienta `Assets/Editor/SpriteSheetSlicer.cs` (menú *Cantina > Arte*: recortar hojas de clientes, mobiliario y botellas; importar fondo). Probada por el usuario con las 5 hojas (consola: 8, 8, 8, 2 y 7 piezas) y el recorte quedó limpio
+- [x] Sprites del salón: fondo, mobiliario, sillas (3 vistas), botellas, tabernero y 7 clientes (frente, espalda y perfil), generados con ChatGPT y recortados con `SpriteSheetSlicer`. El usuario los vio en Play (2026-12-18). Halo magenta corregido en la herramienta y las hojas recortadas de nuevo: el usuario lo vio limpio
+- [x] Animación al caminar y orientación: `WalkAnimator` (rebote, balanceo, inclinación, sombra, sprites `_espalda`/`_lado`), arranque y parada suaves del tabernero, clientes sentados mirando a la mesa o la barra y corridos hacia fuera. Probado por el usuario en Play
+- [ ] Pendiente (pasa a la fase 10): animación de la pelea de mesa (hoy aro rojo plano), partículas y animación de sentarse
+- [x] Estilo de vista del salón decidido por el usuario (2026-12-17): oblicua 3/4 desde arriba; dirección de arte y prompts en docs/ARTE.md (fondo magenta en las hojas)
 
 ### Fase 9 — Audio ✅
 **Cierre:** música y efectos reales con subtítulos de accesibilidad. *Verificado: compila y el usuario escuchó efectos, música y ambiente en Play Mode (2026-12-17). Las pruebas `SoundSynthTests` no se confirmaron por separado. Decisión: sin archivos de audio; todo se sintetiza en C# (`SoundSynth`) con los mismos números que `web/src/js/audio/soundfx.js`, así suena como la web. Se pueden sustituir por clips grabados más adelante sin tocar los eventos.*
@@ -119,11 +121,13 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - [x] Volúmenes de música y efectos conectados a Ajustes (la barra de efectos suena de ejemplo); subtítulos siguen funcionando
 - [ ] Opcional: mezcla fina o clips grabados en lugar de síntesis
 
-### Fase 10 — Pulido, builds y publicación ⬜
+### Fase 10 — Pulido, builds y publicación 🟨
 **Cierre:** versión compartible fuera del editor.
-- [ ] Balance comparado con la web (mismas cuotas y paciencias)
+- [x] Balance comparado con la web: `web/export/*.json` es idéntico byte a byte a `Resources/Data/*.json` (6 archivos) y la lógica de llegadas, grupos, paciencia, urgencia, penalizaciones y pago coincide leyendo `update.js`/`customers.js`. ⚠️ `BalanceTests` (nuevo, 3 pruebas con los valores de la web) escrito pero sin ejecutar: falta pasar el Test Runner
+- [ ] Pulido de arte: animación de la pelea de mesa, partículas (monedas, destellos), animación de sentarse y etiquetas de pedido solapadas entre clientes cercanos
+- [ ] Pendiente tras la build: "un par de correcciones" más que el usuario irá indicando (botones táctiles y «Salir del juego»: ✅ probados por el usuario; arte en alto contraste: ✅ probado)
 - [ ] Rendimiento y pruebas manuales de las 6 noches
-- [ ] Build (WebGL y/o Windows) y página de descarga (GitHub Releases o itch.io)
+- [ ] Build (WebGL y/o Windows) y página de descarga (GitHub Releases o itch.io). Build de Windows hecha y probada por el usuario (130 MB, funciona) con `Assets/Editor/BuildScript.cs` (menú *Cantina > Construir para Windows*, salida en `CantinaRoble/Builds/Windows/`, ignorada por git). Falta la página de descarga
 - [ ] README final, licencia, créditos
 
 ## Decisiones tomadas
@@ -170,3 +174,20 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 | 2026-12-17 | Fase 8 (parcial): interfaz con arte de madera (botones, paneles, barriles, letrero, fondo), ventanas fijas con scroll propio, sistema `Art` para sprites del salón con respaldo gris, guía docs/ARTE.md | Compila; el usuario revisó menú y ajustes en Play Mode y corrigió alineación y scroll en varias rondas. Sprites del salón inexistentes; sin probar con arte real |
 | 2026-12-17 | Movimiento por clic o toque en todo el salón (`GridPath` A*, 5 pruebas), usar objetos tocándolos, botones opcionales en el HUD. Corregido un fallo: el centro exacto de una mesa contaba como casilla pisable aislada | Compila; el usuario probó a entregar bebidas; el fallo de la mesa inferior derecha se halló con trazas en `Editor.log` y se comprobó corregido |
 | 2026-12-17 | Fase 9: audio sintetizado (efectos, laúd por noche, murmullo y fuego), `AudioManager`, `SoundEvents` con parámetro, volúmenes en Ajustes; 7 pruebas de síntesis | Compila; el usuario escuchó todo en Play Mode ("todo excelente"). Pruebas EditMode de audio no confirmadas aparte |
+| 2026-12-17 | Fase 10 (parcial): comparación de balance web↔Unity y `BalanceTests` (3 pruebas de paridad) | `cmp` de los 6 JSON: idénticos; lógica revisada a mano contra `update.js` y `customers.js`; pruebas sin ejecutar |
+| 2026-12-17 | Fase 10 (parcial): script de build de Windows y `Builds/` en `.gitignore` | Sin verificar: Unity aún no ha recompilado ni se ha ejecutado la build |
+| 2026-12-17 | Fase 10: build de Windows probada. Correcciones pedidas tras probarla: botones táctiles (pausa, recetas, campana) no respondían porque la zona táctil, a pantalla completa, quedaba sobre el HUD (ahora va debajo); botón «Salir del juego» en menú y pausa (oculto en WebGL) | Build probada a mano por el usuario. Correcciones escritas, **sin compilar ni probar** |
+| 2026-12-17 | Fase 10: botones táctiles y «Salir del juego» probados por el usuario (OK). Alto contraste ahora conserva el arte de madera con tinte oscuro en vez de quitarlo | Los dos primeros, probados a mano. Alto contraste: el usuario lo probó («se ve bien») |
+| 2026-12-17 | Fase 8: dirección de arte y prompts reescritos en docs/ARTE.md (vista 3/4, paleta, luz, descripción de los 7 clientes y el tabernero; fondo magenta porque la bruja es verde) | Solo documentación; sin arte generado todavía |
+| 2026-12-17 | Fase 8: vista 3/4 confirmada por el usuario; herramienta de recorte de hojas de sprites (menú *Cantina > Arte*) | Sin compilar ni probar; faltan las hojas generadas |
+| 2026-12-17 | Fase 8: sprites de los 7 clientes y el tabernero recortados con la herramienta (vistos por el usuario en Play: «me gusta»). Animación al caminar (`WalkAnimator`), arranque y parada suaves del tabernero y soporte de sprites de espalda y de lado | Sprites de frente: vistos por el usuario en Play. Animación y orientación: sin compilar ni probar |
+| 2026-12-18 | Fase 8: hojas de espalda y de perfil de los 7 clientes y el tabernero recortadas (24 sprites en `Resources/Art/`). El tabernero no cambiaba de orientación: `Art.Get` guardaba en caché los sprites inexistentes y el proyecto tiene la recarga de dominio desactivada, así que el «no existe» persistía entre Plays. Ahora solo se guardan los que existen | Hojas recortadas (consola: 8 piezas cada una). Probado por el usuario: «funciona» |
+| 2026-12-18 | Fase 8: sprites de mobiliario y botellas puestos en el salón. Tras verlos el usuario: todo se veía pequeño. Cajas del arte ampliadas (personajes 68×92, mesa 104, sillas 38, taburetes 42, botellas 50, gato 44, basura 58, barra 80 de ancho a todo su largo, chimenea 128×98), mesa centrada, rótulos «X» y «gato» ocultos con arte, y recorte sin halo magenta (2.ª pasada en el borde) | Sin compilar ni probar; hay que volver a recortar las 5 hojas para quitar el halo |
+| 2026-12-18 | Fase 8: tras ver el salón con arte: vaso mezclador (36) y cubo (46) más pequeños; sillas orientadas hacia la mesa (frente/espalda/perfil, con orden de dibujo según estén arriba o abajo) y entrada de menú para recortar `silla_espalda` y `silla_lado` | Sin compilar ni probar; faltan las vistas nuevas de la silla (arte) |
+| 2026-12-18 | Fase 8: los clientes sentados miran hacia la mesa (silla) o hacia la barra (taburete): `WalkAnimator.SetRestFacing`, misma regla que la orientación de las sillas. Hoja de sillas (espalda y perfil) generada y revisada | Sin compilar ni probar; falta recortar la hoja de sillas |
+| 2026-12-18 | Fase 8: clientes sentados en mesa se corren 14 px hacia fuera de la mesa (sus sprites medían 92 px y se montaban sobre el tablero) y los de arriba se dibujan por detrás de la mesa | Visto el problema en captura del usuario; corrección sin compilar ni probar |
+| 2026-12-18 | Fase 8: clientes sentados (orientación hacia la mesa o la barra, desplazamiento hacia fuera y orden de dibujo) | Probado por el usuario en Play: «se ven bien» |
+| 2026-12-18 | Fase 8: el fondo del salón se estira al formato 5:3 (`Art.Stretch`) en vez de recortarse, para aceptar imágenes 3:2 de ChatGPT sin perder pared ni suelo; prompt del fondo con medidas en porcentaje | Sin compilar ni probar; falta el arte del fondo |
+| 2026-12-18 | Fase 8: fondo del salón importado (estirado 3:2→5:3) | Visto en Play por el usuario (captura): botellas sobre las baldas, mesas sobre el suelo; halo magenta en bordes de piezas antiguas |
+| 2026-12-18 | Fase 8: hojas recortadas de nuevo con la herramienta corregida; barra de paciencia y texto del pedido de los clientes subidos sobre la cabeza y ligados al desplazamiento al sentarse | Recorte limpio: visto por el usuario en Play. Posición de barra y texto: vista por el usuario en Play (captura), queda sobre la cabeza sin tapar |
+| 2026-12-18 | Fase 8 cerrada: arte del salón completo (fondo, mobiliario, sillas, botellas, tabernero y 7 clientes con 3 vistas), animación al caminar, orientación y clientes sentados | El usuario lo vio en Play Mode en varias rondas (capturas); recorte sin halo; textos sobre la cabeza |

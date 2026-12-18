@@ -13,7 +13,7 @@ namespace Cantina.Game
 
         public static Sprite Get(string name)
         {
-            if (cache.TryGetValue(name, out var cached)) return cached;
+            if (cache.TryGetValue(name, out var cached) && cached != null) return cached;
             Sprite sprite = Resources.Load<Sprite>("Art/" + name);
             if (sprite == null)
             {
@@ -24,7 +24,9 @@ namespace Cantina.Game
                     sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
                 }
             }
-            cache[name] = sprite;
+            // Solo se guardan los que existen: con la recarga de dominio desactivada (Enter Play Mode Options) la cache sobrevive
+            // entre ejecuciones, y un «no existe» guardado ocultaria el arte que se anade despues.
+            if (sprite != null) cache[name] = sprite;
             return sprite;
         }
 
@@ -34,6 +36,16 @@ namespace Cantina.Game
             var size = sprite.bounds.size;
             float s = Mathf.Min(box.x / size.x, box.y / size.y);
             return new Vector3(s, s, 1f);
+        }
+
+        /// <summary>
+        /// Rellena la caja entera estirando cada eje por separado. Para el fondo del salon: una imagen 3:2 se estira un 11 % a lo ancho
+        /// hasta 5:3, asi las posiciones del arte (estanteria, pared) coinciden con las del juego sin recortar nada.
+        /// </summary>
+        public static Vector3 Stretch(Sprite sprite, Vector2 box)
+        {
+            var size = sprite.bounds.size;
+            return new Vector3(box.x / size.x, box.y / size.y, 1f);
         }
 
         /// <summary>Como Fit, pero rellena toda la caja (para suelos y paredes).</summary>

@@ -42,3 +42,6 @@ CantinaRoble/crashlytics-build.properties
 
 # Configuracion local del MCP de Unity (lleva rutas de tu PC). Copia .mcp.json.example a CantinaRoble/.mcp.json
 CantinaRoble/.mcp.json
+
+# Builds locales del juego
+CantinaRoble/Builds/

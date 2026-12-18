@@ -103,12 +103,13 @@ namespace Cantina.Game
             root.style.unityFontDefinition = FontDefinition.FromFont(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
             ApplyClasses();
 
+            BuildTouchZone();                  // antes que el HUD: la zona ocupa toda la pantalla y no debe tapar sus botones
             BuildHud();
+            BuildTouchButtons();
             hint = Lbl("", "hint", root);
             hint.pickingMode = PickingMode.Ignore;
             caption = Lbl("", "caption", root);
             caption.pickingMode = PickingMode.Ignore;
-            BuildTouch();
             screenHost = Layer(root);
             overlayHost = Layer(root);
 
@@ -261,7 +262,7 @@ namespace Cantina.Game
         /// el vaso, la basura, el gato, un taburete o una mesa lo manda a usarla. Mantener el dedo o el boton y arrastrar lo hace seguir.
         /// Encima van los botones opcionales (campana, pausa, recetas).
         /// </summary>
-        void BuildTouch()
+        void BuildTouchZone()
         {
             touchLayer = Layer(root);
             touchLayer.style.display = DisplayStyle.None;
@@ -291,6 +292,10 @@ namespace Cantina.Game
             zone.RegisterCallback<PointerCancelEvent>(e => End(e.pointerId));
             zone.RegisterCallback<PointerCaptureOutEvent>(e => End(e.pointerId));
 
+        }
+
+        void BuildTouchButtons()
+        {
             // Los botones van dentro de la barra superior (HUD) para no tapar nada del salon
             bellBtn = TouchButton("t-hud", "touch.bell", GameInput.TouchAction.Bell, hud);
             TouchButton("t-hud", "touch.pause", GameInput.TouchAction.Pause, hud);
@@ -495,7 +500,7 @@ namespace Cantina.Game
                 var b = NavBtn("", "btn token", () => salon.StartRun(night), cell);   // barril de madera (o candado)
                 b.SetEnabled(open);
                 var art = UiArt((open ? "ficha" : "bloqueada") + Mathf.Min(n, 6));
-                if (art != null && !Settings.highContrast) b.style.backgroundImage = new StyleBackground(art);
+                if (art != null) b.style.backgroundImage = new StyleBackground(art);
                 else b.AddToClassList("no-art");
                 if (open) Ignore(Lbl(n.ToString(), "token-num", b));
                 Ignore(Lbl(open ? Loc.NightName(n, GameDatabase.Nights[n - 1]) : Loc.T("menu.locked"), "token-name", cell));
@@ -507,6 +512,11 @@ namespace Cantina.Game
             NavBtn(progress.unlocked > 1 ? Loc.T("menu.continue", ("n", next)) : Loc.T("menu.start"), "btn", salon.ContinueRun, row, isDefault: true);
             NavBtn(Loc.T("menu.book"), "btn", () => ShowBook(false), row);
             NavBtn(Loc.T("menu.settings"), "btn", () => ShowSettings(), row);
+            if (SalonController.CanQuit)
+            {
+                var quitRow = El("btn-row", p);
+                NavBtn(Loc.T("menu.quit"), "btn", salon.QuitGame, quitRow);
+            }
             Lbl(Loc.T("menu.keys"), "small center menu-keys", p);
         }
 
@@ -543,6 +553,7 @@ namespace Cantina.Game
             NavBtn(Loc.T("pause.settings"), "btn", () => ShowSettings(), p);
             NavBtn(Loc.T("pause.restart"), "btn", salon.RetryNight, p);
             NavBtn(Loc.T("pause.menu"), "btn", salon.GoToMenu, p);
+            if (SalonController.CanQuit) NavBtn(Loc.T("menu.quit"), "btn", salon.QuitGame, p);
         }
 
         void BuildUpgrade()

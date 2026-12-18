@@ -14,6 +14,7 @@ namespace Cantina.Game
     {
         public const float Radius = 17f;
         const float MaxDt = 0.05f;
+        const float Accel = 1800f;           // px/s^2: unos 0,13 s hasta la velocidad maxima, y lo mismo al frenar
 
         public Vector2 Pos;                                  // pixeles del canvas
         public readonly List<List<string>> Hands = new List<List<string>>();
@@ -32,6 +33,8 @@ namespace Cantina.Game
         int pathIndex;
         WalkTarget target;
         float stuckTime;
+        Vector2 vel;
+        WalkAnimator anim;
 
         public bool Walking => path != null;
 
@@ -57,54 +60,73 @@ namespace Cantina.Game
             Pos = startPos;
             var body = Greybox.Circle("Cuerpo", transform, Vector2.zero, CanvasSpace.ToWorldLength(Radius * 2f), new Color(0.38f, 0.65f, 0.98f), 20);
             salon.RegisterTint(body, new Color(0f, 1f, 1f));
-            bool art = salon.ApplyArt(body, "jugador", box: new Vector2(0.55f, 0.75f));
+            bool art = salon.ApplyArt(body, "jugador", box: WalkAnimator.CharacterBox);
             var tag = Greybox.Label("Jugador", transform, Vector2.zero, "TU", Color.black, 21, 0.035f);
             tag.gameObject.SetActive(!art || salon.HighContrast);
-            handsLabel = Greybox.Label("Manos", transform, new Vector2(0f, 0.38f), "", new Color(1f, 0.93f, 0.6f), 22, 0.035f);
+            anim = new WalkAnimator(salon, body, "jugador", WalkAnimator.CharacterBox);
+            handsLabel = Greybox.Label("Manos", transform, new Vector2(0f, 0.5f), "", new Color(1f, 0.93f, 0.6f), 22, 0.035f);
             Sync();
         }
 
         void Update()
         {
-            if (!salon.Playing) { Sync(); return; }
+            if (!salon.Playing) { vel = Vector2.zero; Sync(); return; }
 
             float dt = Mathf.Min(Time.deltaTime, MaxDt);
+            float speed = salon.playerSpeed;
             var dir = GameInput.Move();
+            Vector2 desired = Vector2.zero;
             if (dir != Vector2.zero)
             {
                 if (path != null) StopWalking();                       // teclado o mando mandan sobre el camino
-                Pos += dir * (salon.playerSpeed * dt);
-                Pos = salon.ResolveCollisions(Pos, Radius);
+                desired = dir * speed;
             }
             else if (path != null)
             {
                 if (target != null && target.inReach(Pos)) Arrive();    // ya a su alcance: no hace falta seguir
-                else FollowPath(dt);
+                else desired = PathVelocity(speed);
+            }
+
+            // Arranque y parada suaves: la velocidad sube y baja en vez de saltar de 0 a la maxima
+            vel = Vector2.MoveTowards(vel, desired, Accel * dt);
+            if (vel != Vector2.zero)
+            {
+                var before = Pos;
+                Pos += vel * dt;
+                Pos = salon.ResolveCollisions(Pos, Radius);
+
+                // Si algo lo frena (una silla, otro cliente) no se queda empujando para siempre
+                if (path != null)
+                {
+                    float expected = desired.magnitude * dt;
+                    stuckTime = expected > 0f && (Pos - before).magnitude < expected * 0.3f ? stuckTime + dt : 0f;
+                    if (stuckTime > 0.6f) StopWalking();
+                }
             }
 
             if (GameInput.Interact()) salon.TryInteract(Pos);
 
+            anim.Tick(Pos, dt);
             Sync();
         }
 
-        void FollowPath(float dt)
+        /// <summary>
+        /// Velocidad deseada hacia el siguiente punto del camino. Las esquinas se redondean (se cambia de punto un poco antes)
+        /// y se frena al acercarse al ultimo para no pasarse ni llegar en seco.
+        /// </summary>
+        Vector2 PathVelocity(float speed)
         {
-            var wp = path[pathIndex];
-            var delta = wp - Pos;
-            float step = salon.playerSpeed * dt;
-            var before = Pos;
-            if (delta.magnitude <= step)
+            while (path != null && pathIndex < path.Count)
             {
-                Pos = wp;
-                pathIndex++;
+                var delta = path[pathIndex] - Pos;
+                float d = delta.magnitude;
+                bool last = pathIndex == path.Count - 1;
+                if (d <= (last ? 2f : 8f)) { pathIndex++; continue; }
+                float v = last ? Mathf.Min(speed, Mathf.Max(30f, d * 9f)) : speed;
+                return delta / d * v;
             }
-            else Pos += delta / delta.magnitude * step;
-            Pos = salon.ResolveCollisions(Pos, Radius);
-
-            // Si algo lo frena (una silla, otro cliente) no se queda empujando para siempre
-            stuckTime = (Pos - before).magnitude < step * 0.3f ? stuckTime + dt : 0f;
-            if (stuckTime > 0.6f) { StopWalking(); return; }
-            if (pathIndex >= path.Count) Arrive();
+            Arrive();
+            return Vector2.zero;
         }
 
         void Arrive()

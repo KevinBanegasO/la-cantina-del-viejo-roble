@@ -767,6 +767,10 @@
       "v": "Restart the night"
     },
     {
+      "k": "menu.quit",
+      "v": "Quit game"
+    },
+    {
       "k": "upgrade.cardKey",
       "v": "[{n}]"
     },
