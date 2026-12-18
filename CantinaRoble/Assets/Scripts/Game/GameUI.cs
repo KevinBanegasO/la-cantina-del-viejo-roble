@@ -311,6 +311,7 @@ namespace Cantina.Game
             TouchButton("t-hud", "touch.pause", GameInput.TouchAction.Pause, hud);
             TouchButton("t-hud", "touch.book", GameInput.TouchAction.Book, hud);
             TouchButton("t-hud", "touch.workshop", GameInput.TouchAction.Workshop, hud);
+            TouchButton("t-hud", "touch.market", GameInput.TouchAction.Market, hud);
         }
 
         // Posicion del panel -> pixeles de pantalla (el panel cubre toda la pantalla con otra escala) -> salon
@@ -540,6 +541,7 @@ namespace Cantina.Game
             NavBtn(Loc.T("intro.go"), "btn", salon.BeginNight, row, isDefault: true);
             NavBtn(Loc.T("menu.book"), "btn", () => ShowBook(false), row);
             NavBtn(Loc.T("shop.workshop"), "btn", () => ShowWorkshop(false), row);
+            NavBtn(Loc.T("shop.market"), "btn", () => ShowMarket(false), row);
             NavBtn(Loc.T("intro.menu"), "btn", salon.GoToMenu, row);
         }
 
@@ -550,6 +552,7 @@ namespace Cantina.Game
             NavBtn(Loc.T("pause.resume"), "btn", salon.TogglePause, p, isDefault: true);
             NavBtn(Loc.T("pause.book"), "btn", () => ShowBook(false), p);
             NavBtn(Loc.T("shop.workshop"), "btn", () => ShowWorkshop(false), p);
+            NavBtn(Loc.T("shop.market"), "btn", () => ShowMarket(false), p);
             NavBtn(Loc.T("pause.settings"), "btn", () => ShowSettings(), p);
             NavBtn(Loc.T("pause.menu"), "btn", salon.GoToMenu, p);
             if (SalonController.CanQuit) NavBtn(Loc.T("menu.quit"), "btn", salon.QuitGame, p);
@@ -601,11 +604,8 @@ namespace Cantina.Game
 
         bool workshopOpen;
 
-        /// <summary>
-        /// Taller y mercado: mejoras por niveles, ingredientes y recetas que se compran con oro. Disponible en cualquier momento
-        /// (pausa la noche si esta en juego).
-        /// </summary>
-        public void ShowWorkshop(bool resumePlayOnClose, int keepIndex = 0)
+        // Ventana comun del taller y del mercado: titulo, oro y recuadro con scroll. Devuelve el contenido a rellenar.
+        VisualElement OpenShopWindow(string titleKey, bool resumePlayOnClose, out VisualElement panel)
         {
             bookResumesPlay = resumePlayOnClose;
             settingsOpen = false;
@@ -614,16 +614,22 @@ namespace Cantina.Game
             overlayHost.Clear();
             overlayNav.Clear();
             building = overlayNav;
+            panel = Panel(overlayHost, "wide fixed");
+            Lbl(Loc.T(titleKey), "title", panel);
+            Lbl(Loc.T("shop.wallet", ("gold", GameSession.Run.Wallet)), "subtitle wallet", panel);
+            return ScrollBox(panel).contentContainer;
+        }
+
+        /// <summary>
+        /// Taller del tabernero: mejoras por niveles que se compran con oro. Disponible en cualquier momento
+        /// (pausa la noche si esta en juego).
+        /// </summary>
+        public void ShowWorkshop(bool resumePlayOnClose, int keepIndex = 0)
+        {
+            var c = OpenShopWindow("shop.workshop", resumePlayOnClose, out var p);
             var run = GameSession.Run;
-
-            var p = Panel(overlayHost, "wide fixed");
-            Lbl(Loc.T("shop.workshop"), "title", p);
-            Lbl(Loc.T("shop.wallet", ("gold", run.Wallet)), "subtitle wallet", p);
-            var c = ScrollBox(p).contentContainer;
-
             void Redraw() => ShowWorkshop(bookResumesPlay, overlayNav.index);
 
-            // Mejoras por niveles
             Lbl(Loc.T("shop.workshopSub"), "section", c);
             foreach (var stat in Shop.Stats)
             {
@@ -637,24 +643,48 @@ namespace Cantina.Game
                 else if (run.Wallet < cost) b.AddToClassList("poor");
             }
 
+            NavBtn(Loc.T("common.close"), "btn", CloseOverlay, p, isDefault: true);
+            if (keepIndex > 0) overlayNav.Select(keepIndex);
+        }
+
+        /// <summary>Mercado: ingredientes (bebidas) y recetas (mezclas) que se compran con oro. Tambien pausa la noche.</summary>
+        public void ShowMarket(bool resumePlayOnClose, int keepIndex = 0)
+        {
+            var content = OpenShopWindow("shop.market", resumePlayOnClose, out var p);
+            var run = GameSession.Run;
+            void Redraw() => ShowMarket(bookResumesPlay, overlayNav.index);
+
+            // Dos columnas: ingredientes (pocos, estrecha) a la izquierda y recetas (con icono y texto largo) a la derecha
+            content.style.flexDirection = FlexDirection.Row;
+            content.style.alignItems = Align.FlexStart;
+            VisualElement Column(float percent)
+            {
+                var col = El("market-col", content);
+                col.style.width = Length.Percent(percent);
+                col.style.flexShrink = 0;
+                return col;
+            }
+            var left = Column(38);
+            var right = Column(62);
+
             // Ingredientes que aun no se tienen
-            Lbl(Loc.T("shop.ingredients"), "section", c);
-            Lbl(Loc.T("shop.ingredientsSub"), "small center muted", c);
+            Lbl(Loc.T("shop.ingredients"), "section", left);
+            Lbl(Loc.T("shop.ingredientsSub"), "small center muted", left);
             int shown = 0;
             foreach (var ing in GameDatabase.Ingredients)
             {
                 if (Shop.OwnsIngredient(run, ing)) continue;
                 var i = ing;
                 int cost = Shop.IngredientPrice(i);
-                var b = MarketRow(c, null, Loc.T("shop.ingredientLine", ("name", Loc.Name(i)), ("price", cost)), () => { salon.BuyIngredient(i); Redraw(); });
+                var b = MarketRow(left, null, Loc.T("shop.ingredientLine", ("name", Loc.Name(i)), ("price", cost)), () => { salon.BuyIngredient(i); Redraw(); });
                 if (run.Wallet < cost) b.AddToClassList("poor");
                 shown++;
             }
-            if (shown == 0) Lbl(Loc.T("shop.allOwned"), "small center muted", c);
+            if (shown == 0) Lbl(Loc.T("shop.allOwned"), "small center muted", left);
 
             // Recetas que aun no se tienen
-            Lbl(Loc.T("shop.recipes"), "section", c);
-            Lbl(Loc.T("shop.recipesSub"), "small center muted", c);
+            Lbl(Loc.T("shop.recipes"), "section", right);
+            Lbl(Loc.T("shop.recipesSub"), "small center muted", right);
             shown = 0;
             foreach (var r in GameDatabase.Recipes)
             {
@@ -665,11 +695,11 @@ namespace Cantina.Game
                 string text = missing.Count > 0
                     ? Loc.T("shop.recipeNeeds", ("name", Loc.Name(rc)), ("ingredients", salon.IngredientText(rc)), ("missing", string.Join(", ", missing.Select(m => Loc.Name(m)))))
                     : Loc.T("shop.recipeLine", ("name", Loc.Name(rc)), ("ingredients", salon.IngredientText(rc)), ("pays", rc.price), ("price", cost));
-                var b = MarketRow(c, RecipeIcons.GetTexture(rc), text, () => { salon.BuyRecipe(rc); Redraw(); });
+                var b = MarketRow(right, RecipeIcons.GetTexture(rc), text, () => { salon.BuyRecipe(rc); Redraw(); });
                 if (missing.Count > 0 || run.Wallet < cost) b.AddToClassList("poor");
                 shown++;
             }
-            if (shown == 0) Lbl(Loc.T("shop.allOwned"), "small center muted", c);
+            if (shown == 0) Lbl(Loc.T("shop.allOwned"), "small center muted", right);
 
             NavBtn(Loc.T("common.close"), "btn", CloseOverlay, p, isDefault: true);
             if (keepIndex > 0) overlayNav.Select(keepIndex);

@@ -15,8 +15,10 @@ Marca cada punto al probarlo en Play Mode (o en el .exe). Si algo falla, anota l
 - [ ] Pausa con Esc y P; el reloj se detiene.
 
 ## Tienda y mercado (lo que falta por confirmar)
-- [ ] T abre «Taller y mercado» y pausa la noche.
-- [ ] Comprar un ingrediente (soda, 50) con oro suficiente: baja el oro, aparece la botella sin oscurecer.
+- [ ] T abre el «Taller del tabernero» (4 mejoras por niveles) y M abre el «Mercado» (ingredientes y recetas); los dos pausan la noche y se cierran con su tecla, con Esc o con Cerrar.
+- [ ] Comprar un nivel de una mejora del taller: baja el oro y sube el nivel.
+- [ ] Los botones «Taller» y «Mercado» salen en la pausa, en la intro de noche y en la barra superior táctil (¿caben los 5 botones?).
+- [ ] En el mercado, comprar un ingrediente (soda, 50) con oro suficiente: baja el oro, aparece la botella sin oscurecer.
 - [ ] Comprar una receta que exige ese ingrediente: aparece en el recetario y los clientes la piden.
 - [ ] Sin oro suficiente: el botón no deja comprar y no pasa nada raro.
 - [ ] Fin de noche: 3 mejoras grandes con precio, reroll junto a «Seguir».

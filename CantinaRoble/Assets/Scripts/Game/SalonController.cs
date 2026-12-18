@@ -447,11 +447,11 @@ namespace Cantina.Game
         /// </summary>
         bool HandleGlobalKeys()
         {
-            bool back = GameInput.Back(), book = GameInput.Book(), shop = GameInput.Workshop();
+            bool back = GameInput.Back(), book = GameInput.Book(), shop = GameInput.Workshop(), market = GameInput.Market();
 
             if (Ui.OverlayOpen)
             {
-                if (back || book || shop) Ui.CloseOverlay();
+                if (back || book || shop || market) Ui.CloseOverlay();
                 else NavigateUi();
                 return true;                                  // con una ventana abierta no se procesa nada mas
             }
@@ -461,11 +461,13 @@ namespace Cantina.Game
                     if (back) { TogglePause(); return true; }
                     if (book) { Phase = SalonPhase.Paused; Ui.ShowBook(true); return true; }
                     if (shop) { Phase = SalonPhase.Paused; Ui.ShowWorkshop(true); return true; }
+                    if (market) { Phase = SalonPhase.Paused; Ui.ShowMarket(true); return true; }
                     break;
                 case SalonPhase.Paused:
                     if (back) { TogglePause(); return true; }
                     if (book) { Ui.ShowBook(false); return true; }
                     if (shop) { Ui.ShowWorkshop(false); return true; }
+                    if (market) { Ui.ShowMarket(false); return true; }
                     break;
                 case SalonPhase.Menu:
                     if (book) { Ui.ShowBook(false); return true; }
@@ -473,6 +475,7 @@ namespace Cantina.Game
                 case SalonPhase.Intro:
                     if (book) { Ui.ShowBook(false); return true; }
                     if (shop) { Ui.ShowWorkshop(false); return true; }
+                    if (market) { Ui.ShowMarket(false); return true; }
                     break;
             }
             return false;
@@ -509,7 +512,6 @@ namespace Cantina.Game
                     for (int i = 0; i < upgradeChoices.Count; i++)
                         if (GameInput.Digit(i + 1)) BuyOffer(i);
                     break;
-                case SalonPhase.Paused:
                 case SalonPhase.Victory:
                 case SalonPhase.GameOver:
                     if (GameInput.MenuShortcut()) GoToMenu();

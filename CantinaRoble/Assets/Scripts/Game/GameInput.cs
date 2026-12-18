@@ -9,7 +9,7 @@ namespace Cantina.Game
     /// </summary>
     public static class GameInput
     {
-        public enum TouchAction { Bell, Book, Pause, Workshop }
+        public enum TouchAction { Bell, Book, Pause, Workshop, Market }
 
         // Una pulsacion tactil dura dos fotogramas, asi no se pierde aunque la UI se procese despues del jugador
         class Latch
@@ -23,7 +23,7 @@ namespace Cantina.Game
                 return true;
             }
         }
-        static readonly Latch touchBell = new Latch(), touchBook = new Latch(), touchWorkshop = new Latch(), touchPause = new Latch();
+        static readonly Latch touchBell = new Latch(), touchBook = new Latch(), touchWorkshop = new Latch(), touchMarket = new Latch(), touchPause = new Latch();
 
         public static void TouchPress(TouchAction action)
         {
@@ -33,6 +33,7 @@ namespace Cantina.Game
                 case TouchAction.Book: touchBook.Set(); break;
                 case TouchAction.Pause: touchPause.Set(); break;
                 case TouchAction.Workshop: touchWorkshop.Set(); break;
+                case TouchAction.Market: touchMarket.Set(); break;
             }
         }
 
@@ -80,9 +81,13 @@ namespace Cantina.Game
         public static bool Book()
             => (Kb != null && Kb.rKey.wasPressedThisFrame) || (Pad != null && Pad.buttonNorth.wasPressedThisFrame) || touchBook.Take();
 
-        /// <summary>Taller de mejoras (tecla T, boton izquierdo del mando o boton tactil).</summary>
+        /// <summary>Taller de mejoras del tabernero (tecla T, boton izquierdo del mando o boton tactil).</summary>
         public static bool Workshop()
             => (Kb != null && Kb.tKey.wasPressedThisFrame) || (Pad != null && Pad.leftShoulder.wasPressedThisFrame) || touchWorkshop.Take();
+
+        /// <summary>Mercado de ingredientes y recetas (tecla M, boton derecho del mando o boton tactil).</summary>
+        public static bool Market()
+            => (Kb != null && Kb.mKey.wasPressedThisFrame) || (Pad != null && Pad.rightShoulder.wasPressedThisFrame) || touchMarket.Take();
 
         public static bool Bell()
             => (Kb != null && Kb.qKey.wasPressedThisFrame) || (Pad != null && Pad.buttonWest.wasPressedThisFrame) || touchBell.Take();

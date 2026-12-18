@@ -716,7 +716,7 @@
     },
     {
       "k": "hud.controls",
-      "v": "Clic o toque: moverse y usar | WASD / flechas / mando: mover | E, Espacio o A: interactuar | Q: campana | R: recetario | T: taller | Esc: pausa"
+      "v": "Clic o toque: moverse y usar | WASD / flechas / mando: mover | E, Espacio o A: interactuar | Q: campana | R: recetario | T: taller | M: mercado | Esc: pausa"
     },
     {
       "k": "menu.subtitle",
@@ -839,6 +839,10 @@
       "v": "Taller"
     },
     {
+      "k": "touch.market",
+      "v": "Mercado"
+    },
+    {
       "k": "shop.sub",
       "v": "Recaudado: ${money} / Cuota: ${quota} — Compra mejoras para la noche {next}"
     },
@@ -872,7 +876,7 @@
     },
     {
       "k": "float.notOwned",
-      "v": "Aún no tienes {name} (${price}). Cómprala en el taller con T"
+      "v": "Aún no tienes {name} (${price}). Cómprala en el mercado con M"
     },
     {
       "k": "shop.ingredients",
@@ -908,11 +912,11 @@
     },
     {
       "k": "book.lockedBuy",
-      "v": "??? - se compra en el taller (${price})"
+      "v": "??? - se compra en el mercado (${price})"
     },
     {
       "k": "intro.shopHint",
-      "v": "Tienes ${gold} de oro. Pulsa T para abrir el taller y el mercado."
+      "v": "Tienes ${gold} de oro. T: taller del tabernero · M: mercado."
     },
     {
       "k": "shop.big",
@@ -928,7 +932,11 @@
     },
     {
       "k": "shop.workshop",
-      "v": "Taller y mercado"
+      "v": "Taller del tabernero"
+    },
+    {
+      "k": "shop.market",
+      "v": "Mercado"
     },
     {
       "k": "shop.workshopSub",

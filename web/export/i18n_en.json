@@ -716,7 +716,7 @@
     },
     {
       "k": "hud.controls",
-      "v": "Click or tap: move and use | WASD / arrows / gamepad: move | E, Space or A: interact | Q: bell | R: recipes | T: workshop | Esc: pause"
+      "v": "Click or tap: move and use | WASD / arrows / gamepad: move | E, Space or A: interact | Q: bell | R: recipes | T: workshop | M: market | Esc: pause"
     },
     {
       "k": "menu.subtitle",
@@ -839,6 +839,10 @@
       "v": "Workshop"
     },
     {
+      "k": "touch.market",
+      "v": "Market"
+    },
+    {
       "k": "shop.sub",
       "v": "Earned: ${money} / Quota: ${quota} — Buy upgrades for night {next}"
     },
@@ -872,7 +876,7 @@
     },
     {
       "k": "float.notOwned",
-      "v": "You do not own {name} yet (${price}). Buy it in the workshop with T"
+      "v": "You do not own {name} yet (${price}). Buy it in the market with M"
     },
     {
       "k": "shop.ingredients",
@@ -908,11 +912,11 @@
     },
     {
       "k": "book.lockedBuy",
-      "v": "??? - buy it in the workshop (${price})"
+      "v": "??? - buy it in the market (${price})"
     },
     {
       "k": "intro.shopHint",
-      "v": "You have ${gold} gold. Press T to open the workshop and market."
+      "v": "You have ${gold} gold. T: barkeep workshop · M: market."
     },
     {
       "k": "shop.big",
@@ -928,7 +932,11 @@
     },
     {
       "k": "shop.workshop",
-      "v": "Workshop & market"
+      "v": "Barkeep workshop"
+    },
+    {
+      "k": "shop.market",
+      "v": "Market"
     },
     {
       "k": "shop.workshopSub",
