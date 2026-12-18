@@ -8,7 +8,7 @@ Proyecto: **La Cantina del Viejo Roble**, roguelike de gestión 2D. Existe una v
 2. Trabaja en la fase activa. Si el usuario pide otra cosa, hazlo y deja anotado en Estado.md que se salió del plan.
 3. **Verifica** antes de declarar algo hecho: compilar, correr pruebas, ver el resultado. Si no pudiste verificar, dilo claramente.
 4. **Actualiza Estado.md** al terminar: casillas, «Ahora mismo», fecha y una línea en el Registro (qué y cómo se verificó). Nunca marques ✅ sin verificación.
-5. **No hagas `git commit` ni `git push` por tu cuenta: solo cuando el usuario lo pida explícitamente** (cada vez; un permiso no vale para la siguiente). Deja los cambios sin commitear y avisa de qué quedó pendiente. Cuando te lo pidan, usa mensajes claros (`Estado: …` para cambios solo de estado). Tampoco publiques ni borres nada sin que lo pida.
+5. **Commit y push al cerrar cada fase** (permiso permanente del usuario, dado el 2026-12-17): cuando una fase quede verificada y Estado.md actualizado, haz `git commit` y `git push` a `main` para no perder progreso. Mensajes claros en español (`Fase N: …`; `Estado: …` si solo cambia el estado). Fuera de ese momento (a mitad de fase, ramas, `--force`, borrar o publicar otra cosa) no hagas commit ni push sin que el usuario lo pida.
 
 ## Estructura del repo
 
