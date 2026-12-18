@@ -29,13 +29,13 @@ namespace Cantina.Game
 
             public void Clear() { items.Clear(); index = 0; }
 
-            public void Select(int i)
+            public void Select(int i, bool scroll = true)
             {
                 if (i < 0 || i >= items.Count) return;
                 Current?.element.RemoveFromClassList("selected");
                 index = i;
                 Current.element.AddToClassList("selected");
-                Current.element.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(Current.element);   // que se vea con teclado o mando
+                if (scroll) Current.element.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(Current.element);   // que se vea con teclado o mando; el raton no desplaza
             }
 
             public void Move(int step)
@@ -177,7 +177,7 @@ namespace Cantina.Game
             var list = building;
             var item = new NavItem { element = b, activate = click, left = left, right = right };
             list.items.Add(item);
-            b.RegisterCallback<PointerEnterEvent>(_ => { if (b.enabledSelf) list.Select(list.items.IndexOf(item)); });
+            b.RegisterCallback<PointerEnterEvent>(_ => { if (b.enabledSelf) list.Select(list.items.IndexOf(item), false); });
             if (isDefault || list.items.Count == 1) list.Select(list.items.Count - 1);   // el primero queda elegido salvo que otro sea el predeterminado
             return b;
         }
@@ -189,9 +189,9 @@ namespace Cantina.Game
             return l;
         }
 
-        static VisualElement Panel(VisualElement host, string extra = "")
+        static VisualElement Panel(VisualElement host, string extra = "", string scrimExtra = "")
         {
-            var scrim = El("scrim", host);
+            var scrim = El(("scrim " + scrimExtra).Trim(), host);
             return El("panel " + extra, scrim);
         }
 
@@ -370,11 +370,14 @@ namespace Cantina.Game
             }
         }
 
+        static Texture2D UiArt(string name) => Resources.Load<Texture2D>("UI/Art/" + name);
+
         void BuildMenu()
         {
-            var p = Panel(screenHost);
-            Lbl(Loc.T("app.name"), "title", p);
-            Lbl(Loc.T("menu.subtitle"), "subtitle muted", p);
+            var p = Panel(screenHost, "bare", "menu-bg");                 // sobre la ilustracion de la taberna
+            var sign = El("sign", p);
+            Lbl(Loc.T("app.name"), "sign-title", sign);
+            Lbl(Loc.T("menu.subtitle"), "subtitle menu-sub", p);
 
             var progress = GameSession.Progress;
             int total = GameDatabase.Nights.Count;
@@ -383,11 +386,15 @@ namespace Cantina.Game
             {
                 int night = n;
                 bool open = n <= progress.unlocked;
-                var b = NavBtn("", "btn token", () => salon.StartRun(night), grid);
+                var cell = El("token-cell", grid);
+                var b = NavBtn("", "btn token", () => salon.StartRun(night), cell);   // barril de madera (o candado)
                 b.SetEnabled(open);
-                Ignore(Lbl(Loc.T("menu.night", ("n", n)), "token-num", b));
-                Ignore(Lbl(open ? Loc.NightName(n, GameDatabase.Nights[n - 1]) : Loc.T("menu.locked"), "token-name", b));
-                if (open) Stars(progress.StarsFor(n), b);
+                var art = UiArt((open ? "ficha" : "bloqueada") + Mathf.Min(n, 6));
+                if (art != null && !Settings.highContrast) b.style.backgroundImage = new StyleBackground(art);
+                else b.AddToClassList("no-art");
+                if (open) Ignore(Lbl(n.ToString(), "token-num", b));
+                Ignore(Lbl(open ? Loc.NightName(n, GameDatabase.Nights[n - 1]) : Loc.T("menu.locked"), "token-name", cell));
+                if (open) Stars(progress.StarsFor(n), cell);
             }
 
             int next = Mathf.Min(progress.unlocked, total);
@@ -395,7 +402,7 @@ namespace Cantina.Game
             NavBtn(progress.unlocked > 1 ? Loc.T("menu.continue", ("n", next)) : Loc.T("menu.start"), "btn", salon.ContinueRun, row, isDefault: true);
             NavBtn(Loc.T("menu.book"), "btn", () => ShowBook(false), row);
             NavBtn(Loc.T("menu.settings"), "btn", () => ShowSettings(), row);
-            Lbl(Loc.T("menu.keys"), "small muted center", p);
+            Lbl(Loc.T("menu.keys"), "small center menu-keys", p);
         }
 
         void BuildIntro()
@@ -496,15 +503,12 @@ namespace Cantina.Game
             overlayNav.Clear();
             building = overlayNav;
 
-            var p = Panel(overlayHost, "wide");
+            var p = Panel(overlayHost, "wide fixed");
             Lbl(Loc.T("book.title"), "title", p);
             Lbl(Loc.T("book.sub"), "subtitle muted", p);
 
-            bookScroll = new ScrollView(ScrollViewMode.Vertical);
-            bookScroll.AddToClassList("recipes-scroll");
-            bookScroll.style.maxHeight = ViewHeight - 230f;
+            bookScroll = ScrollBox(p);
             bookScroll.contentContainer.AddToClassList("recipes");
-            p.Add(bookScroll);
 
             bool letters = Settings.letters;
             int known = salon.Phase == SalonPhase.Menu ? GameSession.Progress.unlocked : salon.night;
@@ -535,14 +539,14 @@ namespace Cantina.Game
             building = overlayNav;
             var s = Settings;
 
-            var p = Panel(overlayHost, "wide");
+            var p = Panel(overlayHost, "wide fixed");
             Lbl(Loc.T("settings.title"), "title", p);
-            var scroll = new ScrollView(ScrollViewMode.Vertical);          // con texto grande no cabe todo: se desplaza (tambien con el dedo)
-            scroll.AddToClassList("settings-scroll");
-            scroll.style.maxHeight = ViewHeight - 230f;
+            var scroll = ScrollBox(p);                                      // recuadro propio: se desplaza con rueda, dedo o teclado
             scroll.contentContainer.AddToClassList("settings-grid");
-            p.Add(scroll);
             var grid = scroll.contentContainer;
+
+            VolumeSlider(grid, Loc.T("settings.musicVolume"), () => s.musicVolume, v => s.musicVolume = v);
+            VolumeSlider(grid, Loc.T("settings.sfx"), () => s.sfxVolume, v => s.sfxVolume = v);
 
             // Clic o toque = siguiente valor y, al llegar al ultimo, vuelve al primero. Izquierda/derecha = anterior/siguiente (tambien con vuelta)
             Row(grid, Loc.T("settings.lang"), () => Loc.LanguageName(Loc.Language), d =>
@@ -562,6 +566,7 @@ namespace Cantina.Game
                 s.highContrast = !s.highContrast;
                 ApplyClasses();
                 salon.RefreshWorldText();
+                ShowPhase();                                     // los barriles del menu cambian entre arte y alto contraste
             });
             Row(grid, Loc.T("settings.letters"), () => OnOff(s.letters), d => { s.letters = !s.letters; salon.RefreshWorldText(); });
             Row(grid, Loc.T("settings.hints"), () => OnOff(s.alwaysHints), d => s.alwaysHints = !s.alwaysHints);
@@ -571,8 +576,6 @@ namespace Cantina.Game
                 () => Loc.T(new[] { "settings.pat.normal", "settings.pat.more", "settings.pat.double", "settings.pat.none" }[s.patience]),
                 d => s.patience = Wrap(s.patience + d, GameSettings.PatienceFactors.Length));
             Row(grid, Loc.T("settings.noclock"), () => OnOff(s.noClock), d => { s.noClock = !s.noClock; salon.noClock = s.noClock; });
-            VolumeSlider(grid, Loc.T("settings.musicVolume"), () => s.musicVolume, v => s.musicVolume = v);
-            VolumeSlider(grid, Loc.T("settings.sfx"), () => s.sfxVolume, v => s.sfxVolume = v);
 
             Lbl(Loc.T("settings.soundSoon"), "small muted center", p);
             Lbl(Loc.T("settings.keysHint"), "small muted center", p);
@@ -593,6 +596,52 @@ namespace Cantina.Game
             }
             b = NavBtn("", "btn setting-btn", () => Apply(+1), grid, false, () => Apply(-1), () => Apply(+1));
             Refresh();
+        }
+
+        /// <summary>
+        /// Recuadro con desplazamiento: ocupa el espacio libre del panel, no cambia el tamano del panel y muestra una barra fina
+        /// a la derecha cuando el contenido no cabe. Se mueve con rueda, arrastre del dedo o teclado (la fila elegida se mantiene visible).
+        /// </summary>
+        static ScrollView ScrollBox(VisualElement parent)
+        {
+            var box = El("scroll-box", parent);
+            var scroll = new ScrollView(ScrollViewMode.Vertical)
+            {
+                verticalScrollerVisibility = ScrollerVisibility.Hidden,
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden
+            };
+            scroll.AddToClassList("scroll-area");
+            // Sin el tema por defecto de UI Toolkit el ScrollView no recorta ni reserva espacio: se fija a mano
+            scroll.style.flexGrow = 1;
+            scroll.style.overflow = Overflow.Hidden;
+            scroll.contentViewport.style.flexGrow = 1;
+            scroll.contentViewport.style.overflow = Overflow.Hidden;
+            scroll.contentContainer.style.flexShrink = 0;
+            box.style.overflow = Overflow.Hidden;
+            box.Add(scroll);
+            var track = El("scroll-track", box);
+            track.pickingMode = PickingMode.Ignore;
+            var thumb = El("scroll-thumb", track);
+            thumb.pickingMode = PickingMode.Ignore;
+
+            void Refresh()
+            {
+                float content = scroll.contentContainer.layout.height;
+                float view = scroll.contentViewport.layout.height;
+                float trackH = track.layout.height;
+                bool needed = content > view + 1f && trackH > 0f;
+                track.style.display = needed ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!needed) return;
+                float h = Mathf.Max(28f, trackH * view / content);
+                float t = Mathf.Clamp01(scroll.scrollOffset.y / Mathf.Max(1f, content - view));
+                thumb.style.height = h;
+                thumb.style.top = (trackH - h) * t;
+            }
+            scroll.verticalScroller.valueChanged += _ => Refresh();
+            scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => Refresh());
+            scroll.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => Refresh());
+            box.RegisterCallback<GeometryChangedEvent>(_ => Refresh());
+            return scroll;
         }
 
         static int Wrap(int i, int count) => ((i % count) + count) % count;
@@ -632,7 +681,7 @@ namespace Cantina.Game
 
             var item = new NavItem { element = row, activate = () => { }, left = () => Change(get() - 1), right = () => Change(get() + 1) };
             overlayNav.items.Add(item);
-            void SelectRow() => overlayNav.Select(overlayNav.items.IndexOf(item));
+            void SelectRow() => overlayNav.Select(overlayNav.items.IndexOf(item), false);
 
             row.RegisterCallback<PointerEnterEvent>(_ => SelectRow());
             track.RegisterCallback<PointerDownEvent>(e =>

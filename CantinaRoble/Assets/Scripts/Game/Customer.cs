@@ -33,7 +33,7 @@ namespace Cantina.Game
         SpriteRenderer barFill;
         TextMesh orderLabel, initialLabel;
         string displayName;
-        bool warned;
+        bool warned, hasArt;
 
         public void Init(SalonController owner, NightDef nightDef, CustomerTypeDef type, RecipeDef recipe,
                          Stool stool, Chair chair, DiningTable table, Color shirt, string customerName,
@@ -58,6 +58,7 @@ namespace Cantina.Game
 
             var body = Greybox.Circle("Cuerpo", transform, Vector2.zero, 0.34f, shirt, 15);
             salon.RegisterTint(body, Color.white);
+            hasArt = salon.ApplyArt(body, "cliente_" + type.id, box: new Vector2(0.55f, 0.75f));       // sin arte queda el circulo con la camisa de color
             initialLabel = Greybox.Label("Inicial", transform, Vector2.zero, "", Color.black, 16, 0.035f);
             orderLabel = Greybox.Label("Pedido", transform, new Vector2(0f, 0.52f), "", Color.white, 17, 0.03f);
             Greybox.Rect("BarraFondo", transform, new Vector2(0f, 0.27f), new Vector2(BarWidth, 0.06f), new Color(0f, 0f, 0f, 0.7f), 16);
@@ -164,7 +165,7 @@ namespace Cantina.Game
             barFill.color = ratio > 0.5f ? Color.green : ratio > GameRules.UrgentThreshold ? Color.yellow : Color.red;
 
             var label = Loc.Label(Type);
-            SetText(initialLabel, label.Length > 0 ? label.Substring(0, 1) : "");
+            SetText(initialLabel, hasArt && !salon.HighContrast || label.Length == 0 ? "" : label.Substring(0, 1));
             bool hints = night.showHints || GameSession.Settings.alwaysHints;
             SetText(orderLabel, State == CustomerState.Seated
                 ? displayName + "\n" + Loc.Name(Recipe) + (hints ? "\n(" + salon.IngredientText(Recipe) + ")" : "")

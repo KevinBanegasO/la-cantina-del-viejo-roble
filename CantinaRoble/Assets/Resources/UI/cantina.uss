@@ -21,11 +21,10 @@
 }
 
 .panel {
-    background-color: rgb(43, 29, 20);
-    border-color: rgb(200, 146, 58);
-    border-width: 3px;
-    border-radius: 10px;
-    padding: 18px 26px 20px 26px;
+    background-image: resource("UI/Art/boton_pressed");
+    -unity-slice-left: 64; -unity-slice-right: 64; -unity-slice-top: 64; -unity-slice-bottom: 64;
+    -unity-slice-scale: 0.45px;
+    padding: 34px 40px 34px 40px;
     align-items: center;
     max-width: 940px;
 }
@@ -47,48 +46,85 @@
     max-width: 780px;
 }
 
-.muted { color: rgb(180, 160, 130); }
+.muted { color: rgb(228, 208, 168); }
 .small { font-size: 13px; }
 .center { -unity-text-align: middle-center; }
 
 /* ---------- botones ---------- */
 .btn {
-    background-color: rgb(120, 78, 36);
+    background-image: resource("UI/Art/boton_normal");
+    -unity-slice-left: 64; -unity-slice-right: 64; -unity-slice-top: 64; -unity-slice-bottom: 64;
+    -unity-slice-scale: 0.3px;
     color: rgb(255, 240, 210);
-    border-color: rgb(200, 146, 58);
-    border-width: 2px;
-    border-radius: 8px;
-    padding: 9px 20px;
+    padding: 10px 26px;
     margin: 5px 6px;
     font-size: 17px;
     -unity-font-style: bold;
     min-width: 200px;
-    transition-property: background-color;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    transition-property: scale;
     transition-duration: 0.12s;
 }
-.btn:hover { background-color: rgb(165, 108, 48); }
-.btn:active { background-color: rgb(90, 58, 26); }
-.btn:disabled {
-    background-color: rgb(60, 44, 32);
-    color: rgb(120, 104, 86);
-    border-color: rgb(90, 70, 50);
+.btn:hover, .btn.selected {
+    background-image: resource("UI/Art/boton_hover");
+    color: rgb(18, 9, 0);
 }
+.btn:active { background-image: resource("UI/Art/boton_pressed"); color: rgb(253, 233, 176); }
+.btn:disabled { opacity: 0.55; }
 .btn-small { min-width: 40px; padding: 4px 12px; margin: 2px 4px; }
 .btn-row { flex-direction: row; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 
-/* ---------- fichas de noche ---------- */
-.token-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 640px; margin: 6px 0 10px 0; }
+/* ---------- fichas de noche (barriles de madera) ---------- */
+.token-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 880px; margin: 4px 0 8px 0; }
+.token-cell { align-items: center; width: 132px; margin: 2px 4px; }
 .token {
-    width: 190px;
-    height: 96px;
-    margin: 6px;
-    padding: 6px;
+    width: 104px; height: 104px;
+    margin: 0; padding: 0;
+    min-width: 0; min-height: 0;
+    background-image: none;
+    -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0;
+    -unity-background-scale-mode: scale-to-fit;
     align-items: center;
     justify-content: center;
-    min-width: 0;
+    transition-property: scale;
+    transition-duration: 0.12s;
 }
-.token-num { font-size: 26px; -unity-font-style: bold; }
+.token:hover, .token.selected { background-image: none; scale: 1.1 1.1; }
+.token:active { background-image: none; scale: 0.96 0.96; }
+.token:disabled { opacity: 1; }
+.token.no-art { background-color: rgb(120, 78, 36); border-radius: 52px; border-color: rgb(200, 146, 58); border-width: 3px; }
+.token-num { font-size: 34px; -unity-font-style: bold; color: rgb(255, 240, 210); -unity-text-outline-width: 1.5px; -unity-text-outline-color: rgb(43, 24, 10); }
 .token-name { font-size: 13px; white-space: normal; -unity-text-align: middle-center; }
+
+/* ---------- menu principal ---------- */
+.menu-bg {
+    background-image: resource("UI/Art/fondo_menu");
+    -unity-background-scale-mode: scale-and-crop;
+    background-color: rgb(29, 18, 11);
+}
+.panel.bare { background-image: none; padding: 6px 10px; }
+.sign {
+    width: 432px; height: 200px;
+    background-image: resource("UI/Art/letrero");
+    -unity-background-scale-mode: scale-to-fit;
+    align-items: center; justify-content: center;
+    padding: 62px 44px 26px 44px;      /* la tabla ocupa la parte baja; el arco y las cadenas quedan arriba */
+}
+.sign-title {
+    font-size: 23px; -unity-font-style: bold;
+    color: rgb(255, 225, 150);
+    -unity-text-align: middle-center; white-space: normal;
+    max-width: 340px;
+    -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(43, 24, 10);
+}
+.menu-sub, .menu-keys, .token-name {
+    background-color: rgba(20, 10, 4, 0.72);
+    color: rgb(255, 240, 210);
+    padding: 3px 12px;
+    border-radius: 10px;
+}
+.token-name { padding: 2px 8px; margin-top: 4px; }
 
 /* ---------- estrellas ---------- */
 .stars { flex-direction: row; justify-content: center; margin: 3px 0; }
@@ -123,7 +159,7 @@
     width: 220px;
     min-height: 220px;
     margin: 0 8px;
-    padding: 14px;
+    padding: 26px 28px;
     align-items: center;
     justify-content: flex-start;
     min-width: 0;
@@ -140,7 +176,6 @@
 }
 
 /* ---------- recetario ---------- */
-.recipes-scroll { width: 100%; }
 .recipes { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 100%; }
 .recipe {
     width: 48%;
@@ -169,47 +204,48 @@
 /* ---------- ajustes ---------- */
 .panel.wide { width: 860px; max-width: 94%; }
 .settings-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 100%; margin-bottom: 6px; }
-.setting-btn { width: 48%; margin: 3px 1%; min-width: 0; min-height: 48px; font-size: 15px; padding: 7px 10px; }
+.setting-btn { width: 48%; margin: 3px 1%; min-width: 0; font-size: 15px; }
 
-/* barras de volumen: zona grande para el dedo */
+/* barras de volumen: misma madera y altura que los botones; zona grande para el dedo */
+.setting-btn, .setting-slider { height: 62px; min-height: 62px; flex-shrink: 0; }
+.setting-btn { padding: 4px 22px; }
 .setting-slider {
-    width: 48%; margin: 3px 1%; min-height: 48px;
-    padding: 6px 10px;
-    background-color: rgb(110, 72, 36);
-    border-color: rgb(60, 38, 18); border-width: 2px;
-    border-top-left-radius: 8px; border-top-right-radius: 8px; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;
+    width: 48%; margin: 3px 1%;
+    padding: 6px 24px 6px 24px;
+    background-image: resource("UI/Art/boton_normal");
+    -unity-slice-left: 64; -unity-slice-right: 64; -unity-slice-top: 64; -unity-slice-bottom: 64;
+    -unity-slice-scale: 0.3px;
+    justify-content: center;
 }
-.slider-label { font-size: 15px; color: rgb(255, 244, 214); -unity-text-align: middle-center; margin-bottom: 2px; }
+.setting-slider.selected, .setting-slider:hover { background-image: resource("UI/Art/boton_hover"); }
+.setting-slider.selected .slider-label, .setting-slider:hover .slider-label { color: rgb(18, 9, 0); }
+.slider-label { font-size: 15px; -unity-font-style: bold; color: rgb(255, 244, 214); -unity-text-align: middle-center; margin-bottom: 3px; }
 .slider-track {
-    height: 26px; margin: 0 14px;
+    height: 22px; margin: 0 14px;
     background-color: rgb(40, 24, 12);
-    border-top-left-radius: 13px; border-top-right-radius: 13px; border-bottom-left-radius: 13px; border-bottom-right-radius: 13px;
+    border-top-left-radius: 11px; border-top-right-radius: 11px; border-bottom-left-radius: 11px; border-bottom-right-radius: 11px;
 }
 .slider-fill {
     position: absolute; left: 0; top: 0; bottom: 0; width: 70%;
     background-color: rgb(250, 204, 21);
-    border-top-left-radius: 13px; border-bottom-left-radius: 13px;
+    border-top-left-radius: 11px; border-bottom-left-radius: 11px;
 }
 .slider-thumb {
-    position: absolute; top: -2px; width: 30px; height: 30px; left: 70%;
+    position: absolute; top: -4px; width: 30px; height: 30px; left: 70%;
     translate: -50% 0;
     background-color: rgb(255, 255, 255);
     border-color: rgb(60, 38, 18); border-width: 3px;
     border-top-left-radius: 15px; border-top-right-radius: 15px; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px;
 }
-.setting-slider.selected { border-color: rgb(255, 255, 255); border-width: 3px; background-color: rgb(165, 108, 48); }
-.hc .setting-slider { background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); }
+.hc .setting-slider { background-image: none; background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 3px; }
 .hc .slider-label { color: rgb(255, 255, 255); }
-.hc .setting-slider.selected { background-color: rgb(60, 60, 0); border-color: rgb(255, 255, 0); }
+.hc .setting-slider.selected, .hc .setting-slider:hover { background-image: none; background-color: rgb(60, 60, 0); border-color: rgb(255, 255, 0); }
+.hc .setting-slider.selected .slider-label, .hc .setting-slider:hover .slider-label { color: rgb(255, 255, 255); }
 .hc .slider-track { background-color: rgb(60, 60, 60); }
 .hc .slider-fill { background-color: rgb(255, 255, 0); }
 
 /* ---------- seleccion con teclado o mando ---------- */
-.btn.selected {
-    border-color: rgb(255, 255, 255);
-    border-width: 3px;
-    background-color: rgb(165, 108, 48);
-}
+.btn.selected .card-title, .btn.selected .card-key, .btn.selected .badge, .btn.selected .card-desc { color: rgb(18, 9, 0); }
 
 /* ---------- HUD ---------- */
 .hud {
@@ -270,13 +306,18 @@
 
 /* ---------- alto contraste ---------- */
 .hc .scrim { background-color: rgba(0, 0, 0, 0.94); }
-.hc .panel { background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 4px; }
+.hc .panel { background-image: none; background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 4px; }
+.hc .panel.bare { border-width: 0; background-color: transparent; }
+.hc .menu-bg { background-image: none; }
+.hc .sign { background-image: none; padding-top: 0; }
+.hc .sign-title { color: rgb(255, 255, 0); }
 .hc .title { color: rgb(255, 255, 0); }
 .hc .muted, .hc .stat-label, .hc .tick-label { color: rgb(255, 255, 255); }
-.hc .btn { background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 3px; color: rgb(255, 255, 255); }
-.hc .btn:hover { background-color: rgb(60, 60, 60); }
+.hc .btn { background-image: none; background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 3px; color: rgb(255, 255, 255); }
+.hc .btn:hover { background-image: none; background-color: rgb(60, 60, 60); color: rgb(255, 255, 255); }
+.hc .token { background-image: none; background-color: rgb(0, 0, 0); border-radius: 52px; }
 .hc .btn:disabled { color: rgb(150, 150, 150); border-color: rgb(150, 150, 150); }
-.hc .btn.selected { background-color: rgb(255, 255, 0); color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); }
+.hc .btn.selected { background-image: none; background-color: rgb(255, 255, 0); color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); }
 .hc .btn.selected .card-title, .hc .btn.selected .card-key, .hc .btn.selected .badge { color: rgb(0, 0, 0); }
 .hc .stat, .hc .recipe, .hc .badge { background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 2px; }
 .hc .stat-value, .hc .recipe-price, .hc .hud-bell, .hc .card-title { color: rgb(255, 255, 0); }
@@ -294,4 +335,28 @@
 /* zonas tactiles: ningun boton por debajo de 44 px */
 .btn { min-height: 44px; }
 
-.settings-scroll { width: 100%; }
+
+/* ---------- ventanas de tamano fijo con recuadro desplazable (ajustes, recetario) ---------- */
+.panel.fixed { height: 92%; width: 860px; max-width: 94%; }
+.scroll-box {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0;
+    min-height: 0;
+    width: 100%;
+    margin: 4px 0 8px 0;
+    padding: 6px 14px 6px 6px;
+    background-color: rgba(20, 10, 4, 0.38);
+    border-radius: 12px;
+}
+.scroll-area { flex-grow: 1; width: 100%; }
+.scroll-track {
+    position: absolute; right: 4px; top: 8px; bottom: 8px; width: 6px;
+    background-color: rgba(0, 0, 0, 0.35);
+    border-radius: 3px;
+}
+.scroll-thumb {
+    position: absolute; left: 0; right: 0; top: 0; height: 40px;
+    background-color: rgb(200, 146, 58);
+    border-radius: 3px;
+}
+.hc .scroll-box { background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 2px; }
+.hc .scroll-thumb { background-color: rgb(255, 255, 0); }

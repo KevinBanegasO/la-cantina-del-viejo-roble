@@ -26,7 +26,9 @@ namespace Cantina.Game
             Pos = startPos;
             var body = Greybox.Circle("Cuerpo", transform, Vector2.zero, CanvasSpace.ToWorldLength(Radius * 2f), new Color(0.38f, 0.65f, 0.98f), 20);
             salon.RegisterTint(body, new Color(0f, 1f, 1f));
-            Greybox.Label("Jugador", transform, Vector2.zero, "TU", Color.black, 21, 0.035f);
+            bool art = salon.ApplyArt(body, "jugador", box: new Vector2(0.55f, 0.75f));
+            var tag = Greybox.Label("Jugador", transform, Vector2.zero, "TU", Color.black, 21, 0.035f);
+            tag.gameObject.SetActive(!art || salon.HighContrast);
             handsLabel = Greybox.Label("Manos", transform, new Vector2(0f, 0.38f), "", new Color(1f, 0.93f, 0.6f), 22, 0.035f);
             Sync();
         }

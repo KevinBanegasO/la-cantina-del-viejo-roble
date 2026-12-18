@@ -87,6 +87,7 @@ namespace Cantina.Game
         PointDef cat;
         TextMesh counterLabel;
         SpriteRenderer catBody;
+        bool catHasArt;
         float catWake;
         float spawnTimer = 1.2f;             // el primer cliente llega casi enseguida
         readonly Random rng = new Random();
@@ -94,6 +95,16 @@ namespace Cantina.Game
         readonly List<(IngredientDef ing, TextMesh label)> letterLabels = new List<(IngredientDef, TextMesh)>();
         readonly List<(SpriteRenderer r, Color normal, Color contrast)> tints = new List<(SpriteRenderer, Color, Color)>();
         TextMesh catLabel;
+
+        class ArtSkin
+        {
+            public SpriteRenderer r;
+            public Sprite plain, art;
+            public Vector3 plainScale, artScale;
+            public Color artColor;
+            public bool hide;                 // la pieza gris queda tapada por otra imagen (p. ej. el fondo)
+        }
+        readonly List<ArtSkin> arts = new List<ArtSkin>();
 
         public bool HighContrast => GameSession.Settings.highContrast;
         public IReadOnlyList<UpgradeDef> UpgradeChoices => upgradeChoices;
@@ -144,6 +155,37 @@ namespace Cantina.Game
             return r;
         }
 
+        /// <summary>
+        /// Si existe Resources/Art/&lt;name&gt;, la pieza se dibuja con ese sprite (ajustado a su caja actual); si no, queda la forma gris.
+        /// Con alto contraste se vuelve a la forma plana, que es la que contrasta. Devuelve true si habia arte.
+        /// </summary>
+        public bool ApplyArt(SpriteRenderer r, string name, bool cover = false, Color? tint = null, Vector2? box = null, bool hide = false)
+        {
+            var sprite = Art.Get(name);
+            if (sprite == null) return false;
+            var size = box ?? new Vector2(r.transform.localScale.x, r.transform.localScale.y);   // caja del sprite (por defecto, la de la forma gris)
+            var skin = new ArtSkin
+            {
+                r = r, plain = r.sprite, art = sprite,
+                plainScale = r.transform.localScale,
+                artScale = cover ? Art.Cover(sprite, size) : Art.Fit(sprite, size),
+                artColor = tint ?? Color.white,
+                hide = hide
+            };
+            arts.Add(skin);
+            ShowArt(skin);
+            return true;
+        }
+
+        void ShowArt(ArtSkin a)
+        {
+            bool plain = HighContrast;
+            if (a.hide) { a.r.enabled = plain; return; }
+            a.r.sprite = plain ? a.plain : a.art;
+            a.r.transform.localScale = plain ? a.plainScale : a.artScale;
+            if (!plain) a.r.color = a.artColor;
+        }
+
         /// <summary>Aplica idioma y accesibilidad a lo que ya esta dibujado en el salon (se llama al cambiar un ajuste).</summary>
         public void RefreshWorldText()
         {
@@ -158,6 +200,8 @@ namespace Cantina.Game
 
             tints.RemoveAll(t => t.r == null);
             foreach (var t in tints) t.r.color = HighContrast ? t.contrast : t.normal;
+            arts.RemoveAll(a => a.r == null);
+            foreach (var a in arts) ShowArt(a);
             var cam = Camera.main;
             if (cam != null) cam.backgroundColor = HighContrast ? Color.black : new Color(0.08f, 0.06f, 0.05f);
         }
@@ -186,32 +230,34 @@ namespace Cantina.Game
             var root = new GameObject("Salon").transform;
             root.SetParent(transform, false);
 
-            RegisterTint(Greybox.Rect("Suelo", root, W(500, 300), new Vector2(10f, 6f), new Color(0.24f, 0.17f, 0.12f), -50), Color.black);
-            RegisterTint(Greybox.Rect("Pared", root, W(500, layout.wallBottom / 2f), new Vector2(10f, L(layout.wallBottom)), new Color(0.15f, 0.11f, 0.09f), -49), new Color(0.2f, 0.2f, 0.2f));
-            RegisterTint(Greybox.Rect("Estanteria", root, W(ShelfRight / 2f, 300), new Vector2(L(ShelfRight), 6f), new Color(0.32f, 0.2f, 0.1f), -48), new Color(0.12f, 0.12f, 0.12f));
-            RegisterTint(Greybox.Rect("Barra", root, W(CounterRect.center.x, CounterRect.center.y), new Vector2(L(CounterRect.width), L(CounterRect.height)), new Color(0.5f, 0.33f, 0.18f), -40), new Color(1f, 0.9f, 0.3f));
-            RegisterTint(Greybox.Rect("Chimenea", root, W(fireplace.x + fireplace.w / 2f, fireplace.y + fireplace.h / 2f), new Vector2(L(fireplace.w), L(fireplace.h)), new Color(0.55f, 0.2f, 0.1f), -40), new Color(1f, 0.4f, 0.1f));
+            ApplyArt(RegisterTint(Greybox.Rect("Suelo", root, W(500, 300), new Vector2(10f, 6f), new Color(0.24f, 0.17f, 0.12f), -50), Color.black), "salon_fondo", cover: true);
+            ApplyArt(RegisterTint(Greybox.Rect("Pared", root, W(500, layout.wallBottom / 2f), new Vector2(10f, L(layout.wallBottom)), new Color(0.15f, 0.11f, 0.09f), -49), new Color(0.2f, 0.2f, 0.2f)), "salon_fondo", hide: true);
+            ApplyArt(RegisterTint(Greybox.Rect("Estanteria", root, W(ShelfRight / 2f, 300), new Vector2(L(ShelfRight), 6f), new Color(0.32f, 0.2f, 0.1f), -48), new Color(0.12f, 0.12f, 0.12f)), "salon_fondo", hide: true);
+            ApplyArt(RegisterTint(Greybox.Rect("Barra", root, W(CounterRect.center.x, CounterRect.center.y), new Vector2(L(CounterRect.width), L(CounterRect.height)), new Color(0.5f, 0.33f, 0.18f), -40), new Color(1f, 0.9f, 0.3f)), "barra");
+            ApplyArt(RegisterTint(Greybox.Rect("Chimenea", root, W(fireplace.x + fireplace.w / 2f, fireplace.y + fireplace.h / 2f), new Vector2(L(fireplace.w), L(fireplace.h)), new Color(0.55f, 0.2f, 0.1f), -40), new Color(1f, 0.4f, 0.1f)), "chimenea");
 
             foreach (var ing in GameDatabase.Ingredients)
             {
                 bool locked = ing.level > night;
                 var col = ing.Color; if (locked) col = Color.Lerp(col, Color.black, 0.65f);
-                Greybox.Circle("Botella_" + ing.id, root, ing.ShelfPosition, L(30), col, -30);
+                var bottle = Greybox.Circle("Botella_" + ing.id, root, ing.ShelfPosition, L(30), col, -30);
+                ApplyArt(bottle, "botella_" + ing.id, tint: locked ? new Color(0.35f, 0.35f, 0.35f) : Color.white);
                 letterLabels.Add((ing, Greybox.Label("Letras_" + ing.id, root, ing.ShelfPosition, ing.@short, Color.black, -29, 0.035f)));
             }
 
-            Greybox.Circle("Basura", root, W(trash.x, trash.y), L(trash.radius * 2), new Color(0.35f, 0.38f, 0.42f), -30);
+            ApplyArt(Greybox.Circle("Basura", root, W(trash.x, trash.y), L(trash.radius * 2), new Color(0.35f, 0.38f, 0.42f), -30), "basura");
             Greybox.Label("BasuraTxt", root, W(trash.x, trash.y), Loc.T("scene.trash"), Color.white, -29, 0.04f);
-            Greybox.Circle("VasoMezclador", root, W(mixing.x, mixing.y), L(mixing.radius * 2), new Color(0.85f, 0.9f, 0.95f, 0.8f), -30);
+            ApplyArt(Greybox.Circle("VasoMezclador", root, W(mixing.x, mixing.y), L(mixing.radius * 2), new Color(0.85f, 0.9f, 0.95f, 0.8f), -30), "vaso_mezclador");
             counterLabel = Greybox.Label("VasoMezcladorTxt", root, W(mixing.x, mixing.y), "", Color.black, -29, 0.03f);
 
             catBody = Greybox.Circle("Gato", root, W(cat.x, cat.y), L(26), new Color(0.55f, 0.5f, 0.5f), -30);
+            catHasArt = ApplyArt(catBody, "gato");
             catLabel = Greybox.Label("GatoTxt", root, W(cat.x, cat.y), "", Color.black, -29, 0.025f);
 
             foreach (var s in layout.stools)
             {
                 Stools.Add(new Stool { id = s.id, pos = new Vector2(s.x, s.y) });
-                RegisterTint(Greybox.Circle(s.id, root, W(s.x, s.y), L(30), new Color(0.6f, 0.4f, 0.25f), -35), new Color(1f, 0.9f, 0.3f));
+                ApplyArt(RegisterTint(Greybox.Circle(s.id, root, W(s.x, s.y), L(30), new Color(0.6f, 0.4f, 0.25f), -35), new Color(1f, 0.9f, 0.3f)), "taburete");
             }
 
             foreach (var t in layout.tables)
@@ -222,9 +268,9 @@ namespace Cantina.Game
                     float angle = (Mathf.PI * 2f * i) / t.seats - Mathf.PI / 4f;   // mismo reparto que state.js (Y hacia abajo)
                     var pos = table.pos + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (t.radius + 22f);
                     table.chairs.Add(new Chair { pos = pos });
-                    RegisterTint(Greybox.Circle("Silla", root, W(pos.x, pos.y), L(24), new Color(0.45f, 0.3f, 0.2f), -36), new Color(0.9f, 0.8f, 0.2f));
+                    ApplyArt(RegisterTint(Greybox.Circle("Silla", root, W(pos.x, pos.y), L(24), new Color(0.45f, 0.3f, 0.2f), -36), new Color(0.9f, 0.8f, 0.2f)), "silla");
                 }
-                RegisterTint(Greybox.Circle(t.id, root, W(t.x, t.y), L(t.radius * 2), new Color(0.55f, 0.38f, 0.22f), -37), new Color(1f, 0.9f, 0.3f));
+                ApplyArt(RegisterTint(Greybox.Circle(t.id, root, W(t.x, t.y), L(t.radius * 2), new Color(0.55f, 0.38f, 0.22f), -37), new Color(1f, 0.9f, 0.3f)), "mesa");
                 table.brawlRing = Greybox.Circle("PeleaAro", root, W(t.x, t.y), L(t.radius * 2 + 24), new Color(0.94f, 0.27f, 0.27f, 0.6f), -38);
                 table.brawlLabel = Greybox.Label("PeleaTxt", root, W(t.x, t.y), "", Color.white, -34, 0.035f);
                 table.SetBrawling(false);
@@ -238,7 +284,7 @@ namespace Cantina.Game
         {
             counterLabel.text = CounterGlass.Count == 0 ? "" : GlassText(CounterGlass);
             if (catWake > 0f) catWake -= Time.deltaTime;
-            catBody.color = catWake > 0f ? new Color(0.98f, 0.66f, 0.83f) : new Color(0.55f, 0.5f, 0.5f);
+            if (!catHasArt || HighContrast) catBody.color = catWake > 0f ? new Color(0.98f, 0.66f, 0.83f) : new Color(0.55f, 0.5f, 0.5f);   // con arte no se tiñe
 
             if (HandleGlobalKeys()) return;
 

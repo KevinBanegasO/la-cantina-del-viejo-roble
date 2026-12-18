@@ -3,7 +3,7 @@
 > **Archivo vivo.** Cualquier persona o agente que empiece a trabajar aquí debe leerlo primero y actualizarlo al terminar.
 > Reglas de trabajo y convenciones: [AGENTS.md](AGENTS.md).
 
-**Última actualización:** 2026-12-17 · **Fase activa:** 8 (arte y animación) · **Fase 1:** casi cerrada
+**Última actualización:** 2026-12-17 · **Fase activa:** 8 (arte y animación, en curso) · **Fase 1:** casi cerrada
 
 Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hecho pero sin verificar
 
@@ -19,14 +19,14 @@ Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hech
 | 5 | Progresión (6 noches, mejoras, modo infinito, guardado) | ✅ |
 | 6 | Interfaz y menús | ✅ |
 | 7 | Accesibilidad e idiomas (ES/EN) | ✅ |
-| 8 | Arte y animación | ⬜ |
+| 8 | Arte y animación | 🟨 |
 | 9 | Audio | ⬜ |
 | 10 | Pulido, builds y publicación | ⬜ |
 
 ## Ahora mismo
 
 - **Web publicada:** https://kevinbanegaso.github.io/la-cantina-del-viejo-roble/ (repo https://github.com/KevinBanegasO/la-cantina-del-viejo-roble). Se republica sola al hacer push de cambios en `web/`.
-- **Siguiente paso concreto:** fase 8 (arte y animación): definir estilo y sustituir las formas grises. Pendientes de la fase 7 para más adelante: controles táctiles dentro de la partida (stick virtual y botón de acción), anuncios para lector de pantalla y panel de botones de acción en pantalla.
+- **Siguiente paso concreto:** fase 8: conseguir los sprites del salón (ver docs/ARTE.md) y soltarlos en `Resources/Art/`; después animaciones. Pendientes de la fase 7 para más adelante: controles táctiles dentro de la partida (stick virtual y botón de acción), anuncios para lector de pantalla y panel de botones de acción en pantalla.
 - **Detalles y diseño:** el usuario quiere dedicar un tiempo a pulir el aspecto y el diseño más adelante (la interfaz actual es funcional pero provisional).
 - **Flujo actual:** menú → intro → noche → mejoras (o victoria tras la noche 6, o fin de partida), con pausa, recetario y ajustes. La escena `Salon` se recarga entre pantallas; el estado vive en `GameSession`; el progreso y los ajustes en `progress.json` y `settings.json` (`Application.persistentDataPath`).
 - **Pendiente de fase 1:** autor de git, licencia y conectar el MCP de Unity (hoy se trabaja sin MCP, comprobando con `Logs/Editor.log`).
@@ -102,12 +102,14 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - [x] Navegación con teclado y mando (`GameInput`); ajustes rotatorios con clic y barras de volumen arrastrables, botones ≥ 44 px
 - [ ] Pendiente: controles táctiles en la partida, anuncios para lector de pantalla, panel de botones de acción
 
-### Fase 8 — Arte y animación ⬜
-**Cierre:** sin formas grises; personajes y salón con arte final.
-- [ ] Definir estilo (tomar `web/assets/ui/` y `recursos-originales/` como referencia)
-- [ ] Sprites de salón, jugador, 7 tipos de cliente, ingredientes, vasos
-- [ ] Animaciones (caminar, sentarse, pelea) y partículas
-- [ ] Iconos reales en lugar de emojis
+### Fase 8 — Arte y animación 🟨
+**Cierre:** sin formas grises; personajes y salón con arte final. *Hecho y verificado por el usuario en Play Mode (2026-12-17): interfaz con el arte existente. Hecho pero sin sprites reales: sistema de arte del salón.*
+- [x] Estilo de la interfaz: placas, botones, barriles de noche, letrero y fondo del menú (`Resources/UI/Art/`, 9-slice en `cantina.uss`); alto contraste vuelve a colores planos
+- [x] Ajustes y recetario como ventanas de tamaño fijo con recuadro desplazable (rueda, dedo, teclado)
+- [x] Sistema de arte del salón (`Art.cs`, `SalonController.ApplyArt`): usa `Resources/Art/<nombre>.png` si existe y, si no, la forma gris. Lista, medidas y prompts en [docs/ARTE.md](docs/ARTE.md)
+- [ ] Sprites de salón, jugador, 7 clientes, botellas, mobiliario (**faltan; la web los pintaba con primitivas, no hay arte original**)
+- [ ] Animaciones (caminar, sentarse, pelea) y partículas (necesitan los sprites)
+- [ ] Decidir estilo de vista del salón (propuesta: desde arriba, ligeramente inclinada)
 
 ### Fase 9 — Audio ⬜
 **Cierre:** música y efectos reales con subtítulos de accesibilidad.
@@ -163,3 +165,4 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 | 2026-12-17 | Fase 5: menú de noches, intro, 3 mejoras entre noches (6 efectos), reintento, victoria, modo infinito y progreso guardado; 12 pruebas nuevas (`ProgressionTests`). Corregida la prueba de urgencia de la fase 4 (comparaba el 28 % exacto con float) | Compila; 41/41 pruebas EditMode; el usuario jugó el flujo en Play Mode. Victoria y modo infinito sin jugar a mano |
 | 2026-12-17 | Fase 6: interfaz con UI Toolkit (HUD con barra de oro y reputación, pedidos urgentes, menú de noches, intro, mejoras, pausa, recetario, ajustes, victoria y fin de partida); `GameSettings` con 5 pruebas | Compila; 46/46 pruebas EditMode; el usuario la recorrió en Play Mode. Aspecto provisional |
 | 2026-12-17 | Fase 7: `Loc` (es/en), exportador `export-i18n.js`, ajustes de accesibilidad, `GameInput` (teclado y mando), navegación de menús, subtítulos, ajustes rotatorios y barras de volumen táctiles; pruebas de idiomas y ajustes | Compila (log sin errores en la última compilación); pruebas EditMode en verde; el usuario lo probó en Play Mode. Mando y táctil real sin probar |
+| 2026-12-17 | Fase 8 (parcial): interfaz con arte de madera (botones, paneles, barriles, letrero, fondo), ventanas fijas con scroll propio, sistema `Art` para sprites del salón con respaldo gris, guía docs/ARTE.md | Compila; el usuario revisó menú y ajustes en Play Mode y corrigió alineación y scroll en varias rondas. Sprites del salón inexistentes; sin probar con arte real |
