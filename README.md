@@ -9,10 +9,16 @@ termina: si pierdes, vuelves a la noche 1 pero conservas las mejoras, los ingred
 - **[Estado.md](Estado.md)** — plan por fases y estado actual. Empieza aquí.
 - **[AGENTS.md](AGENTS.md)** — guía de trabajo para colaboradores y agentes.
 
-## Jugar la versión de Windows
+## Descargar el juego (Windows)
+
+Baja el `.zip` de la última versión desde [Releases](https://github.com/KevinBanegasO/la-cantina-del-viejo-roble/releases/latest),
+descomprímelo completo y abre `LaCantinaDelViejoRoble.exe` (Windows 64 bits). No hace falta instalar nada.
+
+## Construir la versión de Windows
 
 1. En Unity: menú *Cantina → Construir para Windows* (sale en `CantinaRoble/Builds/Windows/`).
 2. Copia **toda** la carpeta `Windows` (no solo el `.exe`) y abre `LaCantinaDelViejoRoble.exe`.
+3. Para publicar una versión nueva en Releases: `.\tools\publish-release.ps1 -Version 0.2.0` (ver el encabezado del script).
 
 ## Cómo se juega (Unity)
 
