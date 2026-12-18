@@ -3,7 +3,7 @@
 > **Archivo vivo.** Cualquier persona o agente que empiece a trabajar aquí debe leerlo primero y actualizarlo al terminar.
 > Reglas de trabajo y convenciones: [AGENTS.md](AGENTS.md).
 
-**Última actualización:** 2026-12-17 · **Fase activa:** 4 (núcleo del juego) · **Fases 1 y 3:** 1 casi cerrada, 3 hecha
+**Última actualización:** 2026-12-17 · **Fase activa:** 5 (progresión) · **Fase 1:** casi cerrada
 
 Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hecho pero sin verificar
 
@@ -15,7 +15,7 @@ Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hech
 | 1 | Repositorio y base de trabajo | 🟨 |
 | 2 | Porte: datos y reglas en C# | ✅ |
 | 3 | Prototipo en grises (un pedido de principio a fin) | ✅ |
-| 4 | Núcleo del juego (clientes, paciencia, peleas, reputación) | ⬜ |
+| 4 | Núcleo del juego (clientes, paciencia, peleas, reputación) | ✅ |
 | 5 | Progresión (6 noches, mejoras, modo infinito, guardado) | ⬜ |
 | 6 | Interfaz y menús | ⬜ |
 | 7 | Accesibilidad e idiomas (ES/EN) | ⬜ |
@@ -26,7 +26,7 @@ Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hech
 ## Ahora mismo
 
 - **Web publicada:** https://kevinbanegaso.github.io/la-cantina-del-viejo-roble/ (repo https://github.com/KevinBanegasO/la-cantina-del-viejo-roble). Se republica sola al hacer push de cambios en `web/`.
-- **Siguiente paso concreto:** fase 4 (clientes en grupo, peleas de mesa, reloj, cuota y fin de noche). El código del prototipo está en `Assets/Scripts/Game/` (`SalonController`, `PlayerController`, `Customer`, `Greybox`).
+- **Siguiente paso concreto:** fase 5 (desbloqueo por noche, elegir 1 de 3 mejoras entre noches, modo infinito, guardado). La campana (`bellCharges`) y las mejoras de velocidad/manos/propinas/paciencia ya tienen su campo en `SalonController`; falta darles una fuente (las mejoras).
 - **Pendiente de fase 1:** autor de git, licencia y conectar el MCP de Unity (hoy se trabaja sin MCP, comprobando con `Logs/Editor.log`).
 - **Bloqueos / pendientes del usuario:** poner nombre y correo reales en git (hoy los commits llevan `kdban` / `noreply@example.com`); elegir licencia; comprobar a mano que el juego arranca en el enlace publicado.
 - **Regla:** commit y push al cerrar cada fase (permiso permanente del usuario); a mitad de fase, solo si lo pide.
@@ -70,13 +70,13 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - [x] Un cliente que se sienta, pide una receta y paga con `GameRules.Payout`
 - [x] Input con el paquete Input System (ya instalado) — teclado primero
 
-### Fase 4 — Núcleo del juego ⬜
-**Cierre:** una noche completa jugable con las reglas de la web (paridad).
-- [ ] Llegada de clientes y grupos según la noche (`spawn`, `maxCustomers`, `maxGroup`)
-- [ ] Paciencia, aviso de urgencia, clientes de barra que se marchan (`stoolPenalty`)
-- [ ] Peleas de mesa y limpieza (`brawlPenalty`), reputación (+2 por servicio, 0 = game over)
-- [ ] Reloj y cuota; fin de noche con estrellas (1/2/3)
-- [ ] Gato de la casa (extra), campana de calma
+### Fase 4 — Núcleo del juego ✅
+**Cierre:** una noche completa jugable con las reglas de la web (paridad). *Verificado: compila sin errores; el usuario pasó las pruebas EditMode y jugó noches completas en Play Mode (2026-12-17). Provisional: Enter repite la noche y N pasa a la siguiente hasta que la fase 5 traiga progresión y guardado.*
+- [x] Llegada de clientes y grupos según la noche (`spawn`, `maxCustomers`, `maxGroup`)
+- [x] Paciencia, aviso de urgencia, clientes de barra que se marchan (`stoolPenalty`)
+- [x] Peleas de mesa y limpieza (`brawlPenalty`), reputación (+2 por servicio, 0 = game over)
+- [x] Reloj y cuota; fin de noche con estrellas (1/2/3)
+- [x] Gato de la casa (extra), campana de calma
 
 ### Fase 5 — Progresión ⬜
 **Cierre:** se puede jugar de la noche 1 a la 6 y entrar al modo infinito, con progreso guardado.
@@ -156,3 +156,4 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 | 2026-12-17 | Fase 1 (parcial): monorepo, `.gitignore`, Estado.md, AGENTS.md, flujo de Pages | Historial conservado (`git log --follow`); flujo de Pages **sin probar** |
 | 2026-12-17 | Repo subido a GitHub y web publicada en Pages | Ejecución manual del flujo en verde; recursos del sitio responden 200 (verificado con curl); no se probó jugar en navegador |
 | 2026-12-17 | Fase 3: salón en grises, jugador, botellas, vaso, clientes, pago y escena `Salon` | Compila sin errores (`Cantina.Runtime.dll` regenerada, sin `error CS`); el usuario jugó un pedido completo en Play Mode. Sin pruebas automáticas del bucle |
+| 2026-12-17 | Fase 4: grupos, paciencia, peleas de mesa, reputación, reloj y cuota, fin de noche con estrellas, gato y campana; 7 pruebas nuevas (`NightRulesTests`) | Compila sin errores; el usuario pasó las pruebas EditMode y jugó noches completas en Play Mode. Nada medido por mí en ejecución (sin MCP) |

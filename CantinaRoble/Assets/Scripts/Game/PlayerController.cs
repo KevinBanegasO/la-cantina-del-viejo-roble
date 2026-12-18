@@ -35,6 +35,7 @@ namespace Cantina.Game
         {
             var kb = Keyboard.current;
             if (kb == null) return;
+            if (!salon.Playing) { Sync(); return; }
 
             float dt = Mathf.Min(Time.deltaTime, MaxDt);
             var dir = Vector2.zero;

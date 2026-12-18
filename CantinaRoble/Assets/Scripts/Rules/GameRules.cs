@@ -99,6 +99,36 @@ namespace Cantina.Rules
             return pool[rng.Next(pool.Count)];
         }
 
+        // ---- Fase 4: llegadas, urgencia y fin de noche (customers.js, update.js, flow.js) ----
+
+        public const float UrgentThreshold = 0.28f;          // por debajo de este ratio de paciencia el cliente avisa
+
+        public enum NightStatus { Playing, Passed, FailedQuota }
+
+        /// <summary>Segundos hasta la siguiente llegada: spawn de la noche + hasta 1,5 s al azar.</summary>
+        public static float NextSpawnDelay(NightDef night, Random rng) => night.spawn + (float)(rng.NextDouble() * 1.5);
+
+        /// <summary>Tamano de un grupo en una mesa: entre 2 y maxGroup, sin pasar de las sillas ni del aforo libre.</summary>
+        public static int GroupSize(int seats, int maxGroup, int room, Random rng)
+        {
+            int wanted = 2 + rng.Next(Math.Max(1, maxGroup - 1));
+            return Math.Max(0, Math.Min(Math.Min(seats, wanted), room));
+        }
+
+        public static bool IsUrgent(float patience, float maxPatience)
+            => maxPatience > 0f && patience / maxPatience < UrgentThreshold;
+
+        /// <summary>
+        /// Estado de la noche. Con reloj, solo termina al llegar a 0 (se supera si se alcanzo la cuota).
+        /// Sin reloj (opcion de accesibilidad), se supera en cuanto se alcanza la cuota.
+        /// </summary>
+        public static NightStatus EvaluateNight(float timeLeft, float levelMoney, float quota, bool noClock = false)
+        {
+            if (noClock && levelMoney >= quota) return NightStatus.Passed;
+            if (timeLeft > 0f) return NightStatus.Playing;
+            return levelMoney >= quota ? NightStatus.Passed : NightStatus.FailedQuota;
+        }
+
         static string Key(IEnumerable<string> ids) => string.Join("+", ids.OrderBy(s => s, StringComparer.Ordinal));
     }
 }

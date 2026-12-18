@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using Cantina.Data;
 using Cantina.Rules;
 using Random = System.Random;
@@ -10,59 +12,85 @@ namespace Cantina.Game
 {
     public class Stool { public string id; public Vector2 pos; public Customer occupant; }
     public class Chair { public Vector2 pos; public Customer occupant; }
+
     public class DiningTable
     {
         public string id; public Vector2 pos; public float radius;
         public readonly List<Chair> chairs = new List<Chair>();
+        public SpriteRenderer brawlRing;
+        public TextMesh brawlLabel;
+        public bool Brawling { get; private set; }
+
+        public void SetBrawling(bool value)
+        {
+            Brawling = value;
+            if (brawlRing != null) brawlRing.gameObject.SetActive(value);
+            if (brawlLabel != null) brawlLabel.gameObject.SetActive(value);
+        }
     }
 
+    public enum SalonPhase { Playing, NightPassed, GameOver }
+
     /// <summary>
-    /// Fase 3, prototipo en grises: construye el salon desde layout.json y resuelve el bucle
-    /// cliente llega -> pide -> se prepara -> se sirve -> paga. Todo el espacio de juego esta en pixeles del
-    /// canvas web (1000x600, Y hacia abajo) y se dibuja convertido con CanvasSpace.
-    /// Portado de interaction.js, collisions.js y customers.js; las reglas puras viven en GameRules.
+    /// Fase 4: una noche completa con las reglas de la web. Construye el salon desde layout.json y lleva el bucle:
+    /// llegada de clientes y grupos, paciencia, peleas de mesa, reputacion, reloj y cuota, fin de noche con estrellas,
+    /// gato y campana de calma. Todo el espacio de juego esta en pixeles del canvas web (1000x600, Y hacia abajo).
+    /// Portado de interaction.js, collisions.js, customers.js, update.js y flow.js; las reglas puras viven en GameRules.
     /// </summary>
     public class SalonController : MonoBehaviour
     {
-        // Rectangulos fijos del salon web (collisions.js)
         static readonly Rect CounterRect = new Rect(210f, 160f, 50f, 420f);
         const float ShelfRight = 148f;       // la estanteria es solida hasta aqui
-        const float PlayerMaxHands = 2;
+        static int pendingNight;             // temporal hasta la fase 5 (progresion): permite pasar a la noche siguiente
 
-        [Header("Partida (prototipo: una sola noche)")]
+        [Header("Partida")]
         public int night = 1;
         public float playerSpeed = 235f;     // px/s
         public int maxHands = 2;
         public float tipMultiplier = 1f;
+        public float PatienceDecayMult = 1f;
         public bool canCrossCounter;
+        public int bellCharges;              // la campana llega con una mejora (fase 5); sube este valor para probarla
+        public bool noClock;                 // opcion de accesibilidad: la noche termina al llegar a la cuota
 
+        public SalonPhase Phase { get; private set; } = SalonPhase.Playing;
+        public bool Playing => Phase == SalonPhase.Playing;
         public int Money { get; private set; }
         public int Served { get; private set; }
         public float Reputation { get; private set; } = GameRules.MaxReputation;
+        public float TimeLeft { get; private set; }
+        public string EndMessage { get; private set; } = "";
+        public int Stars { get; private set; }
         public NightDef Night { get; private set; }
 
         public PlayerController Player { get; private set; }
         public readonly List<Stool> Stools = new List<Stool>();
         public readonly List<DiningTable> Tables = new List<DiningTable>();
+        public readonly List<Customer> Customers = new List<Customer>();
         public readonly List<string> CounterGlass = new List<string>();
 
         LayoutDef layout;
-        CircleDef trash;
-        CircleDef mixing;
+        CircleDef trash, mixing;
         RectDef fireplace;
+        PointDef cat;
         TextMesh counterLabel;
-        float spawnTimer = 1f;               // el primer cliente llega al segundo
+        SpriteRenderer catBody;
+        float catWake;
+        float spawnTimer = 1.2f;             // el primer cliente llega casi enseguida
         readonly Random rng = new Random();
-        GUIStyle hudStyle, hintStyle;
+        GUIStyle hudStyle, hintStyle, bigStyle, midStyle;
 
         void Awake()
         {
+            if (pendingNight > 0) { night = pendingNight; pendingNight = 0; }
             SetupCamera();
             layout = GameDatabase.Layout;
             trash = layout.trashCan;
             mixing = layout.mixingGlass;
             fireplace = layout.fireplace;
+            cat = layout.cat;
             Night = GameRules.GetNight(night);
+            TimeLeft = Night.time;
             BuildSalon();
 
             var playerGo = new GameObject("Jugador");
@@ -84,16 +112,6 @@ namespace Cantina.Game
             cam.transform.position = new Vector3(0f, 0f, -10f);
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.08f, 0.06f, 0.05f);
-        }
-
-        void LateUpdate()
-        {
-            // Salon de 10x6 unidades siempre completo en pantalla, sea cual sea la proporcion de la ventana
-            var cam = Camera.main;
-            if (cam == null) return;
-            float halfH = CanvasSpace.ToWorldLength(CanvasSpace.Height) / 2f;
-            float halfW = CanvasSpace.ToWorldLength(CanvasSpace.Width) / 2f;
-            cam.orthographicSize = Mathf.Max(halfH, halfW / Mathf.Max(0.1f, cam.aspect));
         }
 
         static Vector2 W(float x, float y) => CanvasSpace.ToWorld(x, y);
@@ -123,6 +141,9 @@ namespace Cantina.Game
             Greybox.Circle("VasoMezclador", root, W(mixing.x, mixing.y), L(mixing.radius * 2), new Color(0.85f, 0.9f, 0.95f, 0.8f), -30);
             counterLabel = Greybox.Label("VasoMezcladorTxt", root, W(mixing.x, mixing.y), "", Color.black, -29, 0.03f);
 
+            catBody = Greybox.Circle("Gato", root, W(cat.x, cat.y), L(26), new Color(0.55f, 0.5f, 0.5f), -30);
+            Greybox.Label("GatoTxt", root, W(cat.x, cat.y), "gato", Color.black, -29, 0.025f);
+
             foreach (var s in layout.stools)
             {
                 Stools.Add(new Stool { id = s.id, pos = new Vector2(s.x, s.y) });
@@ -139,8 +160,11 @@ namespace Cantina.Game
                     table.chairs.Add(new Chair { pos = pos });
                     Greybox.Circle("Silla", root, W(pos.x, pos.y), L(24), new Color(0.45f, 0.3f, 0.2f), -36);
                 }
-                Tables.Add(table);
                 Greybox.Circle(t.id, root, W(t.x, t.y), L(t.radius * 2), new Color(0.55f, 0.38f, 0.22f), -37);
+                table.brawlRing = Greybox.Circle("PeleaAro", root, W(t.x, t.y), L(t.radius * 2 + 24), new Color(0.94f, 0.27f, 0.27f, 0.6f), -38);
+                table.brawlLabel = Greybox.Label("PeleaTxt", root, W(t.x, t.y), "¡PELEA!\nE: separar", Color.white, -34, 0.035f);
+                table.SetBrawling(false);
+                Tables.Add(table);
             }
         }
 
@@ -148,27 +172,106 @@ namespace Cantina.Game
 
         void Update()
         {
+            var kb = Keyboard.current;
             counterLabel.text = CounterGlass.Count == 0 ? "" : GlassText(CounterGlass);
+            if (catWake > 0f) catWake -= Time.deltaTime;
+            catBody.color = catWake > 0f ? new Color(0.98f, 0.66f, 0.83f) : new Color(0.55f, 0.5f, 0.5f);
 
-            spawnTimer -= Mathf.Min(Time.deltaTime, 0.05f);
+            if (!Playing)
+            {
+                if (kb == null) return;
+                if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) Restart(night);
+                else if (Phase == SalonPhase.NightPassed && kb.nKey.wasPressedThisFrame && night < GameDatabase.Nights.Count)
+                    Restart(night + 1);
+                return;
+            }
+
+            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            if (kb != null && kb.qKey.wasPressedThisFrame) ActivateCalmBell();
+
+            if (!noClock) TimeLeft = Mathf.Max(0f, TimeLeft - dt);
+            var status = GameRules.EvaluateNight(TimeLeft, Money, Night.quota, noClock);
+            if (status == GameRules.NightStatus.Passed) { FinishNight(); return; }
+            if (status == GameRules.NightStatus.FailedQuota)
+            {
+                EndGame($"Noche {night}: reuniste {Money} de {Night.quota} de oro.");
+                return;
+            }
+
+            spawnTimer -= dt;
             if (spawnTimer <= 0f)
             {
-                spawnTimer = Night.spawn;
-                SpawnCustomer();
+                SpawnCustomerOrGroup();
+                spawnTimer = GameRules.NextSpawnDelay(Night, rng);
+            }
+
+            foreach (var t in Tables)
+                if (t.Brawling && Time.frameCount % 12 == 0)
+                    Greybox.Float("*", t.pos + new Vector2(UnityEngine.Random.Range(-25f, 25f), UnityEngine.Random.Range(-25f, 25f)), new Color(0.98f, 0.45f, 0.09f));
+        }
+
+        void LateUpdate()
+        {
+            // Salon de 10x6 unidades siempre completo en pantalla, sea cual sea la proporcion de la ventana
+            var cam = Camera.main;
+            if (cam == null) return;
+            float halfH = L(CanvasSpace.Height) / 2f;
+            float halfW = L(CanvasSpace.Width) / 2f;
+            cam.orthographicSize = Mathf.Max(halfH, halfW / Mathf.Max(0.1f, cam.aspect));
+        }
+
+        void Restart(int nextNight)
+        {
+            pendingNight = nextNight;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        void FinishNight()
+        {
+            Stars = GameRules.StarsFor(Money, Night.quota);
+            Phase = SalonPhase.NightPassed;
+        }
+
+        void EndGame(string reason)
+        {
+            EndMessage = reason;
+            Phase = SalonPhase.GameOver;
+        }
+
+        // ---------------------------------------------------------------- clientes (customers.js)
+
+        void SpawnCustomerOrGroup()
+        {
+            int active = Customers.Count(c => c.State != CustomerState.Leaving);
+            int room = Night.maxCustomers - active;
+            if (room <= 0) return;
+
+            var freeStools = Stools.Where(s => s.occupant == null).ToList();
+            var freeTables = Tables.Where(t => !t.Brawling && t.chairs.All(c => c.occupant == null)).ToList();
+            bool preferSolo = rng.NextDouble() < 0.45;
+
+            if ((preferSolo || room < 2) && freeStools.Count > 0)
+            {
+                var stool = freeStools[rng.Next(freeStools.Count)];
+                CreateCustomer(stool, null, null, stool.pos.y + (float)(rng.NextDouble() * 40 - 20), 0f);
+            }
+            else if (freeTables.Count > 0 && room >= 2)
+            {
+                var table = freeTables[rng.Next(freeTables.Count)];
+                int size = GameRules.GroupSize(table.chairs.Count, Night.maxGroup, room, rng);
+                var chosen = table.chairs.OrderBy(_ => rng.Next()).Take(size).ToList();
+                for (int i = 0; i < chosen.Count; i++)
+                    CreateCustomer(null, chosen[i], table, table.pos.y + (i - 1) * 26f, i * 0.28f);
+            }
+            else if (freeStools.Count > 0)
+            {
+                var stool = freeStools[0];
+                CreateCustomer(stool, null, null, stool.pos.y, 0f);
             }
         }
 
-        void SpawnCustomer()
+        void CreateCustomer(Stool stool, Chair chair, DiningTable table, float entryY, float delay)
         {
-            int active = FindObjectsByType<Customer>(FindObjectsSortMode.None).Count(c => c.State != CustomerState.Leaving);
-            if (active >= Night.maxCustomers) return;
-
-            var seats = new List<(Stool stool, Chair chair)>();
-            foreach (var s in Stools) if (s.occupant == null) seats.Add((s, null));
-            foreach (var t in Tables) foreach (var c in t.chairs) if (c.occupant == null) seats.Add((null, c));
-            if (seats.Count == 0) return;
-            var seat = seats[rng.Next(seats.Count)];
-
             var types = GameRules.AvailableCustomerTypes(night);
             var type = types[rng.Next(types.Count)];
             var recipe = GameRules.PickRecipe(night, rng);
@@ -177,7 +280,35 @@ namespace Cantina.Game
             var name = type.names[rng.Next(type.names.Length)];
 
             var go = new GameObject("Cliente_" + name);
-            go.AddComponent<Customer>().Init(this, Night, type, recipe, seat.stool, seat.chair, shirt, name);
+            go.AddComponent<Customer>().Init(this, Night, type, recipe, stool, chair, table, shirt, name, entryY, delay);
+        }
+
+        /// <summary>Pelea de mesa: se expulsa a todos los clientes sentados, baja la reputacion y la mesa queda bloqueada hasta limpiarla.</summary>
+        public void StartTableBrawl(DiningTable table)
+        {
+            if (table.Brawling) return;
+            table.SetBrawling(true);
+            foreach (var chair in table.chairs)
+                if (chair.occupant != null) chair.occupant.LeaveAngry(false);
+
+            Greybox.Float($"¡Pelea! -{Night.brawlPenalty:0} reputacion", table.pos + Vector2.down * 45f, new Color(0.94f, 0.27f, 0.27f));
+            AddReputation(-Night.brawlPenalty);
+        }
+
+        public void AddReputation(float delta)
+        {
+            Reputation = Mathf.Clamp(Reputation + delta, 0f, GameRules.MaxReputation);
+            if (Reputation <= 0f && Playing) EndGame("Tu reputacion llego a cero: nadie quiere entrar a la cantina.");
+        }
+
+        /// <summary>Campana de calma (tecla Q): apaga las peleas y restaura la paciencia de todos los sentados.</summary>
+        public void ActivateCalmBell()
+        {
+            if (bellCharges <= 0 || !Playing) return;
+            bellCharges--;
+            foreach (var t in Tables) if (t.Brawling) t.SetBrawling(false);
+            foreach (var c in Customers) if (c.State == CustomerState.Seated) c.RestorePatience();
+            Greybox.Float("¡Campana!", Player.Pos + Vector2.up * 35f, new Color(0.99f, 0.88f, 0.28f));
         }
 
         // ---------------------------------------------------------------- colisiones (collisions.js)
@@ -215,7 +346,7 @@ namespace Cantina.Game
 
         // ---------------------------------------------------------------- interaccion (interaction.js)
 
-        /// <summary>Usa lo mas cercano al jugador (botella, basura, vaso, taburete o mesa). Devuelve si hizo algo.</summary>
+        /// <summary>Usa lo mas cercano al jugador (botella, basura, vaso, gato, taburete o mesa). Devuelve si hizo algo.</summary>
         public bool TryInteract(Vector2 p)
         {
             var nearby = new List<(float d, Func<bool> use)>();
@@ -229,12 +360,20 @@ namespace Cantina.Game
                 }
             Consider(Vector2.Distance(p, new Vector2(trash.x, trash.y)), 60f, UseTrash);
             Consider(Vector2.Distance(p, new Vector2(mixing.x, mixing.y)), 58f, UseMixingGlass);
+            Consider(Vector2.Distance(p, new Vector2(cat.x, cat.y)), 60f, PetCat);
             foreach (var s in Stools) { var st = s; Consider(Vector2.Distance(p, st.pos), 125f, () => UseStool(st)); }
             foreach (var t in Tables) { var tb = t; Consider(Vector2.Distance(p, tb.pos), tb.radius + 58f, () => UseTable(tb)); }
 
             nearby.Sort((a, b) => a.d.CompareTo(b.d));
             foreach (var n in nearby) if (n.use()) return true;
             return false;
+        }
+
+        bool PetCat()
+        {
+            catWake = 3f;
+            Greybox.Float("Purr...", new Vector2(cat.x, cat.y - 30f), new Color(0.98f, 0.66f, 0.83f));
+            return true;
         }
 
         bool PickBottle(IngredientDef ing)
@@ -319,6 +458,12 @@ namespace Cantina.Game
 
         bool UseTable(DiningTable t)
         {
+            if (t.Brawling)
+            {
+                t.SetBrawling(false);
+                Greybox.Float("¡Limpio!", t.pos + Vector2.down * 30f, new Color(0.29f, 0.87f, 0.5f));
+                return true;
+            }
             // Primero el cliente con menos paciencia
             var seated = t.chairs.Select(c => c.occupant)
                 .Where(c => c != null && c.State == CustomerState.Seated)
@@ -352,13 +497,10 @@ namespace Cantina.Game
             int earned = GameRules.Payout(c.Recipe.price, c.Patience / c.MaxPatience, tipMultiplier, c.Type.tip);
             Money += earned;
             Served++;
-            AddReputation(GameRules.ReputationPerServe);
             Greybox.Float($"+${earned} {c.Recipe.name}", c.Pos + Vector2.up * 32f, new Color(0.99f, 0.88f, 0.28f));
             c.LeaveHappy();
+            AddReputation(GameRules.ReputationPerServe);
         }
-
-        public void AddReputation(float delta)
-            => Reputation = Mathf.Clamp(Reputation + delta, 0f, GameRules.MaxReputation);
 
         // ---------------------------------------------------------------- textos y HUD
 
@@ -375,14 +517,41 @@ namespace Cantina.Game
             {
                 hudStyle = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold };
                 hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter };
+                bigStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                midStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
             }
-            hudStyle.fontSize = Mathf.RoundToInt(18 * s);
+            hudStyle.fontSize = Mathf.RoundToInt(17 * s);
             hintStyle.fontSize = Mathf.RoundToInt(14 * s);
+            bigStyle.fontSize = Mathf.RoundToInt(30 * s);
+            midStyle.fontSize = Mathf.RoundToInt(18 * s);
 
-            GUI.Label(new Rect(10 * s, 6 * s, 900 * s, 30 * s),
-                $"Noche {night}: {Night.name}    Oro: {Money}/{Night.quota}    Servidos: {Served}    Reputacion: {Reputation:0}", hudStyle);
+            int secs = Mathf.CeilToInt(TimeLeft);
+            string clock = noClock ? "sin reloj" : $"{secs / 60}:{secs % 60:00}";
+            string bell = bellCharges > 0 ? $"    Campana (Q): {bellCharges}" : "";
+            GUI.Label(new Rect(10 * s, 6 * s, 980 * s, 30 * s),
+                $"Noche {night}: {Night.name}    {clock}    Oro: {Money}/{Night.quota}    Reputacion: {Reputation:0}{bell}", hudStyle);
             GUI.Label(new Rect(0, Screen.height - 34 * s, Screen.width, 30 * s),
-                "WASD/flechas: mover   E o Espacio: coger botella / mezclar / servir / tirar", hintStyle);
+                "WASD/flechas: mover   E o Espacio: coger / mezclar / servir / tirar / separar pelea / acariciar gato", hintStyle);
+
+            if (Playing) return;
+
+            var box = new Rect(Screen.width / 2f - 260 * s, Screen.height / 2f - 130 * s, 520 * s, 260 * s);
+            GUI.Box(box, GUIContent.none);
+            if (Phase == SalonPhase.NightPassed)
+            {
+                GUI.Label(new Rect(box.x, box.y + 20 * s, box.width, 50 * s), "¡Noche superada!", bigStyle);
+                GUI.Label(new Rect(box.x + 20 * s, box.y + 80 * s, box.width - 40 * s, 80 * s),
+                    $"Estrellas: {Stars} de 3\nOro: {Money} (cuota {Night.quota})    Servidos: {Served}", midStyle);
+                bool more = night < GameDatabase.Nights.Count;
+                GUI.Label(new Rect(box.x + 20 * s, box.y + 180 * s, box.width - 40 * s, 60 * s),
+                    more ? "Enter: repetir la noche    N: noche siguiente" : "Enter: repetir la noche", midStyle);
+            }
+            else
+            {
+                GUI.Label(new Rect(box.x, box.y + 20 * s, box.width, 50 * s), "Fin de la partida", bigStyle);
+                GUI.Label(new Rect(box.x + 20 * s, box.y + 80 * s, box.width - 40 * s, 90 * s), EndMessage, midStyle);
+                GUI.Label(new Rect(box.x + 20 * s, box.y + 190 * s, box.width - 40 * s, 40 * s), "Enter: reintentar la noche", midStyle);
+            }
         }
     }
 }
