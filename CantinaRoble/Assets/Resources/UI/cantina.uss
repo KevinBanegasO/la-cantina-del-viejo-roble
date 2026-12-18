@@ -1,0 +1,216 @@
+/* La Cantina del Viejo Roble - estilos de la interfaz (UI Toolkit). Paleta: madera oscura, oro y crema. */
+
+.root {
+    flex-grow: 1;
+    color: rgb(243, 227, 195);
+    font-size: 16px;
+}
+
+/* ---------- capas ---------- */
+.layer {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+}
+
+.scrim {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    background-color: rgba(10, 6, 4, 0.78);
+    align-items: center;
+    justify-content: center;
+}
+
+.panel {
+    background-color: rgb(43, 29, 20);
+    border-color: rgb(200, 146, 58);
+    border-width: 3px;
+    border-radius: 10px;
+    padding: 18px 26px 20px 26px;
+    align-items: center;
+    max-width: 940px;
+}
+
+/* ---------- texto ---------- */
+.title {
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: rgb(245, 185, 66);
+    -unity-text-align: middle-center;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin-bottom: 8px;
+    max-width: 780px;
+}
+
+.muted { color: rgb(180, 160, 130); }
+.small { font-size: 13px; }
+.center { -unity-text-align: middle-center; }
+
+/* ---------- botones ---------- */
+.btn {
+    background-color: rgb(120, 78, 36);
+    color: rgb(255, 240, 210);
+    border-color: rgb(200, 146, 58);
+    border-width: 2px;
+    border-radius: 8px;
+    padding: 9px 20px;
+    margin: 5px 6px;
+    font-size: 17px;
+    -unity-font-style: bold;
+    min-width: 200px;
+    transition-property: background-color;
+    transition-duration: 0.12s;
+}
+.btn:hover { background-color: rgb(165, 108, 48); }
+.btn:active { background-color: rgb(90, 58, 26); }
+.btn:disabled {
+    background-color: rgb(60, 44, 32);
+    color: rgb(120, 104, 86);
+    border-color: rgb(90, 70, 50);
+}
+.btn-small { min-width: 40px; padding: 4px 12px; margin: 2px 4px; }
+.btn-row { flex-direction: row; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+
+/* ---------- fichas de noche ---------- */
+.token-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 640px; margin: 6px 0 10px 0; }
+.token {
+    width: 190px;
+    height: 96px;
+    margin: 6px;
+    padding: 6px;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+}
+.token-num { font-size: 26px; -unity-font-style: bold; }
+.token-name { font-size: 13px; white-space: normal; -unity-text-align: middle-center; }
+
+/* ---------- estrellas ---------- */
+.stars { flex-direction: row; justify-content: center; margin: 3px 0; }
+.pip {
+    width: 14px; height: 14px;
+    margin: 0 3px;
+    border-radius: 3px;
+    background-color: rgb(70, 56, 44);
+    rotate: 45deg;
+}
+.pip.on { background-color: rgb(250, 204, 21); }
+
+/* ---------- estadisticas ---------- */
+.stat-row { flex-direction: row; justify-content: center; margin: 8px 0; }
+.stat {
+    background-color: rgb(30, 20, 14);
+    border-radius: 8px;
+    padding: 8px 18px;
+    margin: 0 8px;
+    align-items: center;
+    min-width: 150px;
+}
+.stat-label { font-size: 12px; color: rgb(180, 160, 130); }
+.stat-value { font-size: 22px; -unity-font-style: bold; color: rgb(245, 185, 66); }
+
+.news { align-items: flex-start; margin: 6px 0; max-width: 780px; }
+.news-line { margin: 2px 0; white-space: normal; }
+
+/* ---------- mejoras ---------- */
+.card-row { flex-direction: row; justify-content: center; margin: 10px 0; }
+.card {
+    width: 220px;
+    min-height: 220px;
+    margin: 0 8px;
+    padding: 14px;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
+}
+.card-key { font-size: 13px; color: rgb(255, 240, 210); margin-bottom: 4px; }
+.card-title { font-size: 20px; -unity-font-style: bold; color: rgb(255, 225, 150); white-space: normal; -unity-text-align: middle-center; margin-bottom: 8px; }
+.card-desc { font-size: 14px; white-space: normal; -unity-text-align: middle-center; flex-grow: 1; }
+.badge {
+    background-color: rgb(30, 20, 14);
+    border-radius: 10px;
+    padding: 2px 12px;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+/* ---------- recetario ---------- */
+.recipes { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 880px; }
+.recipe {
+    width: 420px;
+    height: 54px;
+    margin: 4px;
+    padding: 4px 10px;
+    background-color: rgb(30, 20, 14);
+    border-radius: 8px;
+    flex-direction: row;
+    align-items: center;
+}
+.recipe.locked { opacity: 0.45; }
+.recipe-name { flex-grow: 1; font-size: 15px; -unity-font-style: bold; white-space: normal; }
+.recipe-price { font-size: 15px; color: rgb(250, 204, 21); margin-left: 8px; }
+.chips { flex-direction: row; margin-right: 10px; }
+.chip {
+    width: 28px; height: 28px;
+    margin: 0 2px;
+    border-radius: 14px;
+    color: rgb(20, 12, 8);
+    font-size: 12px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* ---------- ajustes ---------- */
+.setting-row { flex-direction: row; align-items: center; justify-content: space-between; width: 440px; margin: 5px 0; }
+.setting-value { min-width: 64px; -unity-text-align: middle-center; font-size: 18px; -unity-font-style: bold; }
+.stepper { flex-direction: row; align-items: center; }
+
+/* ---------- HUD ---------- */
+.hud {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 12px;
+    background-color: rgba(10, 6, 4, 0.72);
+}
+.hud-night { font-size: 16px; -unity-font-style: bold; flex-grow: 1; }
+.hud-clock { font-size: 22px; -unity-font-style: bold; margin: 0 16px; min-width: 70px; -unity-text-align: middle-center; }
+.hud-clock.warn { color: rgb(239, 68, 68); }
+.hud-block { margin: 0 10px; width: 190px; }
+.hud-label { font-size: 13px; }
+.bar { height: 12px; background-color: rgb(30, 20, 14); border-radius: 6px; margin-top: 2px; }
+.bar-fill { height: 12px; border-radius: 6px; background-color: rgb(250, 204, 21); }
+.bar-fill.rep { background-color: rgb(74, 222, 128); }
+.bar-fill.rep.low { background-color: rgb(239, 68, 68); }
+.tick { position: absolute; top: -2px; width: 2px; height: 16px; background-color: rgb(255, 255, 255); opacity: 0.8; }
+.tick-label { position: absolute; top: 16px; font-size: 10px; color: rgb(180, 160, 130); }
+.hud-bell { font-size: 14px; color: rgb(250, 204, 21); margin-left: 8px; }
+
+.urgent {
+    position: absolute;
+    right: 10px;
+    top: 58px;
+    align-items: flex-end;
+}
+.urgent-chip {
+    background-color: rgba(185, 28, 28, 0.88);
+    border-radius: 8px;
+    padding: 3px 10px;
+    margin-bottom: 4px;
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.hint {
+    position: absolute;
+    left: 0; right: 0; bottom: 4px;
+    -unity-text-align: middle-center;
+    font-size: 13px;
+    color: rgb(220, 205, 175);
+}

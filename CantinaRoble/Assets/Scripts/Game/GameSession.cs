@@ -12,10 +12,15 @@ namespace Cantina.Game
         public static SalonPhase NextPhase = SalonPhase.Menu;  // pantalla con la que arranca la escena al cargarse
 
         static ProgressData progress;
+        static GameSettings settings;
 
         public static string ProgressPath => Path.Combine(Application.persistentDataPath, "progress.json");
         public static ProgressData Progress => progress ?? (progress = ProgressData.Load(ProgressPath));
         public static void SaveProgress() => Progress.Save(ProgressPath);
+
+        public static string SettingsPath => Path.Combine(Application.persistentDataPath, "settings.json");
+        public static GameSettings Settings => settings ?? (settings = GameSettings.Load(SettingsPath));
+        public static void SaveSettings() => Settings.Save(SettingsPath);
 
         // Con "Enter Play Mode sin recargar dominio" los estaticos sobrevivirian entre ejecuciones
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -25,6 +30,7 @@ namespace Cantina.Game
             Snapshot = new RunState();
             NextPhase = SalonPhase.Menu;
             progress = null;
+            settings = null;
         }
     }
 }
