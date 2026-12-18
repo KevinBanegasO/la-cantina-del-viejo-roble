@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Cantina.Data;
+using Cantina.Rules;
 
 namespace Cantina.Game
 {
@@ -28,7 +29,10 @@ namespace Cantina.Game
         }
 
         SalonController salon;
-        TextMesh handsLabel;
+        // Huecos de las manos sobre la cabeza: uno por mano, con un punto de color por ingrediente o el icono de la bebida terminada
+        class HandSlot { public SpriteRenderer border, fill, icon; public readonly List<SpriteRenderer> dots = new List<SpriteRenderer>(); public string sig; }
+        readonly List<HandSlot> slots = new List<HandSlot>();
+        const float SlotY = 0.7f, SlotSize = 0.2f, SlotGap = 0.235f;
         List<Vector2> path;
         int pathIndex;
         WalkTarget target;
@@ -64,7 +68,6 @@ namespace Cantina.Game
             var tag = Greybox.Label("Jugador", transform, Vector2.zero, "TU", Color.black, 21, 0.035f);
             tag.gameObject.SetActive(!art || salon.HighContrast);
             anim = new WalkAnimator(salon, body, "jugador", WalkAnimator.CharacterBox);
-            handsLabel = Greybox.Label("Manos", transform, new Vector2(0f, 0.5f), "", new Color(1f, 0.93f, 0.6f), 22, 0.035f);
             Sync();
         }
 
@@ -139,7 +142,63 @@ namespace Cantina.Game
         void Sync()
         {
             transform.position = CanvasSpace.ToWorld(Pos.x, Pos.y);
-            handsLabel.text = Hands.Count == 0 ? "" : string.Join(" ", Hands.ConvertAll(salon.GlassText));
+            UpdateSlots();
+        }
+
+        void UpdateSlots()
+        {
+            int n = salon.maxHands;
+            if (slots.Count != n)
+            {
+                foreach (var s in slots)
+                {
+                    if (s.border != null) Destroy(s.border.gameObject);
+                    if (s.icon != null) Destroy(s.icon.gameObject);
+                    foreach (var d in s.dots) if (d != null) Destroy(d.gameObject);
+                }
+                slots.Clear();
+                for (int i = 0; i < n; i++)
+                {
+                    float x = (i - (n - 1) / 2f) * SlotGap;
+                    var s = new HandSlot();
+                    s.border = Greybox.Rect("HuecoBorde" + i, transform, new Vector2(x, SlotY), new Vector2(SlotSize + 0.03f, SlotSize + 0.03f), new Color(0.79f, 0.54f, 0.18f, 0.9f), 30);
+                    s.fill = Greybox.Rect("HuecoFondo", s.border.transform, Vector2.zero, new Vector2(SlotSize / (SlotSize + 0.03f), SlotSize / (SlotSize + 0.03f)), new Color(0.06f, 0.03f, 0.02f, 0.9f), 31);
+                    s.fill.transform.localPosition = Vector3.zero;
+                    s.icon = Greybox.Rect("HuecoIcono", transform, new Vector2(x, SlotY), new Vector2(SlotSize * 0.9f, SlotSize * 0.9f), Color.white, 33);
+                    s.icon.gameObject.SetActive(false);
+                    slots.Add(s);
+                }
+            }
+
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var s = slots[i];
+                var glass = i < Hands.Count ? Hands[i] : null;
+                var recipe = glass != null ? GameRules.IdentifyDrink(glass) : null;
+                string sig = glass == null ? "" : string.Join(",", glass) + "|" + (recipe != null ? recipe.id : "");
+                if (sig == s.sig) continue;
+                s.sig = sig;
+                s.border.color = glass == null ? new Color(0.79f, 0.54f, 0.18f, 0.45f) : new Color(0.79f, 0.54f, 0.18f, 0.95f);
+                foreach (var d in s.dots) if (d != null) Destroy(d.gameObject);
+                s.dots.Clear();
+                if (recipe != null)
+                {
+                    s.icon.sprite = RecipeIcons.GetSprite(recipe);
+                    s.icon.gameObject.SetActive(true);
+                }
+                else
+                {
+                    s.icon.gameObject.SetActive(false);
+                    if (glass == null) continue;
+                    float x0 = s.border.transform.localPosition.x;
+                    for (int k = 0; k < glass.Count; k++)
+                    {
+                        var ing = GameDatabase.GetIngredient(glass[k]);
+                        float dx = (k - (glass.Count - 1) / 2f) * 0.05f;
+                        s.dots.Add(Greybox.Circle("Punto", transform, new Vector2(x0 + dx, SlotY), 0.055f, ing != null ? ing.Color : Color.gray, 33));
+                    }
+                }
+            }
         }
     }
 }

@@ -14,6 +14,13 @@ Marca cada punto al probarlo en Play Mode (o en el .exe). Si algo falla, anota l
 - [ ] Una pelea de mesa: se limpia y baja la reputación.
 - [ ] Pausa con Esc y P; el reloj se detiene.
 
+## Inventario, pistas y clientes
+- [ ] Sobre la cabeza del tabernero se ven los huecos pequeños (2, o más con Bandeja Extra) y siguen al personaje al caminar.
+- [ ] Tomar una botella: el hueco muestra un punto de color; al completar una receta, el hueco muestra su icono.
+- [ ] Servir o tirar el vaso: el hueco vuelve a quedar vacío.
+- [ ] Con la opción «ver siempre los ingredientes» apagada, el globo del cliente NO muestra los ingredientes (ni en la noche 1); al encenderla sí.
+- [ ] Los clientes entran y salen rodeando mesas, sillas y la barra, sin atravesarlas; con grupos de 3 o 4 tampoco.
+
 ## Tienda y mercado (lo que falta por confirmar)
 - [ ] T abre el «Taller del tabernero» (4 mejoras por niveles) y M abre el «Mercado» (ingredientes y recetas); los dos pausan la noche y se cierran con su tecla, con Esc o con Cerrar.
 - [ ] Comprar un nivel de una mejora del taller: baja el oro y sube el nivel.

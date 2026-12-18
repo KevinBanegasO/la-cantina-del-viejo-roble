@@ -69,6 +69,7 @@ namespace Cantina.Game
         Vector2 lastDragPos;
         float lastDragTime;
         Label nightLbl, clockLbl, goldLbl, repLbl, bellLbl, hint, caption, tickQuota, tickStar2;
+
         ScrollView bookScroll;
         string urgentSignature = "";
         bool bookResumesPlay;
@@ -781,6 +782,14 @@ namespace Cantina.Game
                 foreach (var id in r.ingredients)
                 {
                     var ing = GameDatabase.GetIngredient(id);
+                    var bottle = open && ing != null ? Art.Get("botella_" + ing.id) : null;
+                    if (bottle != null)
+                    {
+                        // Receta conocida: la botella de cada ingrediente (con su letra si esa opcion esta activa)
+                        var b = Lbl(letters ? Loc.Short(ing) : "", "bottle-chip", chips);
+                        b.style.backgroundImage = new StyleBackground(bottle);
+                        continue;
+                    }
                     string text = !open || ing == null ? "?" : letters ? Loc.Short(ing) : "";
                     var chip = Lbl(text, "chip", chips);
                     chip.style.backgroundColor = open && ing != null ? ing.Color : new Color(0.3f, 0.25f, 0.2f);

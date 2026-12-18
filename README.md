@@ -14,6 +14,8 @@ termina: si pierdes, vuelves a la noche 1 pero conservas las mejoras, los ingred
 Baja el `.zip` de la última versión desde [Releases](https://github.com/KevinBanegasO/la-cantina-del-viejo-roble/releases/latest),
 descomprímelo completo y abre `LaCantinaDelViejoRoble.exe` (Windows 64 bits). No hace falta instalar nada.
 
+Lista de cambios por versión: [CHANGELOG.md](CHANGELOG.md).
+
 ## Construir la versión de Windows
 
 1. En Unity: menú *Cantina → Construir para Windows* (sale en `CantinaRoble/Builds/Windows/`).

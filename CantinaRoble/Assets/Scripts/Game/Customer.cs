@@ -30,6 +30,8 @@ namespace Cantina.Game
         SalonController salon;
         NightDef night;
         Vector2 target;
+        System.Collections.Generic.List<Vector2> route;     // puntos que sigue al entrar y al irse
+        int routeIdx;
         SpriteRenderer barFill;
         Transform barBack;
         const float BarY = 0.54f;       // justo encima de la cabeza (el sprite llega a 0,46)
@@ -57,6 +59,8 @@ namespace Cantina.Game
 
             target = stool != null ? stool.pos : chair.pos;
             Pos = new Vector2(CanvasSpace.Width + 30f + delay * 90f, Mathf.Clamp(entryY, 95f, 545f));
+            route = salon.CustomerRoute(Pos, target, target) ?? new System.Collections.Generic.List<Vector2> { target };   // sin camino: en linea recta
+            routeIdx = 0;
             if (stool != null) stool.occupant = this;
             if (chair != null) chair.occupant = this;
             salon.Customers.Add(this);
@@ -87,19 +91,26 @@ namespace Cantina.Game
                 switch (State)
                 {
                     case CustomerState.Entering:
-                        if (MoveTowards(target, dt, EnterSpeed)) Sit();
+                        if (FollowRoute(dt, EnterSpeed)) Sit();
                         break;
                     case CustomerState.Seated:
                         TickPatience(dt);
                         break;
                     case CustomerState.Leaving:
-                        Pos.x += LeaveSpeed * dt;
-                        if (Pos.x > CanvasSpace.Width + 60f) Destroy(gameObject);
+                        if (FollowRoute(dt, LeaveSpeed)) Destroy(gameObject);
                         break;
                 }
                 anim.Tick(Pos, dt);
             }
             Sync();
+        }
+
+        // Sigue la ruta punto a punto; true cuando llega al ultimo
+        bool FollowRoute(float dt, float speed)
+        {
+            if (route == null || routeIdx >= route.Count) return true;
+            if (MoveTowards(route[routeIdx], dt, speed)) routeIdx++;
+            return routeIdx >= route.Count;
         }
 
         bool MoveTowards(Vector2 to, float dt, float speed)
@@ -160,6 +171,12 @@ namespace Cantina.Game
             if (Stool != null) Stool.occupant = null;
             if (Chair != null) Chair.occupant = null;
             State = CustomerState.Leaving;
+
+            // Se va por el mismo salon: rodea los muebles hasta el borde derecho y sale de pantalla
+            float y = Mathf.Clamp(Pos.y, 120f, 520f);
+            route = salon.CustomerRoute(Pos, new Vector2(CanvasSpace.Width - 50f, y), target) ?? new System.Collections.Generic.List<Vector2>();
+            route.Add(new Vector2(CanvasSpace.Width + 70f, y));
+            routeIdx = 0;
         }
 
         void Say(string[] lines, Color color)
@@ -183,7 +200,7 @@ namespace Cantina.Game
 
             var label = Loc.Label(Type);
             SetText(initialLabel, hasArt && !salon.HighContrast || label.Length == 0 ? "" : label.Substring(0, 1));
-            bool hints = night.showHints || GameSession.Settings.alwaysHints;
+            bool hints = GameSession.Settings.alwaysHints;      // los ingredientes solo salen si el jugador activa la opcion (en todas las noches)
             SetText(orderLabel, State == CustomerState.Seated
                 ? displayName + "\n" + Loc.Name(Recipe) + (hints ? "\n(" + salon.IngredientText(Recipe) + ")" : "")
                 : "");

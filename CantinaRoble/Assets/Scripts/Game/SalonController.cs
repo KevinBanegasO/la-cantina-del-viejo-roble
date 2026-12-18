@@ -761,6 +761,31 @@ namespace Cantina.Game
             return !new Rect(fireplace.x, fireplace.y, fireplace.w, fireplace.h).Contains(p);
         }
 
+        const float CustomerRadius = 12f;
+
+        /// <summary>
+        /// Camino de un cliente: rodea mesas, sillas y taburetes ajenos, la barra y la chimenea (nunca los atraviesa).
+        /// <paramref name="seat"/> es su asiento: el entorno de su propia silla o taburete si se puede pisar. Null si no hay camino.
+        /// </summary>
+        public List<Vector2> CustomerRoute(Vector2 from, Vector2 to, Vector2 seat)
+        {
+            bool Ok(Vector2 p)
+            {
+                if (Vector2.Distance(p, seat) < 24f) return true;
+                if ((ResolveCollisions(p, CustomerRadius) - p).sqrMagnitude >= 1f) return false;
+                foreach (var t in Tables)
+                {
+                    if (Vector2.Distance(p, t.pos) < t.radius + CustomerRadius - 1f) return false;
+                    foreach (var c in t.chairs) if (Vector2.Distance(p, c.pos) < 16f) return false;
+                }
+                foreach (var s in Stools) if (Vector2.Distance(p, s.pos) < 16f) return false;
+                // La barra se rodea siempre, aunque el tabernero tenga la mejora de cruzarla
+                var counter = new Rect(CounterRect.x - CustomerRadius, CounterRect.y - CustomerRadius, CounterRect.width + 2f * CustomerRadius, CounterRect.height + 2f * CustomerRadius);
+                return !counter.Contains(p);
+            }
+            return GridPath.Find(from, to, Ok, CanvasSpace.Width, CanvasSpace.Height);
+        }
+
         /// <summary>Clic o toque en pantalla (pixeles de pantalla): camina hasta ese punto o, si hay algo ahi, va a usarlo.</summary>
         public void ScreenTap(Vector2 screenPos, bool drag)
         {
