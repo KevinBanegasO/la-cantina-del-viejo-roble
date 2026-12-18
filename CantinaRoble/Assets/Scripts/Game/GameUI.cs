@@ -53,7 +53,11 @@ namespace Cantina.Game
         SalonController salon;
         PanelSettings panelSettings;
         VisualElement root, hud, screenHost, overlayHost, urgentList;
-        VisualElement goldFill, repFill;
+        VisualElement goldFill, repFill, touchLayer, bellBtn;
+        readonly List<VisualElement> screenButtons = new List<VisualElement>();
+        int tapPointer = -1;
+        Vector2 lastDragPos;
+        float lastDragTime;
         Label nightLbl, clockLbl, goldLbl, repLbl, bellLbl, hint, caption, tickQuota, tickStar2;
         ScrollView bookScroll;
         string urgentSignature = "";
@@ -104,6 +108,7 @@ namespace Cantina.Game
             hint.pickingMode = PickingMode.Ignore;
             caption = Lbl("", "caption", root);
             caption.pickingMode = PickingMode.Ignore;
+            BuildTouch();
             screenHost = Layer(root);
             overlayHost = Layer(root);
 
@@ -120,7 +125,7 @@ namespace Cantina.Game
 
         static void EnsureEventSystem()
         {
-            if (FindFirstObjectByType<EventSystem>() != null) return;
+            if (FindAnyObjectByType<EventSystem>() != null) return;
             var go = new GameObject("EventSystem");
             go.AddComponent<EventSystem>();
             go.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
@@ -237,6 +242,102 @@ namespace Cantina.Game
             if (nav.Current != null && nav.Current.element.enabledSelf) nav.Current.activate?.Invoke();
         }
 
+        // ---------------------------------------------------------------- controles tactiles
+
+        /// <summary>Auto: solo si el dispositivo tiene pantalla tactil. Siempre sirve tambien para probarlo con el raton.</summary>
+        public static bool TouchEnabled
+        {
+            get
+            {
+                int mode = Settings.touch;
+                if (mode == 1) return true;
+                if (mode == 2) return false;
+                return Application.isMobilePlatform || UnityEngine.InputSystem.Touchscreen.current != null;
+            }
+        }
+
+        /// <summary>
+        /// Toda la pantalla de juego es tactil: un clic o toque en cualquier sitio mueve al tabernero hasta alli, y tocar una botella,
+        /// el vaso, la basura, el gato, un taburete o una mesa lo manda a usarla. Mantener el dedo o el boton y arrastrar lo hace seguir.
+        /// Encima van los botones opcionales (campana, pausa, recetas).
+        /// </summary>
+        void BuildTouch()
+        {
+            touchLayer = Layer(root);
+            touchLayer.style.display = DisplayStyle.None;
+
+            var zone = El("tap-zone", touchLayer);                // ocupa toda la pantalla, por debajo de los botones
+            zone.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (tapPointer >= 0 || e.button > 0) return;      // solo el boton principal del raton o un dedo
+                tapPointer = e.pointerId;
+                zone.CapturePointer(e.pointerId);
+                lastDragPos = e.position;
+                lastDragTime = Time.unscaledTime;
+                Tap(e.position, false);
+                e.StopPropagation();
+            });
+            zone.RegisterCallback<PointerMoveEvent>(e =>
+            {
+                if (e.pointerId != tapPointer) return;
+                if (Time.unscaledTime - lastDragTime < 0.12f || (Vector2)e.position == lastDragPos) return;   // sin recalcular en cada pixel
+                if (Vector2.Distance(e.position, lastDragPos) < 8f) return;
+                lastDragPos = e.position;
+                lastDragTime = Time.unscaledTime;
+                Tap(e.position, true);
+            });
+            void End(int id) { if (id == tapPointer) { tapPointer = -1; } }
+            zone.RegisterCallback<PointerUpEvent>(e => { if (e.pointerId == tapPointer) { zone.ReleasePointer(e.pointerId); End(e.pointerId); } });
+            zone.RegisterCallback<PointerCancelEvent>(e => End(e.pointerId));
+            zone.RegisterCallback<PointerCaptureOutEvent>(e => End(e.pointerId));
+
+            // Los botones van dentro de la barra superior (HUD) para no tapar nada del salon
+            bellBtn = TouchButton("t-hud", "touch.bell", GameInput.TouchAction.Bell, hud);
+            TouchButton("t-hud", "touch.pause", GameInput.TouchAction.Pause, hud);
+            TouchButton("t-hud", "touch.book", GameInput.TouchAction.Book, hud);
+        }
+
+        // Posicion del panel -> pixeles de pantalla (el panel cubre toda la pantalla con otra escala) -> salon
+        void Tap(Vector2 panelPos, bool drag)
+        {
+            var size = root.worldBound.size;
+            if (size.x <= 0f || size.y <= 0f) return;
+            var screen = new Vector2(panelPos.x / size.x * Screen.width, Screen.height - panelPos.y / size.y * Screen.height);
+            salon.ScreenTap(screen, drag);
+        }
+
+        VisualElement TouchButton(string cls, string textKey, GameInput.TouchAction action, VisualElement parent)
+        {
+            var b = El("t-btn " + cls, parent);
+            screenButtons.Add(b);
+            var label = Ignore(Lbl(Loc.T(textKey), "t-label", b));
+            label.userData = textKey;                           // para retraducir al cambiar de idioma
+            b.RegisterCallback<PointerDownEvent>(e =>
+            {
+                b.AddToClassList("down");
+                b.CapturePointer(e.pointerId);
+                GameInput.TouchPress(action);
+                e.StopPropagation();
+            });
+            void Up(EventBase e) => b.RemoveFromClassList("down");
+            b.RegisterCallback<PointerUpEvent>(e => { if (b.HasPointerCapture(e.pointerId)) b.ReleasePointer(e.pointerId); Up(e); });
+            b.RegisterCallback<PointerCancelEvent>(Up);
+            b.RegisterCallback<PointerCaptureOutEvent>(Up);
+            return b;
+        }
+
+        void UpdateTouch()
+        {
+            bool active = salon.Phase == SalonPhase.Playing && !OverlayOpen;
+            touchLayer.style.display = active ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!active) { tapPointer = -1; return; }
+
+            bool buttons = TouchEnabled;                         // botones en pantalla: opcionales
+            foreach (var b in screenButtons) b.style.display = buttons ? DisplayStyle.Flex : DisplayStyle.None;
+            if (buttons && salon.bellCharges <= 0) bellBtn.style.display = DisplayStyle.None;
+            if (buttons) hint.style.display = DisplayStyle.None;  // los atajos de teclado sobran con los botones
+        }
+
         // ---------------------------------------------------------------- HUD
 
         void BuildHud()
@@ -276,6 +377,8 @@ namespace Cantina.Game
         void Update()
         {
             if (root == null) return;
+
+            UpdateTouch();
 
             if (captionTimer > 0f)
             {
@@ -353,6 +456,8 @@ namespace Cantina.Game
             screenHost.Clear();
             screenNav.Clear();
             building = screenNav;
+            if (touchLayer != null)
+                touchLayer.Query<Label>(className: "t-label").ForEach(l => l.text = Loc.T((string)l.userData));
             var phase = salon.Phase;
             hud.style.display = phase == SalonPhase.Menu ? DisplayStyle.None : DisplayStyle.Flex;
             hint.style.display = phase == SalonPhase.Playing ? DisplayStyle.Flex : DisplayStyle.None;
@@ -572,6 +677,9 @@ namespace Cantina.Game
             Row(grid, Loc.T("settings.hints"), () => OnOff(s.alwaysHints), d => s.alwaysHints = !s.alwaysHints);
             Row(grid, Loc.T("settings.calm"), () => OnOff(s.calm), d => { s.calm = !s.calm; ApplyClasses(); });
             Row(grid, Loc.T("settings.captions"), () => OnOff(s.captions), d => s.captions = !s.captions);
+            Row(grid, Loc.T("settings.touch"),
+                () => Loc.T(new[] { "settings.touch.auto", "settings.touch.on", "settings.touch.off" }[s.touch]),
+                d => s.touch = Wrap(s.touch + d, 3));
             Row(grid, Loc.T("settings.patience"),
                 () => Loc.T(new[] { "settings.pat.normal", "settings.pat.more", "settings.pat.double", "settings.pat.none" }[s.patience]),
                 d => s.patience = Wrap(s.patience + d, GameSettings.PatienceFactors.Length));

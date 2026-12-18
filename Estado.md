@@ -26,7 +26,7 @@ Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hech
 ## Ahora mismo
 
 - **Web publicada:** https://kevinbanegaso.github.io/la-cantina-del-viejo-roble/ (repo https://github.com/KevinBanegasO/la-cantina-del-viejo-roble). Se republica sola al hacer push de cambios en `web/`.
-- **Siguiente paso concreto:** fase 8: conseguir los sprites del salón (ver docs/ARTE.md) y soltarlos en `Resources/Art/`; después animaciones. Pendientes de la fase 7 para más adelante: controles táctiles dentro de la partida (stick virtual y botón de acción), anuncios para lector de pantalla y panel de botones de acción en pantalla.
+- **Siguiente paso concreto:** fase 8: conseguir los sprites del salón (ver docs/ARTE.md) y soltarlos en `Resources/Art/`; después animaciones. Pendiente de la fase 7: anuncios para lector de pantalla.
 - **Detalles y diseño:** el usuario quiere dedicar un tiempo a pulir el aspecto y el diseño más adelante (la interfaz actual es funcional pero provisional).
 - **Flujo actual:** menú → intro → noche → mejoras (o victoria tras la noche 6, o fin de partida), con pausa, recetario y ajustes. La escena `Salon` se recarga entre pantallas; el estado vive en `GameSession`; el progreso y los ajustes en `progress.json` y `settings.json` (`Application.persistentDataPath`).
 - **Pendiente de fase 1:** autor de git, licencia y conectar el MCP de Unity (hoy se trabaja sin MCP, comprobando con `Logs/Editor.log`).
@@ -100,7 +100,8 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - [x] Alto contraste, letras en ingredientes, texto escalable (3 niveles), reducir movimiento
 - [x] Subtítulos de sonidos (enganchados a `SoundEvents`; el audio real llega en la fase 9), paciencia ajustable, modo sin reloj
 - [x] Navegación con teclado y mando (`GameInput`); ajustes rotatorios con clic y barras de volumen arrastrables, botones ≥ 44 px
-- [ ] Pendiente: controles táctiles en la partida, anuncios para lector de pantalla, panel de botones de acción
+- [x] Toque en toda la pantalla de juego (hecho durante la fase 8): clic o toque mueve al tabernero esquivando muebles (`GridPath`, con pruebas) y usa botellas, vaso, basura, gato, taburetes y mesas; botones opcionales de pausa, recetas y campana en la barra superior
+- [ ] Pendiente: anuncios para lector de pantalla
 
 ### Fase 8 — Arte y animación 🟨
 **Cierre:** sin formas grises; personajes y salón con arte final. *Hecho y verificado por el usuario en Play Mode (2026-12-17): interfaz con el arte existente. Hecho pero sin sprites reales: sistema de arte del salón.*
@@ -166,3 +167,4 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 | 2026-12-17 | Fase 6: interfaz con UI Toolkit (HUD con barra de oro y reputación, pedidos urgentes, menú de noches, intro, mejoras, pausa, recetario, ajustes, victoria y fin de partida); `GameSettings` con 5 pruebas | Compila; 46/46 pruebas EditMode; el usuario la recorrió en Play Mode. Aspecto provisional |
 | 2026-12-17 | Fase 7: `Loc` (es/en), exportador `export-i18n.js`, ajustes de accesibilidad, `GameInput` (teclado y mando), navegación de menús, subtítulos, ajustes rotatorios y barras de volumen táctiles; pruebas de idiomas y ajustes | Compila (log sin errores en la última compilación); pruebas EditMode en verde; el usuario lo probó en Play Mode. Mando y táctil real sin probar |
 | 2026-12-17 | Fase 8 (parcial): interfaz con arte de madera (botones, paneles, barriles, letrero, fondo), ventanas fijas con scroll propio, sistema `Art` para sprites del salón con respaldo gris, guía docs/ARTE.md | Compila; el usuario revisó menú y ajustes en Play Mode y corrigió alineación y scroll en varias rondas. Sprites del salón inexistentes; sin probar con arte real |
+| 2026-12-17 | Movimiento por clic o toque en todo el salón (`GridPath` A*, 5 pruebas), usar objetos tocándolos, botones opcionales en el HUD. Corregido un fallo: el centro exacto de una mesa contaba como casilla pisable aislada | Compila; el usuario probó a entregar bebidas; el fallo de la mesa inferior derecha se halló con trazas en `Editor.log` y se comprobó corregido |

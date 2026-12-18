@@ -9,6 +9,32 @@ namespace Cantina.Game
     /// </summary>
     public static class GameInput
     {
+        public enum TouchAction { Bell, Book, Pause }
+
+        // Una pulsacion tactil dura dos fotogramas, asi no se pierde aunque la UI se procese despues del jugador
+        class Latch
+        {
+            int frame = -100;
+            public void Set() => frame = Time.frameCount;
+            public bool Take()
+            {
+                if (Time.frameCount - frame > 1) return false;
+                frame = -100;
+                return true;
+            }
+        }
+        static readonly Latch touchBell = new Latch(), touchBook = new Latch(), touchPause = new Latch();
+
+        public static void TouchPress(TouchAction action)
+        {
+            switch (action)
+            {
+                case TouchAction.Bell: touchBell.Set(); break;
+                case TouchAction.Book: touchBook.Set(); break;
+                case TouchAction.Pause: touchPause.Set(); break;
+            }
+        }
+
         static Keyboard Kb => Keyboard.current;
         static Gamepad Pad => Gamepad.current;
 
@@ -47,13 +73,14 @@ namespace Cantina.Game
         /// <summary>Pausa, o cerrar lo que este abierto.</summary>
         public static bool Back()
             => (Kb != null && (Kb.escapeKey.wasPressedThisFrame || Kb.pKey.wasPressedThisFrame))
-            || (Pad != null && (Pad.startButton.wasPressedThisFrame || Pad.buttonEast.wasPressedThisFrame));
+            || (Pad != null && (Pad.startButton.wasPressedThisFrame || Pad.buttonEast.wasPressedThisFrame))
+            || touchPause.Take();
 
         public static bool Book()
-            => (Kb != null && Kb.rKey.wasPressedThisFrame) || (Pad != null && Pad.buttonNorth.wasPressedThisFrame);
+            => (Kb != null && Kb.rKey.wasPressedThisFrame) || (Pad != null && Pad.buttonNorth.wasPressedThisFrame) || touchBook.Take();
 
         public static bool Bell()
-            => (Kb != null && Kb.qKey.wasPressedThisFrame) || (Pad != null && Pad.buttonWest.wasPressedThisFrame);
+            => (Kb != null && Kb.qKey.wasPressedThisFrame) || (Pad != null && Pad.buttonWest.wasPressedThisFrame) || touchBell.Take();
 
         public static bool MenuShortcut()
             => Kb != null && Kb.mKey.wasPressedThisFrame;

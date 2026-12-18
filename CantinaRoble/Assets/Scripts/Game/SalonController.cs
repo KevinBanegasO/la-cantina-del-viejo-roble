@@ -286,6 +286,12 @@ namespace Cantina.Game
             if (catWake > 0f) catWake -= Time.deltaTime;
             if (!catHasArt || HighContrast) catBody.color = catWake > 0f ? new Color(0.98f, 0.66f, 0.83f) : new Color(0.55f, 0.5f, 0.5f);   // con arte no se tiñe
 
+            if (tapMarker != null && tapMarker.gameObject.activeSelf)
+            {
+                float pulse = GameSession.Settings.calm ? 0.32f : 0.3f + 0.05f * Mathf.Sin(Time.time * 8f);   // sin pulso si se reduce el movimiento
+                tapMarker.transform.localScale = new Vector3(pulse, pulse, 1f);
+            }
+
             if (HandleGlobalKeys()) return;
 
             if (!Playing)
@@ -538,6 +544,89 @@ namespace Cantina.Game
             Greybox.Float(Loc.T("float.bell"), Player.Pos + Vector2.up * 35f, new Color(0.99f, 0.88f, 0.28f));
             SoundEvents.Play(SoundEvent.Bell);
         }
+
+        // ---------------------------------------------------------------- clic o toque en el salon
+
+        SpriteRenderer tapMarker;
+
+        /// <summary>
+        /// Si el jugador puede estar en p. ResolveCollisions no empuja un centro que cae justo en el centro de una mesa o dentro de la
+        /// barra o la chimenea (igual que la web), asi que esos puntos se descartan aparte: si no, quedarian como islas «pisables».
+        /// </summary>
+        public bool IsWalkable(Vector2 p)
+        {
+            if ((ResolveCollisions(p, PlayerController.Radius) - p).sqrMagnitude >= 1f) return false;
+            foreach (var t in Tables)
+                if (Vector2.Distance(p, t.pos) < t.radius + PlayerController.Radius - 1f) return false;
+            if (!canCrossCounter && CounterRect.Contains(p)) return false;
+            return !new Rect(fireplace.x, fireplace.y, fireplace.w, fireplace.h).Contains(p);
+        }
+
+        /// <summary>Clic o toque en pantalla (pixeles de pantalla): camina hasta ese punto o, si hay algo ahi, va a usarlo.</summary>
+        public void ScreenTap(Vector2 screenPos, bool drag)
+        {
+            var cam = Camera.main;
+            if (cam == null || !Playing) return;
+            var world = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, 0f));
+            WorldTap(CanvasSpace.ToCanvas(new Vector2(world.x, world.y)), drag);
+        }
+
+        /// <summary>Con drag (dedo o raton arrastrando) solo se camina hacia el punto, sin usar objetos.</summary>
+        public void WorldTap(Vector2 canvasPos, bool drag)
+        {
+            if (!Playing) return;
+            canvasPos = new Vector2(Mathf.Clamp(canvasPos.x, 0f, CanvasSpace.Width), Mathf.Clamp(canvasPos.y, 0f, CanvasSpace.Height));
+            var target = drag ? null : FindTapTarget(canvasPos);
+            var goal = target != null ? target.goal : canvasPos;
+            var path = GridPath.Find(Player.Pos, goal, IsWalkable, CanvasSpace.Width, CanvasSpace.Height);
+            if (path == null || path.Count == 0) return;
+            Player.WalkTo(path, target);
+            ShowTapMarker(path[path.Count - 1]);
+        }
+
+        // Lo que se puede tocar y el area de toque de cada cosa. Mismos alcances que TryInteract (teclado)
+        PlayerController.WalkTarget FindTapTarget(Vector2 tap)
+        {
+            PlayerController.WalkTarget best = null;
+            float bestScore = float.MaxValue;
+            void Consider(Vector2 at, float tapRadius, Vector2 goal, Func<Vector2, bool> inReach, Func<bool> use)
+            {
+                float score = Vector2.Distance(tap, at) / tapRadius;
+                if (score > 1f || score >= bestScore) return;
+                bestScore = score;
+                best = new PlayerController.WalkTarget { goal = goal, inReach = inReach, use = use };
+            }
+
+            foreach (var ing in GameDatabase.Ingredients)
+            {
+                var b = ing;
+                Consider(new Vector2(b.x, b.y), 28f, new Vector2(ShelfRight + PlayerController.Radius + 6f, b.y),
+                    p => p.x < 178f && Mathf.Abs(p.y - b.y) < 38f, () => PickBottle(b));
+            }
+            var trashPos = new Vector2(trash.x, trash.y);
+            Consider(trashPos, trash.radius + 26f, trashPos, p => Vector2.Distance(p, trashPos) < 60f, UseTrash);
+            var mixPos = new Vector2(mixing.x, mixing.y);
+            Consider(mixPos, mixing.radius + 26f, mixPos, p => Vector2.Distance(p, mixPos) < 58f, UseMixingGlass);
+            var catPos = new Vector2(cat.x, cat.y);
+            Consider(catPos, 34f, catPos, p => Vector2.Distance(p, catPos) < 60f, PetCat);
+            foreach (var s in Stools) { var st = s; Consider(st.pos, 32f, st.pos, p => Vector2.Distance(p, st.pos) < 125f, () => UseStool(st)); }
+            foreach (var t in Tables) { var tb = t; Consider(tb.pos, tb.radius + 36f, tb.pos, p => Vector2.Distance(p, tb.pos) < tb.radius + 58f, () => UseTable(tb)); }
+            return best;
+        }
+
+        void ShowTapMarker(Vector2 canvasPos)
+        {
+            if (tapMarker == null)
+            {
+                tapMarker = Greybox.Circle("MarcaToque", transform, Vector2.zero, 0.32f, new Color(1f, 0.85f, 0.3f, 0.55f), -20);
+                tapMarker.sortingOrder = -20;
+            }
+            tapMarker.transform.position = CanvasSpace.ToWorld(canvasPos.x, canvasPos.y);
+            tapMarker.color = HighContrast ? Color.white : new Color(1f, 0.85f, 0.3f, 0.55f);
+            tapMarker.gameObject.SetActive(true);
+        }
+
+        public void HideTapMarker() { if (tapMarker != null) tapMarker.gameObject.SetActive(false); }
 
         // ---------------------------------------------------------------- colisiones (collisions.js)
 

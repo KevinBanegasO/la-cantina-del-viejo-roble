@@ -108,5 +108,15 @@ namespace Cantina.Tests
             }
             finally { if (File.Exists(path)) File.Delete(path); }
         }
+
+        [Test]
+        public void TouchModeDefaultsToAutomaticAndIsClamped()
+        {
+            var s = new GameSettings();
+            Assert.AreEqual(0, s.touch);
+            s.touch = 7;
+            s.Clamp();
+            Assert.AreEqual(2, s.touch);
+        }
 }
 }

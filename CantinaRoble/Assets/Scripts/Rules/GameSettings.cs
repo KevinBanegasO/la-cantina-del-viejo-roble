@@ -26,6 +26,7 @@ namespace Cantina.Rules
         public bool captions;               // subtitulos de los sonidos
         public int patience;                // indice en PatienceFactors
         public bool noClock;                // la noche termina al llegar a la cuota
+        public int touch;                   // controles tactiles en pantalla: 0 automatico, 1 siempre, 2 nunca
 
         public float MusicGain => musicVolume / (float)MaxVolume;
         public float SfxGain => sfxVolume / (float)MaxVolume;
@@ -38,6 +39,7 @@ namespace Cantina.Rules
             sfxVolume = Mathf.Clamp(sfxVolume, 0, MaxVolume);
             textScale = Mathf.Clamp(textScale, 0, TextScales.Length - 1);
             patience = Mathf.Clamp(patience, 0, PatienceFactors.Length - 1);
+            touch = Mathf.Clamp(touch, 0, 2);
             if (lang == null) lang = "";
         }
 

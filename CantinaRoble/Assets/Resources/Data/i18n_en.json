@@ -716,7 +716,7 @@
     },
     {
       "k": "hud.controls",
-      "v": "WASD / arrows / gamepad: move | E, Space or A: interact | Q: bell | R: recipes | Esc: pause"
+      "v": "Click or tap: move and use | WASD / arrows / gamepad: move | E, Space or A: interact | Q: bell | R: recipes | Esc: pause"
     },
     {
       "k": "menu.subtitle",
@@ -801,6 +801,34 @@
     {
       "k": "scene.trash",
       "v": "X"
+    },
+    {
+      "k": "settings.touch",
+      "v": "On-screen buttons"
+    },
+    {
+      "k": "settings.touch.auto",
+      "v": "Automatic"
+    },
+    {
+      "k": "settings.touch.on",
+      "v": "Always"
+    },
+    {
+      "k": "settings.touch.off",
+      "v": "Never"
+    },
+    {
+      "k": "touch.bell",
+      "v": "Bell"
+    },
+    {
+      "k": "touch.pause",
+      "v": "Pause"
+    },
+    {
+      "k": "touch.book",
+      "v": "Recipes"
     }
   ],
   "data": [

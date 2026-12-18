@@ -716,7 +716,7 @@
     },
     {
       "k": "hud.controls",
-      "v": "WASD / flechas / mando: mover | E, Espacio o A: interactuar | Q: campana | R: recetario | Esc: pausa"
+      "v": "Clic o toque: moverse y usar | WASD / flechas / mando: mover | E, Espacio o A: interactuar | Q: campana | R: recetario | Esc: pausa"
     },
     {
       "k": "menu.subtitle",
@@ -801,6 +801,34 @@
     {
       "k": "scene.trash",
       "v": "X"
+    },
+    {
+      "k": "settings.touch",
+      "v": "Botones en pantalla"
+    },
+    {
+      "k": "settings.touch.auto",
+      "v": "Automático"
+    },
+    {
+      "k": "settings.touch.on",
+      "v": "Siempre"
+    },
+    {
+      "k": "settings.touch.off",
+      "v": "Nunca"
+    },
+    {
+      "k": "touch.bell",
+      "v": "Campana"
+    },
+    {
+      "k": "touch.pause",
+      "v": "Pausa"
+    },
+    {
+      "k": "touch.book",
+      "v": "Recetas"
     }
   ],
   "data": []

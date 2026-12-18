@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Cantina.Data;
@@ -17,8 +18,38 @@ namespace Cantina.Game
         public Vector2 Pos;                                  // pixeles del canvas
         public readonly List<List<string>> Hands = new List<List<string>>();
 
+        /// <summary>Algo que usar al llegar: se interactua en cuanto el jugador queda a su alcance (igual que con el teclado).</summary>
+        public class WalkTarget
+        {
+            public Vector2 goal;                       // adonde caminar (pixeles del canvas)
+            public Func<Vector2, bool> inReach;        // desde esta posicion ya se puede usar
+            public Func<bool> use;
+        }
+
         SalonController salon;
         TextMesh handsLabel;
+        List<Vector2> path;
+        int pathIndex;
+        WalkTarget target;
+        float stuckTime;
+
+        public bool Walking => path != null;
+
+        /// <summary>Camina por los puntos dados (clic o toque) y usa el objetivo al llegar a su alcance.</summary>
+        public void WalkTo(List<Vector2> points, WalkTarget goal)
+        {
+            path = points;
+            pathIndex = 0;
+            target = goal;
+            stuckTime = 0f;
+        }
+
+        public void StopWalking()
+        {
+            path = null;
+            target = null;
+            salon.HideTapMarker();
+        }
 
         public void Init(SalonController owner, Vector2 startPos)
         {
@@ -41,13 +72,46 @@ namespace Cantina.Game
             var dir = GameInput.Move();
             if (dir != Vector2.zero)
             {
+                if (path != null) StopWalking();                       // teclado o mando mandan sobre el camino
                 Pos += dir * (salon.playerSpeed * dt);
                 Pos = salon.ResolveCollisions(Pos, Radius);
+            }
+            else if (path != null)
+            {
+                if (target != null && target.inReach(Pos)) Arrive();    // ya a su alcance: no hace falta seguir
+                else FollowPath(dt);
             }
 
             if (GameInput.Interact()) salon.TryInteract(Pos);
 
             Sync();
+        }
+
+        void FollowPath(float dt)
+        {
+            var wp = path[pathIndex];
+            var delta = wp - Pos;
+            float step = salon.playerSpeed * dt;
+            var before = Pos;
+            if (delta.magnitude <= step)
+            {
+                Pos = wp;
+                pathIndex++;
+            }
+            else Pos += delta / delta.magnitude * step;
+            Pos = salon.ResolveCollisions(Pos, Radius);
+
+            // Si algo lo frena (una silla, otro cliente) no se queda empujando para siempre
+            stuckTime = (Pos - before).magnitude < step * 0.3f ? stuckTime + dt : 0f;
+            if (stuckTime > 0.6f) { StopWalking(); return; }
+            if (pathIndex >= path.Count) Arrive();
+        }
+
+        void Arrive()
+        {
+            var t = target;
+            StopWalking();
+            if (t != null && t.inReach(Pos)) t.use();
         }
 
         void Sync()

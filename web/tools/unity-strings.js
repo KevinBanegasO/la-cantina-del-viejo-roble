@@ -8,7 +8,7 @@ module.exports = {
     'hud.tick.quota': 'cuota',
     'hud.tick.star2': '2 est.',
     'hud.urgent': '¡{recipe} - {place}!',
-    'hud.controls': 'WASD / flechas / mando: mover   |   E, Espacio o A: interactuar   |   Q: campana   |   R: recetario   |   Esc: pausa',
+    'hud.controls': 'Clic o toque: moverse y usar   |   WASD / flechas / mando: mover   |   E, Espacio o A: interactuar   |   Q: campana   |   R: recetario   |   Esc: pausa',
     'menu.subtitle': 'Sirve tragos, evita las peleas y haz famosa tu taberna.',
     'menu.night': 'Noche {n}',
     'menu.locked': 'Bloqueada',
@@ -29,7 +29,14 @@ module.exports = {
     'settings.soundSoon': 'Los volúmenes se guardan, pero aún no suena nada: el audio llega en una fase posterior.',
     'settings.keysHint': 'Arriba y abajo: elegir   |   Izquierda y derecha: cambiar   |   Esc: cerrar',
     'scene.cat': 'gato',
-    'scene.trash': 'X'
+    'scene.trash': 'X',
+    'settings.touch': 'Botones en pantalla',
+    'settings.touch.auto': 'Automático',
+    'settings.touch.on': 'Siempre',
+    'settings.touch.off': 'Nunca',
+    'touch.bell': 'Campana',
+    'touch.pause': 'Pausa',
+    'touch.book': 'Recetas'
   },
   en: {
     'hud.gold': 'Gold {money} / {quota}',
@@ -37,7 +44,7 @@ module.exports = {
     'hud.tick.quota': 'quota',
     'hud.tick.star2': '2 stars',
     'hud.urgent': '{recipe} - {place}!',
-    'hud.controls': 'WASD / arrows / gamepad: move   |   E, Space or A: interact   |   Q: bell   |   R: recipes   |   Esc: pause',
+    'hud.controls': 'Click or tap: move and use   |   WASD / arrows / gamepad: move   |   E, Space or A: interact   |   Q: bell   |   R: recipes   |   Esc: pause',
     'menu.subtitle': 'Serve drinks, avoid brawls and make your tavern famous.',
     'menu.night': 'Night {n}',
     'menu.locked': 'Locked',
@@ -58,6 +65,13 @@ module.exports = {
     'settings.soundSoon': 'Volumes are saved, but nothing plays yet: audio arrives in a later phase.',
     'settings.keysHint': 'Up and down: choose   |   Left and right: change   |   Esc: close',
     'scene.cat': 'cat',
-    'scene.trash': 'X'
+    'scene.trash': 'X',
+    'settings.touch': 'On-screen buttons',
+    'settings.touch.auto': 'Automatic',
+    'settings.touch.on': 'Always',
+    'settings.touch.off': 'Never',
+    'touch.bell': 'Bell',
+    'touch.pause': 'Pause',
+    'touch.book': 'Recipes'
   }
 };
