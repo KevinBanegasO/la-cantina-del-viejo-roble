@@ -3,7 +3,7 @@
 > **Archivo vivo.** Cualquier persona o agente que empiece a trabajar aquí debe leerlo primero y actualizarlo al terminar.
 > Reglas de trabajo y convenciones: [AGENTS.md](AGENTS.md).
 
-**Última actualización:** 2026-12-17 · **Fase activa:** 6 (interfaz y menús) · **Fase 1:** casi cerrada
+**Última actualización:** 2026-12-17 · **Fase activa:** 7 (accesibilidad e idiomas) · **Fase 1:** casi cerrada
 
 Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hecho pero sin verificar
 
@@ -17,7 +17,7 @@ Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hech
 | 3 | Prototipo en grises (un pedido de principio a fin) | ✅ |
 | 4 | Núcleo del juego (clientes, paciencia, peleas, reputación) | ✅ |
 | 5 | Progresión (6 noches, mejoras, modo infinito, guardado) | ✅ |
-| 6 | Interfaz y menús | ⬜ |
+| 6 | Interfaz y menús | ✅ |
 | 7 | Accesibilidad e idiomas (ES/EN) | ⬜ |
 | 8 | Arte y animación | ⬜ |
 | 9 | Audio | ⬜ |
@@ -26,8 +26,9 @@ Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hech
 ## Ahora mismo
 
 - **Web publicada:** https://kevinbanegaso.github.io/la-cantina-del-viejo-roble/ (repo https://github.com/KevinBanegasO/la-cantina-del-viejo-roble). Se republica sola al hacer push de cambios en `web/`.
-- **Siguiente paso concreto:** fase 6 (HUD, menú principal con arte, pausa, ajustes, recetario). Hoy toda la interfaz es IMGUI provisional en `SalonController` (`OnGUI`). Primero hay que decidir UI Toolkit o uGUI (decisiones abiertas).
-- **Flujo actual:** menú → intro → noche → mejoras (o victoria tras la noche 6, o fin de partida). La escena `Salon` se recarga entre pantallas; el estado vive en `GameSession` y el progreso en `progress.json` (`Application.persistentDataPath`).
+- **Siguiente paso concreto:** fase 7 (español e inglés con Unity Localization, alto contraste, letras en ingredientes, texto escalable, reducir movimiento, subtítulos de sonido, paciencia ajustable, navegación con teclado y mando). Los textos de `GameUI`, `SalonController`, `Customer` y `GameRules` («Noche Eterna») están escritos directamente en español.
+- **Detalles y diseño:** el usuario quiere dedicar un tiempo a pulir el aspecto y el diseño más adelante (la interfaz actual es funcional pero provisional).
+- **Flujo actual:** menú → intro → noche → mejoras (o victoria tras la noche 6, o fin de partida), con pausa, recetario y ajustes. La escena `Salon` se recarga entre pantallas; el estado vive en `GameSession`; el progreso y los ajustes en `progress.json` y `settings.json` (`Application.persistentDataPath`).
 - **Pendiente de fase 1:** autor de git, licencia y conectar el MCP de Unity (hoy se trabaja sin MCP, comprobando con `Logs/Editor.log`).
 - **Bloqueos / pendientes del usuario:** poner nombre y correo reales en git (hoy los commits llevan `kdban` / `noreply@example.com`); elegir licencia; comprobar a mano que el juego arranca en el enlace publicado.
 - **Regla:** commit y push al cerrar cada fase (permiso permanente del usuario); a mitad de fase, solo si lo pide.
@@ -86,12 +87,12 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - [x] Modo infinito (`GameRules.GetNight`), pantalla de victoria
 - [x] Guardado de noches desbloqueadas y estrellas
 
-### Fase 6 — Interfaz y menús ⬜
-**Cierre:** todo el flujo se maneja desde la UI, sin tocar el editor.
-- [ ] HUD (noche, reloj, oro/cuota, reputación, pedidos urgentes)
-- [ ] Menú principal con fichas de noche, intro de noche, recetario
-- [ ] Pausa, ajustes, game over, victoria
-- [ ] Decidir UI Toolkit vs uGUI (ver decisiones abiertas)
+### Fase 6 — Interfaz y menús ✅
+**Cierre:** todo el flujo se maneja desde la UI, sin tocar el editor. *Verificado: compila; 46/46 pruebas EditMode; el usuario recorrió menú, HUD, pausa, recetario, ajustes y mejoras en Play Mode (2026-12-17). Decisión: UI Toolkit, construida por código (`GameUI`) con estilos en `Resources/UI/cantina.uss`. Diseño visual provisional: los detalles y el arte van después (fase 8).*
+- [x] HUD (noche, reloj, oro/cuota, reputación, pedidos urgentes)
+- [x] Menú principal con fichas de noche, intro de noche, recetario
+- [x] Pausa, ajustes, game over, victoria
+- [x] Decidir UI Toolkit vs uGUI (ver decisiones abiertas)
 
 ### Fase 7 — Accesibilidad e idiomas ⬜
 **Cierre:** español e inglés completos y las opciones de accesibilidad de la web presentes.
@@ -128,13 +129,13 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - **Los datos nacen en `web/src/js/data/`** y llegan a Unity con `npm run sync-unity`; no se editan a mano en `Resources/Data/`.
 - **Unity 6000.6.4f1, URP 2D**, 1 unidad = 100 px, salón de 10×6 unidades, cámara ortográfica fija.
 - **Reglas puras en C#** (`GameRules`) con pruebas EditMode, separadas de los MonoBehaviour.
-- **Textos por clave** (`menu.start`, `float.brawl`…), nunca escritos directamente.
+- **Textos por clave** (`menu.start`, `float.brawl`…), nunca escritos directamente. *(Hoy los textos de Unity están escritos directamente en español; se pasan a claves en la fase 7.)*
+- **UI Toolkit** para la interfaz (decidido el 2026-12-17), sin archivos UXML: se construye por código en `GameUI`.
 
 ## Decisiones abiertas
 
 - ¿PC, móvil o ambos? (define el input principal y el tamaño de la UI)
 - ¿Cámara fija de un salón o mapa más grande?
-- ¿UI Toolkit o uGUI?
 - ¿Estilo de arte final? ¿Quién lo hace?
 - ¿Licencia? ¿Repo público o privado? (Pages gratis exige público)
 - ¿Dónde se publica el build final (itch.io, Steam, solo GitHub)?
@@ -159,3 +160,4 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 | 2026-12-17 | Fase 3: salón en grises, jugador, botellas, vaso, clientes, pago y escena `Salon` | Compila sin errores (`Cantina.Runtime.dll` regenerada, sin `error CS`); el usuario jugó un pedido completo en Play Mode. Sin pruebas automáticas del bucle |
 | 2026-12-17 | Fase 4: grupos, paciencia, peleas de mesa, reputación, reloj y cuota, fin de noche con estrellas, gato y campana; 7 pruebas nuevas (`NightRulesTests`) | Compila sin errores; el usuario pasó las pruebas EditMode y jugó noches completas en Play Mode. Nada medido por mí en ejecución (sin MCP) |
 | 2026-12-17 | Fase 5: menú de noches, intro, 3 mejoras entre noches (6 efectos), reintento, victoria, modo infinito y progreso guardado; 12 pruebas nuevas (`ProgressionTests`). Corregida la prueba de urgencia de la fase 4 (comparaba el 28 % exacto con float) | Compila; 41/41 pruebas EditMode; el usuario jugó el flujo en Play Mode. Victoria y modo infinito sin jugar a mano |
+| 2026-12-17 | Fase 6: interfaz con UI Toolkit (HUD con barra de oro y reputación, pedidos urgentes, menú de noches, intro, mejoras, pausa, recetario, ajustes, victoria y fin de partida); `GameSettings` con 5 pruebas | Compila; 46/46 pruebas EditMode; el usuario la recorrió en Play Mode. Aspecto provisional |
