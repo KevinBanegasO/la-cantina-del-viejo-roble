@@ -433,9 +433,9 @@ namespace Cantina.Game
         }
 
         // Subtitulos de los sonidos (accesibilidad): mismo punto por el que pasara el audio real
-        void OnSound(SoundEvent e)
+        void OnSound(SoundEvent e, float param)
         {
-            if (!Settings.captions || caption == null) return;
+            if (!Settings.captions || caption == null || !SoundEvents.HasCaption(e)) return;
             caption.text = "[" + Loc.T(SoundEvents.CaptionKey(e)) + "]";
             captionTimer = 2.5f;
         }
@@ -651,7 +651,7 @@ namespace Cantina.Game
             var grid = scroll.contentContainer;
 
             VolumeSlider(grid, Loc.T("settings.musicVolume"), () => s.musicVolume, v => s.musicVolume = v);
-            VolumeSlider(grid, Loc.T("settings.sfx"), () => s.sfxVolume, v => s.sfxVolume = v);
+            VolumeSlider(grid, Loc.T("settings.sfx"), () => s.sfxVolume, v => s.sfxVolume = v, () => SoundEvents.Play(SoundEvent.Pour, 600f));   // suena un ejemplo al mover la barra
 
             // Clic o toque = siguiente valor y, al llegar al ultimo, vuelve al primero. Izquierda/derecha = anterior/siguiente (tambien con vuelta)
             Row(grid, Loc.T("settings.lang"), () => Loc.LanguageName(Loc.Language), d =>
@@ -685,7 +685,6 @@ namespace Cantina.Game
                 d => s.patience = Wrap(s.patience + d, GameSettings.PatienceFactors.Length));
             Row(grid, Loc.T("settings.noclock"), () => OnOff(s.noClock), d => { s.noClock = !s.noClock; salon.noClock = s.noClock; });
 
-            Lbl(Loc.T("settings.soundSoon"), "small muted center", p);
             Lbl(Loc.T("settings.keysHint"), "small muted center", p);
             NavBtn(Loc.T("settings.done"), "btn", CloseOverlay, p);
             overlayNav.Select(Mathf.Clamp(keepIndex, 0, overlayNav.items.Count - 1));
@@ -758,7 +757,7 @@ namespace Cantina.Game
         /// Barra deslizante 0..10: se arrastra con raton o dedo (captura del puntero), un toque en la barra salta a ese punto
         /// y con izquierda/derecha sube o baja un paso. Dibujada a mano para no depender del tema por defecto de UI Toolkit.
         /// </summary>
-        void VolumeSlider(VisualElement grid, string label, Func<int> get, Action<int> set)
+        void VolumeSlider(VisualElement grid, string label, Func<int> get, Action<int> set, Action preview = null)
         {
             var row = El("setting-slider", grid);
             var text = Ignore(Lbl("", "slider-label", row));
@@ -778,7 +777,7 @@ namespace Cantina.Game
             void Change(int v)
             {
                 v = Mathf.Clamp(v, 0, GameSettings.MaxVolume);
-                if (v != get()) { set(v); GameSession.SaveSettings(); }
+                if (v != get()) { set(v); GameSession.SaveSettings(); preview?.Invoke(); }
                 Refresh();
             }
             void FromX(float x)

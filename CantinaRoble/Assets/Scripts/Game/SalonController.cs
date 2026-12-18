@@ -140,6 +140,7 @@ namespace Cantina.Game
             Player = playerGo.AddComponent<PlayerController>();
             Player.Init(this, new Vector2(400f, 300f));
 
+            new GameObject("Audio").AddComponent<AudioManager>().Init(this);
             Ui = new GameObject("Interfaz").AddComponent<GameUI>();
             Ui.Init(this);
             RefreshWorldText();
@@ -216,6 +217,7 @@ namespace Cantina.Game
                 var go = new GameObject("Main Camera") { tag = "MainCamera" };
                 cam = go.AddComponent<Camera>();
             }
+            if (cam.GetComponent<AudioListener>() == null) cam.gameObject.AddComponent<AudioListener>();   // sin oyente no suena nada
             cam.orthographic = true;
             cam.transform.position = new Vector3(0f, 0f, -10f);
             cam.clearFlags = CameraClearFlags.SolidColor;
@@ -422,7 +424,11 @@ namespace Cantina.Game
             ReloadAs(SalonPhase.Intro);
         }
 
-        public void BeginNight() => Phase = SalonPhase.Playing;
+        public void BeginNight()
+        {
+            SoundEvents.Play(SoundEvent.Bell, 1080f);
+            Phase = SalonPhase.Playing;
+        }
 
         public void RetryNight()
         {
@@ -439,6 +445,7 @@ namespace Cantina.Game
         public void OpenUpgrades()
         {
             upgradeChoices = UpgradeEffects.PickChoices(GameSession.Run, rng);
+            SoundEvents.Play(SoundEvent.Bell, 1320f);
             Phase = SalonPhase.Upgrade;
         }
 
@@ -460,13 +467,18 @@ namespace Cantina.Game
                 GameSession.Progress.RecordNight(night, Stars, total);
                 GameSession.SaveProgress();
             }
-            if (night == total) Phase = SalonPhase.Victory;
+            if (night == total)
+            {
+                SoundEvents.Play(SoundEvent.Bell, 1500f);
+                Phase = SalonPhase.Victory;
+            }
             else OpenUpgrades();
         }
 
         void EndGame(string reason)
         {
             EndMessage = reason;
+            SoundEvents.Play(SoundEvent.Brawl);
             Phase = SalonPhase.GameOver;
         }
 
@@ -542,7 +554,7 @@ namespace Cantina.Game
             foreach (var t in Tables) if (t.Brawling) t.SetBrawling(false);
             foreach (var c in Customers) if (c.State == CustomerState.Seated) c.RestorePatience();
             Greybox.Float(Loc.T("float.bell"), Player.Pos + Vector2.up * 35f, new Color(0.99f, 0.88f, 0.28f));
-            SoundEvents.Play(SoundEvent.Bell);
+            SoundEvents.Play(SoundEvent.Bell, 1400f);
         }
 
         // ---------------------------------------------------------------- clic o toque en el salon
@@ -721,7 +733,7 @@ namespace Cantina.Game
             {
                 CounterGlass.Add(ing.id);
                 Greybox.Float(Loc.T("float.addedBar", ("name", Loc.Name(ing))), new Vector2(mixing.x, mixing.y - 25f), ing.Color);
-                SoundEvents.Play(SoundEvent.Pour);
+                SoundEvents.Play(SoundEvent.Pour, ing.pitch);
                 return true;
             }
             Greybox.Float(Loc.T("float.full"), above, new Color(0.97f, 0.53f, 0.53f));
@@ -732,7 +744,7 @@ namespace Cantina.Game
         {
             var match = GameRules.IdentifyDrink(glass);
             Greybox.Float(match != null ? Loc.T("float.discovered", ("name", Loc.Name(match))) : Loc.T("float.added", ("name", Loc.Name(ing))), at, ing.Color);
-            SoundEvents.Play(SoundEvent.Pour);
+            SoundEvents.Play(SoundEvent.Pour, ing.pitch);
         }
 
         bool UseTrash()
@@ -764,7 +776,7 @@ namespace Cantina.Game
                 hands.Add(new List<string>(CounterGlass));
                 CounterGlass.Clear();
                 Greybox.Float(Loc.T("float.picked"), at, new Color(0.99f, 0.9f, 0.54f));
-                SoundEvents.Play(SoundEvent.Pour);
+                SoundEvents.Play(SoundEvent.Pour, 660f);
                 return true;
             }
             if (hands.Count > 0 && CounterGlass.Count == 0)
@@ -772,7 +784,7 @@ namespace Cantina.Game
                 CounterGlass.AddRange(hands[hands.Count - 1]);
                 hands.RemoveAt(hands.Count - 1);
                 Greybox.Float(Loc.T("float.onBar"), at, new Color(0.89f, 0.91f, 0.94f));
-                SoundEvents.Play(SoundEvent.Pour);
+                SoundEvents.Play(SoundEvent.Pour, 480f);
                 return true;
             }
             return false;
@@ -786,7 +798,7 @@ namespace Cantina.Game
             {
                 t.SetBrawling(false);
                 Greybox.Float(Loc.T("float.cleaned"), t.pos + Vector2.down * 30f, new Color(0.29f, 0.87f, 0.5f));
-                SoundEvents.Play(SoundEvent.Bell);
+                SoundEvents.Play(SoundEvent.Bell, 880f);
                 return true;
             }
             // Primero el cliente con menos paciencia

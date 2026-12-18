@@ -787,10 +787,6 @@
       "v": "Music volume"
     },
     {
-      "k": "settings.soundSoon",
-      "v": "Volumes are saved, but nothing plays yet: audio arrives in a later phase."
-    },
-    {
       "k": "settings.keysHint",
       "v": "Up and down: choose | Left and right: change | Esc: close"
     },

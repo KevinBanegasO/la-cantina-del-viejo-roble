@@ -138,6 +138,7 @@ namespace Cantina.Game
             Release();
             if (!penalty) return;
             Greybox.Float(Loc.T("float.left", ("penalty", night.stoolPenalty.ToString("0"))), Pos + Vector2.up * 30f, new Color(0.97f, 0.44f, 0.44f));
+            SoundEvents.Play(SoundEvent.Brawl);
             salon.AddReputation(-night.stoolPenalty, "gameover.left");
         }
 
@@ -150,8 +151,9 @@ namespace Cantina.Game
 
         void Say(string[] lines, Color color)
         {
-            if (lines != null && lines.Length > 0)
-                Greybox.Float(lines[Random.Range(0, lines.Length)], Pos + Vector2.up * 48f, color);
+            if (lines == null || lines.Length == 0) return;
+            Greybox.Float(lines[Random.Range(0, lines.Length)], Pos + Vector2.up * 48f, color);
+            SoundEvents.Play(SoundEvent.Voice, Type.voice);
         }
 
         static void SetText(TextMesh t, string value) { if (t.text != value) t.text = value; }

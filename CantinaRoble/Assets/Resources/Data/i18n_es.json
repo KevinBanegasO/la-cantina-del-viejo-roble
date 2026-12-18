@@ -787,10 +787,6 @@
       "v": "Volumen de la música"
     },
     {
-      "k": "settings.soundSoon",
-      "v": "Los volúmenes se guardan, pero aún no suena nada: el audio llega en una fase posterior."
-    },
-    {
       "k": "settings.keysHint",
       "v": "Arriba y abajo: elegir | Izquierda y derecha: cambiar | Esc: cerrar"
     },

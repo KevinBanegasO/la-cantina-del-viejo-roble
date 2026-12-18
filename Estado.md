@@ -3,7 +3,7 @@
 > **Archivo vivo.** Cualquier persona o agente que empiece a trabajar aquí debe leerlo primero y actualizarlo al terminar.
 > Reglas de trabajo y convenciones: [AGENTS.md](AGENTS.md).
 
-**Última actualización:** 2026-12-17 · **Fase activa:** 8 (arte y animación, en curso) · **Fase 1:** casi cerrada
+**Última actualización:** 2026-12-17 · **Fase activa:** 8 (arte y animación, en curso) · 9 hecha · **Fase 1:** casi cerrada
 
 Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hecho pero sin verificar
 
@@ -20,13 +20,13 @@ Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hech
 | 6 | Interfaz y menús | ✅ |
 | 7 | Accesibilidad e idiomas (ES/EN) | ✅ |
 | 8 | Arte y animación | 🟨 |
-| 9 | Audio | ⬜ |
+| 9 | Audio | ✅ |
 | 10 | Pulido, builds y publicación | ⬜ |
 
 ## Ahora mismo
 
 - **Web publicada:** https://kevinbanegaso.github.io/la-cantina-del-viejo-roble/ (repo https://github.com/KevinBanegasO/la-cantina-del-viejo-roble). Se republica sola al hacer push de cambios en `web/`.
-- **Siguiente paso concreto:** fase 8: conseguir los sprites del salón (ver docs/ARTE.md) y soltarlos en `Resources/Art/`; después animaciones. Pendiente de la fase 7: anuncios para lector de pantalla.
+- **Siguiente paso concreto:** fase 8: conseguir los sprites del salón (ver docs/ARTE.md) y soltarlos en `Resources/Art/`; después animaciones. Después, fase 10 (pulido, builds y publicación). Pendiente de la fase 7: anuncios para lector de pantalla.
 - **Detalles y diseño:** el usuario quiere dedicar un tiempo a pulir el aspecto y el diseño más adelante (la interfaz actual es funcional pero provisional).
 - **Flujo actual:** menú → intro → noche → mejoras (o victoria tras la noche 6, o fin de partida), con pausa, recetario y ajustes. La escena `Salon` se recarga entre pantallas; el estado vive en `GameSession`; el progreso y los ajustes en `progress.json` y `settings.json` (`Application.persistentDataPath`).
 - **Pendiente de fase 1:** autor de git, licencia y conectar el MCP de Unity (hoy se trabaja sin MCP, comprobando con `Logs/Editor.log`).
@@ -112,11 +112,12 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - [ ] Animaciones (caminar, sentarse, pelea) y partículas (necesitan los sprites)
 - [ ] Decidir estilo de vista del salón (propuesta: desde arriba, ligeramente inclinada)
 
-### Fase 9 — Audio ⬜
-**Cierre:** música y efectos reales con subtítulos de accesibilidad.
-- [ ] Eventos de sonido de `web/docs/UNITY.md` §4 (botella con tono, monedas, pelea, campana, voz, maullido, basura)
-- [ ] Música por noche y ambiente (fuego, murmullos)
-- [ ] Mezcla y ajustes de volumen
+### Fase 9 — Audio ✅
+**Cierre:** música y efectos reales con subtítulos de accesibilidad. *Verificado: compila y el usuario escuchó efectos, música y ambiente en Play Mode (2026-12-17). Las pruebas `SoundSynthTests` no se confirmaron por separado. Decisión: sin archivos de audio; todo se sintetiza en C# (`SoundSynth`) con los mismos números que `web/src/js/audio/soundfx.js`, así suena como la web. Se pueden sustituir por clips grabados más adelante sin tocar los eventos.*
+- [x] Efectos: botella (tono por ingrediente), monedas, pelea, campana (varias frecuencias), voz por tipo de cliente, maullido, basura
+- [x] Música de laúd (2 melodías según la noche, tempo creciente) y ambiente (murmullo según clientes, fuego)
+- [x] Volúmenes de música y efectos conectados a Ajustes (la barra de efectos suena de ejemplo); subtítulos siguen funcionando
+- [ ] Opcional: mezcla fina o clips grabados en lugar de síntesis
 
 ### Fase 10 — Pulido, builds y publicación ⬜
 **Cierre:** versión compartible fuera del editor.
@@ -168,3 +169,4 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 | 2026-12-17 | Fase 7: `Loc` (es/en), exportador `export-i18n.js`, ajustes de accesibilidad, `GameInput` (teclado y mando), navegación de menús, subtítulos, ajustes rotatorios y barras de volumen táctiles; pruebas de idiomas y ajustes | Compila (log sin errores en la última compilación); pruebas EditMode en verde; el usuario lo probó en Play Mode. Mando y táctil real sin probar |
 | 2026-12-17 | Fase 8 (parcial): interfaz con arte de madera (botones, paneles, barriles, letrero, fondo), ventanas fijas con scroll propio, sistema `Art` para sprites del salón con respaldo gris, guía docs/ARTE.md | Compila; el usuario revisó menú y ajustes en Play Mode y corrigió alineación y scroll en varias rondas. Sprites del salón inexistentes; sin probar con arte real |
 | 2026-12-17 | Movimiento por clic o toque en todo el salón (`GridPath` A*, 5 pruebas), usar objetos tocándolos, botones opcionales en el HUD. Corregido un fallo: el centro exacto de una mesa contaba como casilla pisable aislada | Compila; el usuario probó a entregar bebidas; el fallo de la mesa inferior derecha se halló con trazas en `Editor.log` y se comprobó corregido |
+| 2026-12-17 | Fase 9: audio sintetizado (efectos, laúd por noche, murmullo y fuego), `AudioManager`, `SoundEvents` con parámetro, volúmenes en Ajustes; 7 pruebas de síntesis | Compila; el usuario escuchó todo en Play Mode ("todo excelente"). Pruebas EditMode de audio no confirmadas aparte |
