@@ -771,6 +771,10 @@
       "v": "Quit game"
     },
     {
+      "k": "sr.order",
+      "v": "{customer} orders {recipe}"
+    },
+    {
       "k": "upgrade.cardKey",
       "v": "[{n}]"
     },

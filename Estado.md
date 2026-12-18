@@ -3,7 +3,7 @@
 > **Archivo vivo.** Cualquier persona o agente que empiece a trabajar aquí debe leerlo primero y actualizarlo al terminar.
 > Reglas de trabajo y convenciones: [AGENTS.md](AGENTS.md).
 
-**Última actualización:** 2026-12-18 · **Fase activa:** 10 (en curso) · 8 y 9 hechas · **Fase 1:** casi cerrada
+**Última actualización:** 2026-12-18 (tarde) · **Fase activa:** 10 (en curso) · 8 y 9 hechas · **Fase 1:** casi cerrada
 
 Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hecho pero sin verificar
 
@@ -26,7 +26,7 @@ Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hech
 ## Ahora mismo
 
 - **Web publicada:** https://kevinbanegaso.github.io/la-cantina-del-viejo-roble/ (repo https://github.com/KevinBanegasO/la-cantina-del-viejo-roble). Se republica sola al hacer push de cambios en `web/`.
-- **Siguiente paso concreto:** fase 10: probar las 6 noches a mano, pasar las pruebas EditMode (incluye `BalanceTests`), animación de pelea y partículas, página de descarga (GitHub Releases o itch.io), README final, licencia y créditos. Pendiente de la fase 7: anuncios para lector de pantalla.
+- **Siguiente paso concreto:** fase 10: probar las 6 noches a mano, pasar las pruebas EditMode (incluye `BalanceTests`), animación de pelea y partículas, página de descarga (GitHub Releases o itch.io), README final, licencia y créditos. Pendiente de la fase 7: probar los avisos para lector de pantalla (escritos, sin compilar).
 - **En curso (fuera de plan):** economía progresiva (hecha y probada) y ahora juego infinito con mejoras conservadas al perder (escrito, falta compilar y probar). Ver Fase 10.
 - **Detalles y diseño:** el usuario quiere dedicar un tiempo a pulir el aspecto y el diseño más adelante (la interfaz actual es funcional pero provisional).
 - **Flujo actual:** menú → intro → noche → mejoras (o victoria tras la noche 6, o fin de partida), con pausa, recetario y ajustes. La escena `Salon` se recarga entre pantallas; el estado vive en `GameSession`; el progreso y los ajustes en `progress.json` y `settings.json` (`Application.persistentDataPath`).
@@ -133,7 +133,10 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - [x] **Fuera del plan (2026-12-18): globo de pedido y letras de botellas.** Compila y el usuario lo vio en Play («se ve bien»). El pedido del cliente va en un globo de texto crema con borde de madera, colita y el icono de la mezcla arriba (`OrderBubble`, se ajusta al texto; alto contraste: blanco y negro). Tras verlo el usuario, el icono se perdía: ahora es más grande (0,46) y va sobre una chapa oscura con aro dorado dibujada en la propia textura (`RecipeIcons`, 96 px), así se ve igual en el globo y en los menús; sin compilar ni probar. Las letras sobre las botellas pasan a ser solo una opción de accesibilidad (por defecto desactivada; quien ya tenga guardado `settings.json` con letras activas las conserva) y llevan chapa oscura con texto blanco para que se lean
 - [ ] Rendimiento y pruebas manuales de las 6 noches
 - [ ] Build (WebGL y/o Windows) y página de descarga (GitHub Releases o itch.io). Build de Windows hecha y probada por el usuario (130 MB, funciona) con `Assets/Editor/BuildScript.cs` (menú *Cantina > Construir para Windows*, salida en `CantinaRoble/Builds/Windows/`, ignorada por git). Falta la página de descarga
-- [ ] README final, licencia, créditos
+- [ ] **Idea del usuario (2026-12-18): exportar a APK para jugar en móvil.** Aplazada hasta después de presentar. Por hacer: instalar el módulo *Android Build Support* (SDK, JDK, NDK) desde Unity Hub; fijar orientación horizontal; adaptar la interfaz (menú, taller, recetario y textos) a pantallas pequeñas; esconder «Salir del juego» en Android; probar el táctil en un teléfono real (hoy sin probar); revisar rendimiento de iconos y audio generados por código; añadir un `BuildScript` para Android como el de Windows. Mientras tanto, la versión web publicada se abre en el móvil, pero es la web original, sin la economía progresiva ni el mercado
+- [x] README actualizado (Windows, controles, accesibilidad), `LICENSE` (todos los derechos reservados, elegido por el usuario el 2026-12-18) y `CREDITOS.md`. Lista de pruebas a mano en [docs/PRUEBAS.md](docs/PRUEBAS.md)
+- [ ] ⚠️ **Avisos para lector de pantalla (2026-12-18):** `Announcer` envía textos a `AssistiveSupport.notificationDispatcher.SendAnnouncement` (pedidos nuevos, subtítulos, textos flotantes y elemento elegido en los menús) solo si el sistema tiene un lector activo. **Compila** (dll regenerada a las 07:58 y con `Announcer` dentro), pero sin probar: depende de que Unity lo soporte en la plataforma y no hay lector real con que comprobarlo. Falta además la clave `sr.order` en pruebas de idiomas (`check-i18n` OK)
+- [ ] Balance: revisado solo sobre el papel (no hay líneas `[Balance]` en `Editor.log` para medir). Con las 3 recetas de nivel 1 (15, 24 y 24 de oro) las cuotas de las noches 4 a 6 (270 a 380) exigen 11 a 16 bebidas, y el oro acumulado de las noches 1 a 3 alcanza para soda (50) y una receta de 100. No se cambió ningún número; hay que mirar las líneas `[Balance]` tras jugar las 6 noches
 
 ## Decisiones tomadas
 
@@ -200,4 +203,6 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 | 2026-12-18 | Fase 10 (fuera de plan): juego infinito con mejoras conservadas, topes y precios crecientes, cuota ×1,12, menú nuevo, sin reintento ni victoria; pruebas nuevas | `check-i18n` OK y `sync-unity`; **sin compilar ni probar** |
 | 2026-12-18 | Fase 10 (fuera de plan): ingredientes y recetas con oro, iconos de mezclas por código, cartelitos y brillo en las botellas; 7 pruebas nuevas | `check-i18n` OK y `sync-unity`; **sin compilar ni probar** |
 | 2026-12-18 | Fase 10 (fuera de plan): globo de texto para el pedido del cliente; letras de las botellas opcionales y legibles | **Sin compilar ni probar** |
+| 2026-12-18 | Fase 10: README, LICENSE, CREDITOS.md, docs/PRUEBAS.md y avisos para lector de pantalla (`Announcer`) | `check-i18n` OK y `sync-unity`; el C# compila (dll regenerada); sin probar con lector; licencia elegida por el usuario |
+| 2026-12-18 | Fase 10: Run All tras los cambios de la tarde: 94 de 96 en verde; fallan 2 de `GridPathTests` (`ClosedOffGoalGivesNoPath`, `PathGoesAroundAnObstacleAndNeverStepsOnIt`). Causa: el muro de la prueba (x 190..210) coincidía con los centros de celda de 20 px y quedaba abierto. Se ensanchó a 185..215; `GridPath.cs` no cambió | Tras la corrección el usuario repitió Run All: **96/96 en verde** (captura del Test Runner) |
 | 2026-12-18 | Fase 10: pruebas EditMode completas, incluidas las 3 de `BalanceTests` | El usuario ejecutó Run All en el Test Runner: todo en verde (no anotó el total) |

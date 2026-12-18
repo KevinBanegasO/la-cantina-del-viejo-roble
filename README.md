@@ -1,12 +1,32 @@
 # La Cantina del Viejo Roble
 
 Roguelike de gestión en 2D: sirve tragos combinando ingredientes, atiende a clientes con personalidades distintas,
-evita que las mesas se líen a golpes y haz famosa tu taberna a lo largo de 6 noches (y un modo infinito).
+evita que las mesas se líen a golpes y haz famosa tu taberna. Cada noche pide más oro que la anterior y el juego no
+termina: si pierdes, vuelves a la noche 1 pero conservas las mejoras, los ingredientes y las recetas que compraste.
 
 - **`web/`** — versión jugable en el navegador (JavaScript puro, español e inglés, con accesibilidad).
-- **`CantinaRoble/`** — porte a Unity 6 en curso.
+- **`CantinaRoble/`** — versión de escritorio en Unity 6 (la principal).
 - **[Estado.md](Estado.md)** — plan por fases y estado actual. Empieza aquí.
 - **[AGENTS.md](AGENTS.md)** — guía de trabajo para colaboradores y agentes.
+
+## Jugar la versión de Windows
+
+1. En Unity: menú *Cantina → Construir para Windows* (sale en `CantinaRoble/Builds/Windows/`).
+2. Copia **toda** la carpeta `Windows` (no solo el `.exe`) y abre `LaCantinaDelViejoRoble.exe`.
+
+## Cómo se juega (Unity)
+
+- **Moverte:** WASD o flechas; o clic / toque en el suelo. **Usar:** Espacio, E o A del mando; o clic en botellas, vaso, basura, clientes y mesas.
+- Toma ingredientes de las botellas, mézclalos en el vaso de la barra y sirve la bebida a quien la pidió (el globo de cada cliente dice qué quiere).
+- Cada noche tienes una cuota de oro. Los clientes pierden la paciencia y las mesas pueden liarse a golpes: límpialas.
+- **T:** taller y mercado (compra mejoras, ingredientes y recetas con oro; pausa la noche). Al terminar la noche eliges entre mejoras grandes.
+- **R:** recetario · **Q:** campana de calma · **Esc / P:** pausa.
+
+## Accesibilidad
+
+Ajustes → «Ajustes y accesibilidad»: alto contraste, texto en 3 tamaños, reducir movimiento, subtítulos de sonidos,
+letras en los ingredientes, paciencia ajustable, modo sin reloj, español e inglés. Se maneja con teclado, mando, ratón o toque.
+Lector de pantalla: el juego envía avisos (pedidos, sonidos, selección de menús) a través de `UnityEngine.Accessibility`, pero depende de que Unity lo soporte en la plataforma y no se ha probado con un lector real. Los controles no se pueden reasignar.
 
 ## Jugar la versión web
 
@@ -25,6 +45,6 @@ Con GitHub Pages activado (*Settings → Pages → Source: GitHub Actions*), la 
 Necesitas Unity **6000.6.4f1** (Unity Hub → abrir la carpeta `CantinaRoble/`). Los datos del juego se generan desde la web:
 ver [web/docs/UNITY.md](web/docs/UNITY.md) y [AGENTS.md](AGENTS.md).
 
-## Licencia
+## Licencia y créditos
 
-Pendiente de definir por el autor. Hasta entonces, todos los derechos reservados.
+Todos los derechos reservados (ver [LICENSE](LICENSE)). Créditos de arte, audio y herramientas en [CREDITOS.md](CREDITOS.md).

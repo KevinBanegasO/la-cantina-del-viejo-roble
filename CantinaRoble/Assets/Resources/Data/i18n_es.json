@@ -771,6 +771,10 @@
       "v": "Salir del juego"
     },
     {
+      "k": "sr.order",
+      "v": "{customer} pide {recipe}"
+    },
+    {
       "k": "upgrade.cardKey",
       "v": "[{n}]"
     },

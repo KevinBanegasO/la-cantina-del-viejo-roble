@@ -132,6 +132,7 @@ namespace Cantina.Game
         /// <summary>Texto que sube y se desvanece (equivale a addFloatingText de la web). Posicion en pixeles del canvas web.</summary>
         public static void Float(string text, Vector2 canvasPos, Color color)
         {
+            Announcer.Say(text);
             var tm = Label("Flotante", null, CanvasSpace.ToWorld(canvasPos.x, canvasPos.y), text, color, 100, 0.045f);
             tm.gameObject.AddComponent<FloatingText>().Init(tm, color);
         }

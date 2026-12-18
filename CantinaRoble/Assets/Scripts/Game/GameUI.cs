@@ -35,7 +35,17 @@ namespace Cantina.Game
                 Current?.element.RemoveFromClassList("selected");
                 index = i;
                 Current.element.AddToClassList("selected");
+                Announcer.Say(Spoken(Current.element));
                 if (scroll) Current.element.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(Current.element);   // que se vea con teclado o mando; el raton no desplaza
+            }
+
+            // Texto que leeria un lector de pantalla para el elemento elegido: el del boton o el de sus etiquetas
+            static string Spoken(VisualElement e)
+            {
+                if (e is Button b && !string.IsNullOrEmpty(b.text)) return b.text;
+                var parts = new List<string>();
+                e.Query<Label>().ForEach(l => { if (!string.IsNullOrEmpty(l.text)) parts.Add(l.text); });
+                return string.Join(". ", parts);
             }
 
             public void Move(int step)
@@ -443,6 +453,7 @@ namespace Cantina.Game
         {
             if (!Settings.captions || caption == null || !SoundEvents.HasCaption(e)) return;
             caption.text = "[" + Loc.T(SoundEvents.CaptionKey(e)) + "]";
+            Announcer.Say(Loc.T(SoundEvents.CaptionKey(e)));
             captionTimer = 2.5f;
         }
 

@@ -10,8 +10,9 @@ namespace Cantina.Tests
         const float W = 400f, H = 300f;
 
         static bool Open(Vector2 p) => p.x > 5f && p.x < W - 5f && p.y > 5f && p.y < H - 5f;
-        // Muro vertical en x 190..210 con un hueco abajo (y > 250)
-        static bool Wall(Vector2 p) => Open(p) && !(p.x > 190f && p.x < 210f && p.y < 250f);
+        // Muro vertical en x 185..215 con un hueco abajo (y > 250). Es mas ancho que una celda (20 px) y no coincide con
+        // los centros de celda (190 y 210), que es lo unico que la rejilla comprueba: con 190..210 quedaban abiertos.
+        static bool Wall(Vector2 p) => Open(p) && !(p.x > 185f && p.x < 215f && p.y < 250f);
 
         [Test]
         public void OpenFieldGivesDirectPath()
@@ -49,7 +50,7 @@ namespace Cantina.Tests
         [Test]
         public void ClosedOffGoalGivesNoPath()
         {
-            bool Closed(Vector2 p) => Open(p) && !(p.x > 190f && p.x < 210f);        // muro completo
+            bool Closed(Vector2 p) => Open(p) && !(p.x > 185f && p.x < 215f);        // muro completo
             Assert.IsNull(GridPath.Find(new Vector2(60, 100), new Vector2(340, 100), Closed, W, H));
         }
 

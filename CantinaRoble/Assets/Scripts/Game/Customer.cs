@@ -116,6 +116,7 @@ namespace Cantina.Game
             // Sentado, mira hacia la mesa (en una silla) o hacia la barra (en un taburete)
             anim.SetRestFacing(Table != null ? Table.pos - Chair.pos : Vector2.left, Table != null ? 0.14f : 0f);
             Say(Loc.Greet(Type), new Color(0.9f, 0.95f, 1f));
+            Announcer.Say(Loc.T("sr.order", ("customer", displayName), ("recipe", Loc.Name(Recipe))));
         }
 
         void TickPatience(float dt)
