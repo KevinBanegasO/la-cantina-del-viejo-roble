@@ -29,7 +29,8 @@ namespace Cantina.Game
         }
     }
 
-    public enum SalonPhase { Playing, NightPassed, GameOver }
+    /// <summary>Pantallas de la partida (flow.js): menu, intro de noche, noche en juego, mejoras, victoria y fin de partida.</summary>
+    public enum SalonPhase { Menu, Intro, Playing, Upgrade, Victory, GameOver }
 
     /// <summary>
     /// Fase 4: una noche completa con las reglas de la web. Construye el salon desde layout.json y lleva el bucle:
@@ -41,19 +42,19 @@ namespace Cantina.Game
     {
         static readonly Rect CounterRect = new Rect(210f, 160f, 50f, 420f);
         const float ShelfRight = 148f;       // la estanteria es solida hasta aqui
-        static int pendingNight;             // temporal hasta la fase 5 (progresion): permite pasar a la noche siguiente
+        const float BaseSpeed = 235f;        // px/s
 
-        [Header("Partida")]
-        public int night = 1;
-        public float playerSpeed = 235f;     // px/s
-        public int maxHands = 2;
-        public float tipMultiplier = 1f;
-        public float PatienceDecayMult = 1f;
-        public bool canCrossCounter;
-        public int bellCharges;              // la campana llega con una mejora (fase 5); sube este valor para probarla
+        // Valores de la noche en curso: salen de GameSession.Run (noche y mejoras) al cargar la escena
+        [HideInInspector] public int night = 1;
+        [HideInInspector] public float playerSpeed = BaseSpeed;
+        [HideInInspector] public int maxHands = RunState.StartingHands;
+        [HideInInspector] public float tipMultiplier = 1f;
+        [HideInInspector] public float PatienceDecayMult = 1f;
+        [HideInInspector] public bool canCrossCounter;
+        [HideInInspector] public int bellCharges;
         public bool noClock;                 // opcion de accesibilidad: la noche termina al llegar a la cuota
 
-        public SalonPhase Phase { get; private set; } = SalonPhase.Playing;
+        public SalonPhase Phase { get; private set; } = SalonPhase.Menu;
         public bool Playing => Phase == SalonPhase.Playing;
         public int Money { get; private set; }
         public int Served { get; private set; }
@@ -78,11 +79,23 @@ namespace Cantina.Game
         float catWake;
         float spawnTimer = 1.2f;             // el primer cliente llega casi enseguida
         readonly Random rng = new Random();
-        GUIStyle hudStyle, hintStyle, bigStyle, midStyle;
+        GUIStyle hudStyle, hintStyle, bigStyle, midStyle, btnStyle;
+        List<UpgradeDef> upgradeChoices = new List<UpgradeDef>();
 
         void Awake()
         {
-            if (pendingNight > 0) { night = pendingNight; pendingNight = 0; }
+            // La escena se recarga entre pantallas: lo que debe sobrevivir vive en GameSession
+            var run = GameSession.Run;
+            night = run.Night;
+            playerSpeed = BaseSpeed * run.SpeedMult;
+            maxHands = run.MaxHands;
+            tipMultiplier = run.TipMult;
+            PatienceDecayMult = run.PatienceDecayMult;
+            canCrossCounter = run.CanCrossCounter;
+            bellCharges = run.BellCharges;
+            Phase = GameSession.NextPhase;
+            GameSession.NextPhase = SalonPhase.Menu;
+
             SetupCamera();
             layout = GameDatabase.Layout;
             trash = layout.trashCan;
@@ -179,10 +192,7 @@ namespace Cantina.Game
 
             if (!Playing)
             {
-                if (kb == null) return;
-                if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) Restart(night);
-                else if (Phase == SalonPhase.NightPassed && kb.nKey.wasPressedThisFrame && night < GameDatabase.Nights.Count)
-                    Restart(night + 1);
+                if (kb != null) HandleMenuKeys(kb);
                 return;
             }
 
@@ -220,16 +230,91 @@ namespace Cantina.Game
             cam.orthographicSize = Mathf.Max(halfH, halfW / Mathf.Max(0.1f, cam.aspect));
         }
 
-        void Restart(int nextNight)
+        // ---------------------------------------------------------------- flujo entre pantallas (flow.js)
+
+        static bool Confirm(Keyboard kb) => kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame;
+
+        void HandleMenuKeys(Keyboard kb)
         {
-            pendingNight = nextNight;
+            switch (Phase)
+            {
+                case SalonPhase.Menu:
+                    for (int n = 1; n <= GameDatabase.Nights.Count && n <= 9; n++)
+                        if (kb[(Key)((int)Key.Digit1 + n - 1)].wasPressedThisFrame && n <= GameSession.Progress.unlocked) StartRun(n);
+                    if (Confirm(kb)) StartRun(Mathf.Min(GameSession.Progress.unlocked, GameDatabase.Nights.Count));
+                    break;
+                case SalonPhase.Intro:
+                    if (Confirm(kb) || kb.spaceKey.wasPressedThisFrame) BeginNight();
+                    break;
+                case SalonPhase.Upgrade:
+                    for (int i = 0; i < upgradeChoices.Count; i++)
+                        if (kb[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) ChooseUpgrade(i);
+                    break;
+                case SalonPhase.Victory:
+                    if (Confirm(kb)) OpenUpgrades();                  // seguir en modo infinito
+                    else if (kb.mKey.wasPressedThisFrame) GoToMenu();
+                    break;
+                case SalonPhase.GameOver:
+                    if (Confirm(kb)) RetryNight();
+                    else if (kb.mKey.wasPressedThisFrame) GoToMenu();
+                    break;
+            }
+        }
+
+        // La escena se recarga para reconstruir el salon con la noche y las mejoras nuevas
+        void ReloadAs(SalonPhase phase)
+        {
+            GameSession.NextPhase = phase;
+            if (phase == SalonPhase.Intro) GameSession.Snapshot = GameSession.Run.Clone();   // para poder reintentar
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        void StartRun(int level)
+        {
+            GameSession.Run = new RunState { Night = level };
+            ReloadAs(SalonPhase.Intro);
+        }
+
+        void BeginNight() => Phase = SalonPhase.Playing;
+
+        void RetryNight()
+        {
+            GameSession.Run = GameSession.Snapshot.Clone();
+            ReloadAs(SalonPhase.Intro);
+        }
+
+        void GoToMenu()
+        {
+            GameSession.Run = new RunState();
+            ReloadAs(SalonPhase.Menu);
+        }
+
+        void OpenUpgrades()
+        {
+            upgradeChoices = UpgradeEffects.PickChoices(GameSession.Run, rng);
+            Phase = SalonPhase.Upgrade;
+        }
+
+        void ChooseUpgrade(int index)
+        {
+            if (index < 0 || index >= upgradeChoices.Count) return;
+            UpgradeEffects.Apply(upgradeChoices[index].id, GameSession.Run);
+            GameSession.Run.Night = night + 1;
+            ReloadAs(SalonPhase.Intro);
         }
 
         void FinishNight()
         {
             Stars = GameRules.StarsFor(Money, Night.quota);
-            Phase = SalonPhase.NightPassed;
+            GameSession.Run.BellCharges = bellCharges;       // las cargas gastadas no se recuperan
+            int total = GameDatabase.Nights.Count;
+            if (night <= total)
+            {
+                GameSession.Progress.RecordNight(night, Stars, total);
+                GameSession.SaveProgress();
+            }
+            if (night == total) Phase = SalonPhase.Victory;
+            else OpenUpgrades();
         }
 
         void EndGame(string reason)
@@ -495,8 +580,10 @@ namespace Cantina.Game
         void CompleteOrder(Customer c)
         {
             int earned = GameRules.Payout(c.Recipe.price, c.Patience / c.MaxPatience, tipMultiplier, c.Type.tip);
-            Money += earned;
+            Money += earned;                       // oro de esta noche (cuota)
             Served++;
+            GameSession.Run.Money += earned;       // oro total de la partida
+            GameSession.Run.TotalServed++;
             Greybox.Float($"+${earned} {c.Recipe.name}", c.Pos + Vector2.up * 32f, new Color(0.99f, 0.88f, 0.28f));
             c.LeaveHappy();
             AddReputation(GameRules.ReputationPerServe);
@@ -510,6 +597,11 @@ namespace Cantina.Game
         public string IngredientText(RecipeDef r)
             => string.Join("+", r.ingredients.Select(id => GameDatabase.GetIngredient(id)?.@short ?? id));
 
+        // IMGUI provisional: la interfaz real (UI Toolkit o uGUI) llega en la fase 6.
+        Rect Panel(float s, float w, float h) => new Rect(Screen.width / 2f - w * s / 2f, Screen.height / 2f - h * s / 2f, w * s, h * s);
+
+        static string StarText(int n) => new string('*', n) + new string('-', 3 - n);
+
         void OnGUI()
         {
             float s = Screen.height / 600f;
@@ -519,39 +611,115 @@ namespace Cantina.Game
                 hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter };
                 bigStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 midStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
+                btnStyle = new GUIStyle(GUI.skin.button) { wordWrap = true };
             }
             hudStyle.fontSize = Mathf.RoundToInt(17 * s);
             hintStyle.fontSize = Mathf.RoundToInt(14 * s);
             bigStyle.fontSize = Mathf.RoundToInt(30 * s);
-            midStyle.fontSize = Mathf.RoundToInt(18 * s);
+            midStyle.fontSize = Mathf.RoundToInt(17 * s);
+            btnStyle.fontSize = Mathf.RoundToInt(16 * s);
 
-            int secs = Mathf.CeilToInt(TimeLeft);
-            string clock = noClock ? "sin reloj" : $"{secs / 60}:{secs % 60:00}";
-            string bell = bellCharges > 0 ? $"    Campana (Q): {bellCharges}" : "";
-            GUI.Label(new Rect(10 * s, 6 * s, 980 * s, 30 * s),
-                $"Noche {night}: {Night.name}    {clock}    Oro: {Money}/{Night.quota}    Reputacion: {Reputation:0}{bell}", hudStyle);
-            GUI.Label(new Rect(0, Screen.height - 34 * s, Screen.width, 30 * s),
-                "WASD/flechas: mover   E o Espacio: coger / mezclar / servir / tirar / separar pelea / acariciar gato", hintStyle);
+            if (Phase != SalonPhase.Menu)
+            {
+                int secs = Mathf.CeilToInt(TimeLeft);
+                string clock = noClock ? "sin reloj" : $"{secs / 60}:{secs % 60:00}";
+                string bell = bellCharges > 0 ? $"    Campana (Q): {bellCharges}" : "";
+                GUI.Label(new Rect(10 * s, 6 * s, 980 * s, 30 * s),
+                    $"Noche {night}: {Night.name}    {clock}    Oro: {Money}/{Night.quota}    Reputacion: {Reputation:0}{bell}", hudStyle);
+            }
+            if (Playing)
+                GUI.Label(new Rect(0, Screen.height - 34 * s, Screen.width, 30 * s),
+                    "WASD/flechas: mover   E o Espacio: coger / mezclar / servir / tirar / separar pelea / acariciar gato   Q: campana", hintStyle);
 
-            if (Playing) return;
+            switch (Phase)
+            {
+                case SalonPhase.Menu: DrawMenu(s); break;
+                case SalonPhase.Intro: DrawIntro(s); break;
+                case SalonPhase.Upgrade: DrawUpgrades(s); break;
+                case SalonPhase.Victory: DrawVictory(s); break;
+                case SalonPhase.GameOver: DrawGameOver(s); break;
+            }
+        }
 
-            var box = new Rect(Screen.width / 2f - 260 * s, Screen.height / 2f - 130 * s, 520 * s, 260 * s);
+        void DrawMenu(float s)
+        {
+            var box = Panel(s, 620, 400);
             GUI.Box(box, GUIContent.none);
-            if (Phase == SalonPhase.NightPassed)
+            GUI.Label(new Rect(box.x, box.y + 14 * s, box.width, 50 * s), "La Cantina del Viejo Roble", bigStyle);
+            var progress = GameSession.Progress;
+            int total = GameDatabase.Nights.Count;
+            int cols = 3;
+            for (int n = 1; n <= total; n++)
             {
-                GUI.Label(new Rect(box.x, box.y + 20 * s, box.width, 50 * s), "¡Noche superada!", bigStyle);
-                GUI.Label(new Rect(box.x + 20 * s, box.y + 80 * s, box.width - 40 * s, 80 * s),
-                    $"Estrellas: {Stars} de 3\nOro: {Money} (cuota {Night.quota})    Servidos: {Served}", midStyle);
-                bool more = night < GameDatabase.Nights.Count;
-                GUI.Label(new Rect(box.x + 20 * s, box.y + 180 * s, box.width - 40 * s, 60 * s),
-                    more ? "Enter: repetir la noche    N: noche siguiente" : "Enter: repetir la noche", midStyle);
+                int col = (n - 1) % cols, row = (n - 1) / cols;
+                var r = new Rect(box.x + (40 + col * 190) * s, box.y + (90 + row * 110) * s, 170 * s, 90 * s);
+                bool open = n <= progress.unlocked;
+                GUI.enabled = open;
+                string label = open ? $"Noche {n}\n{GameDatabase.Nights[n - 1].name}\n{StarText(progress.StarsFor(n))}   [{n}]" : $"Noche {n}\nbloqueada";
+                if (GUI.Button(r, label, btnStyle)) StartRun(n);
+                GUI.enabled = true;
             }
-            else
+            int next = Mathf.Min(progress.unlocked, total);
+            string cont = progress.unlocked > 1 ? $"Enter: continuar en la noche {next}" : "Enter: empezar";
+            GUI.Label(new Rect(box.x + 20 * s, box.y + 330 * s, box.width - 40 * s, 40 * s), cont + "   (o elige una noche desbloqueada)", midStyle);
+        }
+
+        void DrawIntro(float s)
+        {
+            var box = Panel(s, 600, 380);
+            GUI.Box(box, GUIContent.none);
+            GUI.Label(new Rect(box.x, box.y + 14 * s, box.width, 50 * s), $"Noche {night}: {Night.name}", bigStyle);
+            GUI.Label(new Rect(box.x + 30 * s, box.y + 70 * s, box.width - 60 * s, 70 * s), Night.tip, midStyle);
+            GUI.Label(new Rect(box.x + 30 * s, box.y + 140 * s, box.width - 60 * s, 30 * s),
+                $"Paciencia base: {Night.patience:0}s    Duracion: {Night.time:0}s    Cuota: {Night.quota:0} de oro", midStyle);
+
+            var news = new List<string>();
+            foreach (var r in GameDatabase.Recipes.Where(r => r.level == night))
+                news.Add($"Nueva receta: {r.name} ({IngredientText(r)}) - {r.price} de oro");
+            foreach (var c in GameDatabase.CustomerTypes.Where(c => c.level == night))
+                news.Add($"Nuevo cliente: {c.label} - {c.blurb}");
+            GUI.Label(new Rect(box.x + 30 * s, box.y + 180 * s, box.width - 60 * s, 130 * s), string.Join("\n", news), midStyle);
+
+            if (GUI.Button(new Rect(box.x + 190 * s, box.y + 320 * s, 220 * s, 40 * s), "Empezar la noche (Enter)", btnStyle)) BeginNight();
+        }
+
+        void DrawUpgrades(float s)
+        {
+            var box = Panel(s, 760, 380);
+            GUI.Box(box, GUIContent.none);
+            GUI.Label(new Rect(box.x, box.y + 14 * s, box.width, 50 * s), $"Noche {night} superada  {StarText(Stars)}", bigStyle);
+            GUI.Label(new Rect(box.x + 20 * s, box.y + 66 * s, box.width - 40 * s, 30 * s),
+                $"Oro de la noche: {Money} (cuota {Night.quota}). Elige una mejora para la noche {night + 1}:", midStyle);
+            for (int i = 0; i < upgradeChoices.Count; i++)
             {
-                GUI.Label(new Rect(box.x, box.y + 20 * s, box.width, 50 * s), "Fin de la partida", bigStyle);
-                GUI.Label(new Rect(box.x + 20 * s, box.y + 80 * s, box.width - 40 * s, 90 * s), EndMessage, midStyle);
-                GUI.Label(new Rect(box.x + 20 * s, box.y + 190 * s, box.width - 40 * s, 40 * s), "Enter: reintentar la noche", midStyle);
+                var u = upgradeChoices[i];
+                var r = new Rect(box.x + (25 + i * 235) * s, box.y + 110 * s, 220 * s, 240 * s);
+                if (GUI.Button(r, $"[{i + 1}]  {u.title}\n\n{u.desc}\n\n({u.tag})", btnStyle)) ChooseUpgrade(i);
             }
+        }
+
+        void DrawVictory(float s)
+        {
+            var box = Panel(s, 600, 380);
+            GUI.Box(box, GUIContent.none);
+            int total = GameDatabase.Nights.Count;
+            GUI.Label(new Rect(box.x, box.y + 14 * s, box.width, 50 * s), "¡Victoria!", bigStyle);
+            GUI.Label(new Rect(box.x + 30 * s, box.y + 70 * s, box.width - 60 * s, 160 * s),
+                $"Superaste las {total} noches de la cantina.\n\nEstrellas: {GameSession.Progress.TotalStars} de {total * 3}\n" +
+                $"Clientes servidos: {GameSession.Run.TotalServed}\nOro total: {GameSession.Run.Money}\n\nDesbloqueaste el modo infinito: cada noche sera mas dificil.", midStyle);
+            if (GUI.Button(new Rect(box.x + 40 * s, box.y + 300 * s, 240 * s, 45 * s), "Seguir en modo infinito (Enter)", btnStyle)) OpenUpgrades();
+            if (GUI.Button(new Rect(box.x + 320 * s, box.y + 300 * s, 240 * s, 45 * s), "Menu principal (M)", btnStyle)) GoToMenu();
+        }
+
+        void DrawGameOver(float s)
+        {
+            var box = Panel(s, 560, 340);
+            GUI.Box(box, GUIContent.none);
+            GUI.Label(new Rect(box.x, box.y + 14 * s, box.width, 50 * s), "Fin de la partida", bigStyle);
+            GUI.Label(new Rect(box.x + 30 * s, box.y + 70 * s, box.width - 60 * s, 130 * s),
+                $"{EndMessage}\n\nNoche: {night}    Oro de la noche: {Money}/{Night.quota}\nClientes servidos: {GameSession.Run.TotalServed}", midStyle);
+            if (GUI.Button(new Rect(box.x + 30 * s, box.y + 250 * s, 240 * s, 45 * s), "Reintentar la noche (Enter)", btnStyle)) RetryNight();
+            if (GUI.Button(new Rect(box.x + 290 * s, box.y + 250 * s, 240 * s, 45 * s), "Menu principal (M)", btnStyle)) GoToMenu();
         }
     }
 }

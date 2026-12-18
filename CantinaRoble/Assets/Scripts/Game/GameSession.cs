@@ -1,0 +1,30 @@
+using System.IO;
+using UnityEngine;
+using Cantina.Rules;
+
+namespace Cantina.Game
+{
+    /// <summary>Datos que sobreviven al recargar la escena entre pantallas: partida en curso, copia para reintentar y progreso.</summary>
+    public static class GameSession
+    {
+        public static RunState Run = new RunState();
+        public static RunState Snapshot = new RunState();     // estado al empezar la noche, para reintentarla
+        public static SalonPhase NextPhase = SalonPhase.Menu;  // pantalla con la que arranca la escena al cargarse
+
+        static ProgressData progress;
+
+        public static string ProgressPath => Path.Combine(Application.persistentDataPath, "progress.json");
+        public static ProgressData Progress => progress ?? (progress = ProgressData.Load(ProgressPath));
+        public static void SaveProgress() => Progress.Save(ProgressPath);
+
+        // Con "Enter Play Mode sin recargar dominio" los estaticos sobrevivirian entre ejecuciones
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            Run = new RunState();
+            Snapshot = new RunState();
+            NextPhase = SalonPhase.Menu;
+            progress = null;
+        }
+    }
+}
