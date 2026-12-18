@@ -64,5 +64,49 @@ namespace Cantina.Tests
             }
             finally { if (File.Exists(path)) File.Delete(path); }
         }
-    }
+    
+        [Test]
+        public void AccessibilityDefaultsKeepTheGameAsBefore()
+        {
+            var s = new GameSettings();
+            Assert.AreEqual("", s.lang);
+            Assert.AreEqual(1f, s.TextScale);
+            Assert.AreEqual(1f, s.PatienceFactor);
+            Assert.IsTrue(s.letters);
+            Assert.IsFalse(s.highContrast);
+            Assert.IsFalse(s.calm);
+            Assert.IsFalse(s.captions);
+        }
+
+        [Test]
+        public void ScaleAndPatienceIndexesAreClamped()
+        {
+            var s = new GameSettings { textScale = 9, patience = -3 };
+            s.Clamp();
+            Assert.AreEqual(1.25f, s.TextScale, 0.0001f);
+            Assert.AreEqual(1f, s.PatienceFactor, 0.0001f);
+            s.patience = 3;
+            Assert.AreEqual(0f, s.PatienceFactor, "el ultimo valor es sin limite");
+        }
+
+        [Test]
+        public void AccessibilitySettingsSurviveSaveAndLoad()
+        {
+            var path = TempPath();
+            try
+            {
+                new GameSettings { lang = "en", textScale = 2, highContrast = true, letters = false, alwaysHints = true, calm = true, captions = true, patience = 1 }.Save(path);
+                var l = GameSettings.Load(path);
+                Assert.AreEqual("en", l.lang);
+                Assert.AreEqual(1.25f, l.TextScale, 0.0001f);
+                Assert.IsTrue(l.highContrast);
+                Assert.IsFalse(l.letters);
+                Assert.IsTrue(l.alwaysHints);
+                Assert.IsTrue(l.calm);
+                Assert.IsTrue(l.captions);
+                Assert.AreEqual(1.5f, l.PatienceFactor, 0.0001f);
+            }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+}
 }

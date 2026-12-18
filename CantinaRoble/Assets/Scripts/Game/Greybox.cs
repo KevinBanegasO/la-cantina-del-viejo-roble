@@ -124,7 +124,7 @@ namespace Cantina.Game
         void Update()
         {
             t += Time.deltaTime;
-            transform.position += Vector3.up * (0.45f * Time.deltaTime);
+            if (!GameSession.Settings.calm) transform.position += Vector3.up * (0.45f * Time.deltaTime);   // sin subir si se reduce el movimiento
             var c = color;
             c.a = Mathf.Clamp01(1f - (t / Life - 0.4f) / 0.6f);
             tm.color = c;

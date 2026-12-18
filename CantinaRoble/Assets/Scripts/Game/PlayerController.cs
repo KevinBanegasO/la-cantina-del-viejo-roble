@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using Cantina.Data;
 
 namespace Cantina.Game
@@ -25,7 +24,8 @@ namespace Cantina.Game
         {
             salon = owner;
             Pos = startPos;
-            Greybox.Circle("Cuerpo", transform, Vector2.zero, CanvasSpace.ToWorldLength(Radius * 2f), new Color(0.38f, 0.65f, 0.98f), 20);
+            var body = Greybox.Circle("Cuerpo", transform, Vector2.zero, CanvasSpace.ToWorldLength(Radius * 2f), new Color(0.38f, 0.65f, 0.98f), 20);
+            salon.RegisterTint(body, new Color(0f, 1f, 1f));
             Greybox.Label("Jugador", transform, Vector2.zero, "TU", Color.black, 21, 0.035f);
             handsLabel = Greybox.Label("Manos", transform, new Vector2(0f, 0.38f), "", new Color(1f, 0.93f, 0.6f), 22, 0.035f);
             Sync();
@@ -33,25 +33,17 @@ namespace Cantina.Game
 
         void Update()
         {
-            var kb = Keyboard.current;
-            if (kb == null) return;
             if (!salon.Playing) { Sync(); return; }
 
             float dt = Mathf.Min(Time.deltaTime, MaxDt);
-            var dir = Vector2.zero;
-            if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) dir.x -= 1;
-            if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) dir.x += 1;
-            if (kb.wKey.isPressed || kb.upArrowKey.isPressed) dir.y -= 1;   // canvas: arriba = Y menor
-            if (kb.sKey.isPressed || kb.downArrowKey.isPressed) dir.y += 1;
-
+            var dir = GameInput.Move();
             if (dir != Vector2.zero)
             {
-                Pos += dir.normalized * (salon.playerSpeed * dt);
+                Pos += dir * (salon.playerSpeed * dt);
                 Pos = salon.ResolveCollisions(Pos, Radius);
             }
 
-            if (kb.eKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
-                salon.TryInteract(Pos);
+            if (GameInput.Interact()) salon.TryInteract(Pos);
 
             Sync();
         }

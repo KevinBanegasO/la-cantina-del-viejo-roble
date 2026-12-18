@@ -1,0 +1,1403 @@
+{
+  "code": "en",
+  "name": "English",
+  "ui": [
+    {
+      "k": "app.title",
+      "v": "The Old Oak Tavern — Management Roguelike"
+    },
+    {
+      "k": "app.name",
+      "v": "The Old Oak Tavern"
+    },
+    {
+      "k": "common.close",
+      "v": "Close"
+    },
+    {
+      "k": "canvas.aria",
+      "v": "The tavern hall. Move with the arrow keys and act with Space. In Settings you can turn on action buttons."
+    },
+    {
+      "k": "hud.settings.btn",
+      "v": "Settings"
+    },
+    {
+      "k": "hud.settings.title",
+      "v": "Settings and accessibility"
+    },
+    {
+      "k": "hud.pause.btn",
+      "v": "Pause"
+    },
+    {
+      "k": "hud.pause.title",
+      "v": "Pause (Escape or P)"
+    },
+    {
+      "k": "hud.book.btn",
+      "v": "Recipes"
+    },
+    {
+      "k": "hud.book.title",
+      "v": "Recipe book (R)"
+    },
+    {
+      "k": "hud.sound.btn",
+      "v": "Sound"
+    },
+    {
+      "k": "hud.mute.btn",
+      "v": "Muted"
+    },
+    {
+      "k": "hud.sound.title",
+      "v": "Mute / Unmute sound"
+    },
+    {
+      "k": "menu.title1",
+      "v": "The Tavern"
+    },
+    {
+      "k": "menu.title2",
+      "v": "of the Old Oak"
+    },
+    {
+      "k": "menu.how",
+      "v": "How to play"
+    },
+    {
+      "k": "menu.start",
+      "v": "Open the Tavern!"
+    },
+    {
+      "k": "menu.continue",
+      "v": "Continue: Night {n}"
+    },
+    {
+      "k": "menu.book",
+      "v": "View recipes"
+    },
+    {
+      "k": "menu.settings",
+      "v": "Settings and accessibility"
+    },
+    {
+      "k": "menu.pick",
+      "v": "Choose your night"
+    },
+    {
+      "k": "token.locked.title",
+      "v": "Night {n}: locked"
+    },
+    {
+      "k": "token.title",
+      "v": "Night {n}: {name}"
+    },
+    {
+      "k": "token.locked.aria",
+      "v": "Night {n}, locked. Beat night {prev} to unlock it"
+    },
+    {
+      "k": "token.aria",
+      "v": "Night {n}, {name}, {stars} of 3 stars"
+    },
+    {
+      "k": "help.title",
+      "v": "How to play"
+    },
+    {
+      "k": "help.sub",
+      "v": "Six nights, thirteen recipes and customers with less and less patience"
+    },
+    {
+      "k": "help.controls.h",
+      "v": "Controls"
+    },
+    {
+      "k": "help.controls.p",
+      "v": "Move with <b>WASD / Arrows</b> and act with <b>Space / E</b>, or <b>Click</b> bottles, the glass, the trash, customers and tables. <b>R</b> opens the recipe book and <b>P</b> pauses."
+    },
+    {
+      "k": "help.mix.h",
+      "v": "Mixing and Serving"
+    },
+    {
+      "k": "help.mix.p",
+      "v": "Grab ingredients from the shelf to build the recipe. At the top you see the <b>most urgent orders</b> and what each one needs. The trash discards the last glass."
+    },
+    {
+      "k": "help.fight.h",
+      "v": "Patience and Brawls"
+    },
+    {
+      "k": "help.fight.p",
+      "v": "On the first night customers wait a long time; each night they wait less. If a table loses its patience, a <b>brawl</b> breaks out: clean it up. Reach the <b>quota</b> before closing time."
+    },
+    {
+      "k": "intro.title",
+      "v": "Night {n}: {name}"
+    },
+    {
+      "k": "intro.stats",
+      "v": "Patience: <b>{patience}s</b> Duration: <b>{time}s</b> Quota: <b>${quota}</b>"
+    },
+    {
+      "k": "intro.newRecipe",
+      "v": "<b>New! {icon} {name}:</b> <span>{ingredients}</span> <b style='color:#fbbf24;'>(${price})</b>"
+    },
+    {
+      "k": "intro.newCustomer",
+      "v": "<b>{icon} Arriving: {label}</b> <span>{blurb}</span>"
+    },
+    {
+      "k": "intro.go",
+      "v": "Start the night"
+    },
+    {
+      "k": "intro.menu",
+      "v": "Menu"
+    },
+    {
+      "k": "book.title",
+      "v": "Old Oak Recipe Book"
+    },
+    {
+      "k": "book.sub",
+      "v": "The game is paused while you read"
+    },
+    {
+      "k": "book.locked",
+      "v": "Discovered on night {n}"
+    },
+    {
+      "k": "settings.title",
+      "v": "Settings and accessibility"
+    },
+    {
+      "k": "settings.sub",
+      "v": "Changes apply instantly and are saved. The game waits while you are here."
+    },
+    {
+      "k": "settings.lang",
+      "v": "Idioma / Language"
+    },
+    {
+      "k": "settings.see",
+      "v": "See"
+    },
+    {
+      "k": "settings.textsize",
+      "v": "Text size"
+    },
+    {
+      "k": "settings.size.normal",
+      "v": "Normal"
+    },
+    {
+      "k": "settings.size.large",
+      "v": "Large"
+    },
+    {
+      "k": "settings.size.xlarge",
+      "v": "Extra large"
+    },
+    {
+      "k": "settings.contrast",
+      "v": "High contrast"
+    },
+    {
+      "k": "settings.letters",
+      "v": "Letters on ingredients"
+    },
+    {
+      "k": "settings.letters.help",
+      "v": "So you don't rely on color alone: {letters}."
+    },
+    {
+      "k": "settings.hints",
+      "v": "Show ingredients on every night"
+    },
+    {
+      "k": "settings.calm",
+      "v": "Reduce motion and flashes"
+    },
+    {
+      "k": "settings.hear",
+      "v": "Hear"
+    },
+    {
+      "k": "settings.volume",
+      "v": "Volume"
+    },
+    {
+      "k": "settings.music",
+      "v": "Tavern music"
+    },
+    {
+      "k": "settings.ambience",
+      "v": "Ambience (fire and murmurs)"
+    },
+    {
+      "k": "settings.captions",
+      "v": "Sound captions"
+    },
+    {
+      "k": "settings.control",
+      "v": "Controls"
+    },
+    {
+      "k": "settings.panel",
+      "v": "On-screen action buttons"
+    },
+    {
+      "k": "settings.panel.help",
+      "v": "Lets you play with Tab and Enter only, by voice, or with a screen reader."
+    },
+    {
+      "k": "settings.shortcuts",
+      "v": "One-key shortcuts (WASD, E, Q, R, P)"
+    },
+    {
+      "k": "settings.shortcuts.help",
+      "v": "Arrows, Space and Escape always work."
+    },
+    {
+      "k": "settings.pace",
+      "v": "Pace"
+    },
+    {
+      "k": "settings.patience",
+      "v": "Customer patience"
+    },
+    {
+      "k": "settings.pat.normal",
+      "v": "Normal"
+    },
+    {
+      "k": "settings.pat.more",
+      "v": "50% more"
+    },
+    {
+      "k": "settings.pat.double",
+      "v": "Double"
+    },
+    {
+      "k": "settings.pat.none",
+      "v": "Unlimited"
+    },
+    {
+      "k": "settings.noclock",
+      "v": "Play without a clock"
+    },
+    {
+      "k": "settings.noclock.help",
+      "v": "Without a clock, the night ends when you reach the quota."
+    },
+    {
+      "k": "settings.done",
+      "v": "Done"
+    },
+    {
+      "k": "settings.reset",
+      "v": "Reset settings"
+    },
+    {
+      "k": "settings.progress",
+      "v": "Erase progress"
+    },
+    {
+      "k": "settings.reset.done",
+      "v": "Settings reset"
+    },
+    {
+      "k": "settings.progress.done",
+      "v": "Progress erased"
+    },
+    {
+      "k": "settings.progress.confirm",
+      "v": "Erase unlocked nights and stars? This cannot be undone."
+    },
+    {
+      "k": "pause.title",
+      "v": "Pause"
+    },
+    {
+      "k": "pause.resume",
+      "v": "Resume"
+    },
+    {
+      "k": "pause.settings",
+      "v": "Settings"
+    },
+    {
+      "k": "pause.book",
+      "v": "Recipes"
+    },
+    {
+      "k": "pause.menu",
+      "v": "Quit to menu"
+    },
+    {
+      "k": "pause.menu.confirm",
+      "v": "Quit to the menu? The current night will be lost."
+    },
+    {
+      "k": "upgrade.title",
+      "v": "Night {n} Complete! {stars}"
+    },
+    {
+      "k": "upgrade.sub",
+      "v": "Earned: ${money} / Quota: ${quota} — Pick 1 upgrade for Night {next}"
+    },
+    {
+      "k": "upgrade.sub.default",
+      "v": "Pick a permanent upgrade for your tavern before the next round"
+    },
+    {
+      "k": "upgrade.heading",
+      "v": "Night Cleared!"
+    },
+    {
+      "k": "victory.aria",
+      "v": "Legend of the Old Oak"
+    },
+    {
+      "k": "victory.title1",
+      "v": "Legend!"
+    },
+    {
+      "k": "victory.title2",
+      "v": "of the Old Oak"
+    },
+    {
+      "k": "victory.text",
+      "v": "You beat all {n} nights! The Old Oak Tavern is now a legend."
+    },
+    {
+      "k": "victory.tip",
+      "v": "You unlocked endless mode: every night will be harder than the last."
+    },
+    {
+      "k": "victory.endless",
+      "v": "Keep going in endless mode"
+    },
+    {
+      "k": "victory.menu",
+      "v": "Back to menu"
+    },
+    {
+      "k": "gameover.aria",
+      "v": "Tavern shut down"
+    },
+    {
+      "k": "gameover.title1",
+      "v": "Tavern"
+    },
+    {
+      "k": "gameover.title2",
+      "v": "Shut Down"
+    },
+    {
+      "k": "gameover.reason.default",
+      "v": "Your reputation fell to 0% after too many disturbances."
+    },
+    {
+      "k": "gameover.retry",
+      "v": "Retry this night"
+    },
+    {
+      "k": "gameover.menu",
+      "v": "Back to menu"
+    },
+    {
+      "k": "gameover.brawls",
+      "v": "The brawls in the hall ruined your tavern's reputation."
+    },
+    {
+      "k": "gameover.left",
+      "v": "Too many customers left without being served."
+    },
+    {
+      "k": "gameover.quota",
+      "v": "You missed the quota on Night {n} (${money} / ${quota})."
+    },
+    {
+      "k": "gameover.tip1",
+      "v": "Tip: take the orders with the red ring first."
+    },
+    {
+      "k": "gameover.tip2",
+      "v": "Tip: carry two glasses at once to save trips."
+    },
+    {
+      "k": "gameover.tip3",
+      "v": "Tip: a table in a brawl doesn't pay; clean it up before the problem grows."
+    },
+    {
+      "k": "gameover.tip4",
+      "v": "Tip: the recipe book (R) shows all the ingredients."
+    },
+    {
+      "k": "gameover.tip5",
+      "v": "Tip: the Eternal Ice and Quick Boots upgrades give you more breathing room."
+    },
+    {
+      "k": "gameover.tip6",
+      "v": "Tip: in Settings you can give customers more patience."
+    },
+    {
+      "k": "stat.nights",
+      "v": "Nights cleared"
+    },
+    {
+      "k": "stat.stars",
+      "v": "Stars earned"
+    },
+    {
+      "k": "stat.starsValue",
+      "v": "{n} of {total}"
+    },
+    {
+      "k": "stat.served",
+      "v": "Drinks served"
+    },
+    {
+      "k": "stat.gold",
+      "v": "Total gold"
+    },
+    {
+      "k": "stat.nightFell",
+      "v": "Night you fell"
+    },
+    {
+      "k": "stat.raised",
+      "v": "Earned this night"
+    },
+    {
+      "k": "stat.raisedValue",
+      "v": "${money} of ${quota}"
+    },
+    {
+      "k": "level.endless.name",
+      "v": "Endless Night {n}"
+    },
+    {
+      "k": "level.endless.tip",
+      "v": "Endless mode: hold out as long as you can."
+    },
+    {
+      "k": "panel.aria",
+      "v": "Action buttons"
+    },
+    {
+      "k": "panel.take",
+      "v": "Take ingredient"
+    },
+    {
+      "k": "panel.serve",
+      "v": "Serve and other actions"
+    },
+    {
+      "k": "panel.noOrder",
+      "v": "no order"
+    },
+    {
+      "k": "panel.bar",
+      "v": "Bar {n}: {order}"
+    },
+    {
+      "k": "panel.tableClean",
+      "v": "Table {n}: clean up brawl"
+    },
+    {
+      "k": "panel.table",
+      "v": "Table {n}: {order}"
+    },
+    {
+      "k": "panel.glass",
+      "v": "Leave or take the glass on the bar"
+    },
+    {
+      "k": "panel.trash",
+      "v": "Throw away last glass"
+    },
+    {
+      "k": "panel.bell",
+      "v": "Calming bell ({n})"
+    },
+    {
+      "k": "panel.mix",
+      "v": "mix of {ingredients}"
+    },
+    {
+      "k": "panel.holding",
+      "v": "Carrying: {hands}{bar}"
+    },
+    {
+      "k": "panel.nothing",
+      "v": "nothing"
+    },
+    {
+      "k": "panel.and",
+      "v": "and"
+    },
+    {
+      "k": "panel.onBar",
+      "v": "· On the bar: {glass}"
+    },
+    {
+      "k": "place.stool",
+      "v": "bar {n}"
+    },
+    {
+      "k": "place.table",
+      "v": "table {n}"
+    },
+    {
+      "k": "announce.timeLeft",
+      "v": "{n} seconds left"
+    },
+    {
+      "k": "announce.order",
+      "v": "{type} {customer} orders {recipe} at {place}: {ingredients}. Says: {line}"
+    },
+    {
+      "k": "announce.urgent",
+      "v": "Urgent: {recipe} at {place}"
+    },
+    {
+      "k": "caption.pour",
+      "v": "Liquid pouring"
+    },
+    {
+      "k": "caption.coins",
+      "v": "Coins"
+    },
+    {
+      "k": "caption.bell",
+      "v": "Bell"
+    },
+    {
+      "k": "caption.brawl",
+      "v": "Thump and shouting"
+    },
+    {
+      "k": "caption.meow",
+      "v": "Meow"
+    },
+    {
+      "k": "caption.trash",
+      "v": "Glass into the trash"
+    },
+    {
+      "k": "float.purr",
+      "v": "Purr…"
+    },
+    {
+      "k": "float.brawl",
+      "v": "BRAWL! -{penalty}% Rep."
+    },
+    {
+      "k": "float.bell",
+      "v": "Calming Bell!"
+    },
+    {
+      "k": "float.left",
+      "v": "Walked out! -{penalty}% Rep."
+    },
+    {
+      "k": "float.discarded",
+      "v": "Discarded"
+    },
+    {
+      "k": "float.emptied",
+      "v": "Glass emptied"
+    },
+    {
+      "k": "float.picked",
+      "v": "Glass picked up"
+    },
+    {
+      "k": "float.onBar",
+      "v": "On the bar"
+    },
+    {
+      "k": "float.cleaned",
+      "v": "Table cleaned!"
+    },
+    {
+      "k": "float.locked",
+      "v": "{name}: night {level}"
+    },
+    {
+      "k": "float.discovered",
+      "v": "{name}"
+    },
+    {
+      "k": "float.added",
+      "v": "+ {name}"
+    },
+    {
+      "k": "float.addedBar",
+      "v": "+ {name} (Bar)"
+    },
+    {
+      "k": "float.full",
+      "v": "Hands full!"
+    },
+    {
+      "k": "hud.night",
+      "v": "Night {n}"
+    },
+    {
+      "k": "hud.noClock",
+      "v": "No clock"
+    },
+    {
+      "k": "hud.noOrders",
+      "v": "No pending orders · press R to see the recipe book"
+    },
+    {
+      "k": "hud.bar",
+      "v": "Bar"
+    },
+    {
+      "k": "hud.table",
+      "v": "Table {n}"
+    },
+    {
+      "k": "hud.bell",
+      "v": "Calm ({n}) [Q]"
+    },
+    {
+      "k": "scene.sign",
+      "v": "THE OLD OAK"
+    },
+    {
+      "k": "scene.glass",
+      "v": "Glass"
+    },
+    {
+      "k": "scene.clean",
+      "v": "CLEAN UP!"
+    },
+    {
+      "k": "hint.wait",
+      "v": "Wait for the first customer to sit down…"
+    },
+    {
+      "k": "hint.ready",
+      "v": "Ready! Click the customer who ordered {recipe}"
+    },
+    {
+      "k": "hint.ask",
+      "v": "Orders {recipe}: grab {ingredients}"
+    },
+    {
+      "k": "hud.gold",
+      "v": "Gold {money} / {quota}"
+    },
+    {
+      "k": "hud.rep",
+      "v": "Reputation {n}"
+    },
+    {
+      "k": "hud.tick.quota",
+      "v": "quota"
+    },
+    {
+      "k": "hud.tick.star2",
+      "v": "2 stars"
+    },
+    {
+      "k": "hud.urgent",
+      "v": "{recipe} - {place}!"
+    },
+    {
+      "k": "hud.controls",
+      "v": "WASD / arrows / gamepad: move | E, Space or A: interact | Q: bell | R: recipes | Esc: pause"
+    },
+    {
+      "k": "menu.subtitle",
+      "v": "Serve drinks, avoid brawls and make your tavern famous."
+    },
+    {
+      "k": "menu.night",
+      "v": "Night {n}"
+    },
+    {
+      "k": "menu.locked",
+      "v": "Locked"
+    },
+    {
+      "k": "menu.keys",
+      "v": "Arrows or D-pad: move | Enter, Space or A: accept | 1 to 6: pick a night | R: recipes"
+    },
+    {
+      "k": "intro.patience",
+      "v": "Base patience"
+    },
+    {
+      "k": "intro.duration",
+      "v": "Length"
+    },
+    {
+      "k": "intro.quotaLabel",
+      "v": "Quota"
+    },
+    {
+      "k": "intro.seconds",
+      "v": "{n} s"
+    },
+    {
+      "k": "intro.gold",
+      "v": "{n} gold"
+    },
+    {
+      "k": "intro.newRecipeLine",
+      "v": "New recipe: {name} ({ingredients}) - ${price}"
+    },
+    {
+      "k": "intro.newCustomerLine",
+      "v": "Arriving: {label} - {blurb}"
+    },
+    {
+      "k": "pause.restart",
+      "v": "Restart the night"
+    },
+    {
+      "k": "upgrade.cardKey",
+      "v": "[{n}]"
+    },
+    {
+      "k": "settings.value.on",
+      "v": "On"
+    },
+    {
+      "k": "settings.value.off",
+      "v": "Off"
+    },
+    {
+      "k": "settings.sfx",
+      "v": "Sound effects volume"
+    },
+    {
+      "k": "settings.musicVolume",
+      "v": "Music volume"
+    },
+    {
+      "k": "settings.soundSoon",
+      "v": "Volumes are saved, but nothing plays yet: audio arrives in a later phase."
+    },
+    {
+      "k": "settings.keysHint",
+      "v": "Up and down: choose | Left and right: change | Esc: close"
+    },
+    {
+      "k": "scene.cat",
+      "v": "cat"
+    },
+    {
+      "k": "scene.trash",
+      "v": "X"
+    }
+  ],
+  "data": [
+    {
+      "k": "ingredients.beer.name",
+      "v": "Beer",
+      "list": []
+    },
+    {
+      "k": "ingredients.beer.short",
+      "v": "Be",
+      "list": []
+    },
+    {
+      "k": "ingredients.liquor.name",
+      "v": "Liquor",
+      "list": []
+    },
+    {
+      "k": "ingredients.liquor.short",
+      "v": "Lq",
+      "list": []
+    },
+    {
+      "k": "ingredients.soda.name",
+      "v": "Soda",
+      "list": []
+    },
+    {
+      "k": "ingredients.soda.short",
+      "v": "So",
+      "list": []
+    },
+    {
+      "k": "ingredients.lemon.name",
+      "v": "Lemon",
+      "list": []
+    },
+    {
+      "k": "ingredients.lemon.short",
+      "v": "Lm",
+      "list": []
+    },
+    {
+      "k": "ingredients.ice.name",
+      "v": "Ice",
+      "list": []
+    },
+    {
+      "k": "ingredients.ice.short",
+      "v": "Ic",
+      "list": []
+    },
+    {
+      "k": "ingredients.mint.name",
+      "v": "Mint",
+      "list": []
+    },
+    {
+      "k": "ingredients.mint.short",
+      "v": "Mt",
+      "list": []
+    },
+    {
+      "k": "ingredients.honey.name",
+      "v": "Honey",
+      "list": []
+    },
+    {
+      "k": "ingredients.honey.short",
+      "v": "Hn",
+      "list": []
+    },
+    {
+      "k": "recipes.jarra_dorada.name",
+      "v": "Golden Tankard",
+      "list": []
+    },
+    {
+      "k": "recipes.jarra_dorada.desc",
+      "v": "The usual. Ready in a second.",
+      "list": []
+    },
+    {
+      "k": "recipes.clara_citrica.name",
+      "v": "Citrus Shandy",
+      "list": []
+    },
+    {
+      "k": "recipes.clara_citrica.desc",
+      "v": "Beer with a tart twist for the heat.",
+      "list": []
+    },
+    {
+      "k": "recipes.cuba_fuego.name",
+      "v": "Red Fire",
+      "list": []
+    },
+    {
+      "k": "recipes.cuba_fuego.desc",
+      "v": "Strong liquor over ice.",
+      "list": []
+    },
+    {
+      "k": "recipes.limonada.name",
+      "v": "Fresh Lemonade",
+      "list": []
+    },
+    {
+      "k": "recipes.limonada.desc",
+      "v": "For those who still have a ride ahead.",
+      "list": []
+    },
+    {
+      "k": "recipes.chispa_roja.name",
+      "v": "Red Spark",
+      "list": []
+    },
+    {
+      "k": "recipes.chispa_roja.desc",
+      "v": "Liquor with bubbles.",
+      "list": []
+    },
+    {
+      "k": "recipes.laguna_azul.name",
+      "v": "Blue Lagoon",
+      "list": []
+    },
+    {
+      "k": "recipes.laguna_azul.desc",
+      "v": "A traveler's favorite.",
+      "list": []
+    },
+    {
+      "k": "recipes.tonico_fresco.name",
+      "v": "Royal Tonic",
+      "list": []
+    },
+    {
+      "k": "recipes.tonico_fresco.desc",
+      "v": "They say a king once tasted this.",
+      "list": []
+    },
+    {
+      "k": "recipes.agua_bosque.name",
+      "v": "Forest Water",
+      "list": []
+    },
+    {
+      "k": "recipes.agua_bosque.desc",
+      "v": "Tastes like a mountain morning.",
+      "list": []
+    },
+    {
+      "k": "recipes.mojito_roble.name",
+      "v": "Oak Mojito",
+      "list": []
+    },
+    {
+      "k": "recipes.mojito_roble.desc",
+      "v": "Four ingredients and a good tip.",
+      "list": []
+    },
+    {
+      "k": "recipes.hidromiel.name",
+      "v": "Mead",
+      "list": []
+    },
+    {
+      "k": "recipes.hidromiel.desc",
+      "v": "The drink of old warriors.",
+      "list": []
+    },
+    {
+      "k": "recipes.abrazo_abuelo.name",
+      "v": "Grandpa's Hug",
+      "list": []
+    },
+    {
+      "k": "recipes.abrazo_abuelo.desc",
+      "v": "Cures the cold and almost everything else.",
+      "list": []
+    },
+    {
+      "k": "recipes.nectar_reina.name",
+      "v": "Queen's Nectar",
+      "list": []
+    },
+    {
+      "k": "recipes.nectar_reina.desc",
+      "v": "The priciest drink in the house.",
+      "list": []
+    },
+    {
+      "k": "recipes.trueno_roble.name",
+      "v": "Oak Thunder",
+      "list": []
+    },
+    {
+      "k": "recipes.trueno_roble.desc",
+      "v": "Few ask for a second.",
+      "list": []
+    },
+    {
+      "k": "levels.1.name",
+      "v": "The Apprentice",
+      "list": []
+    },
+    {
+      "k": "levels.1.tip",
+      "v": "Customers are extremely patient. Learn to mix at your own pace: we'll tell you what to do below.",
+      "list": []
+    },
+    {
+      "k": "levels.2.name",
+      "v": "First Rounds",
+      "list": []
+    },
+    {
+      "k": "levels.2.tip",
+      "v": "Soda arrives. Try carrying two glasses before heading to the tables.",
+      "list": []
+    },
+    {
+      "k": "levels.3.name",
+      "v": "Market Night",
+      "list": []
+    },
+    {
+      "k": "levels.3.tip",
+      "v": "Three-ingredient drinks and bigger groups.",
+      "list": []
+    },
+    {
+      "k": "levels.4.name",
+      "v": "The Lumberjacks",
+      "list": []
+    },
+    {
+      "k": "levels.4.tip",
+      "v": "Mint arrives. You'll no longer see the ingredients above each customer.",
+      "list": []
+    },
+    {
+      "k": "levels.5.name",
+      "v": "Honey Fair",
+      "list": []
+    },
+    {
+      "k": "levels.5.tip",
+      "v": "Honey arrives. Watch the urgent orders at the top.",
+      "list": []
+    },
+    {
+      "k": "levels.6.name",
+      "v": "The Grand Party",
+      "list": []
+    },
+    {
+      "k": "levels.6.tip",
+      "v": "The final night: a packed room and the full recipe book.",
+      "list": []
+    },
+    {
+      "k": "upgrades.fast_boots.title",
+      "v": "Quick Boots",
+      "list": []
+    },
+    {
+      "k": "upgrades.fast_boots.tag",
+      "v": "Mobility",
+      "list": []
+    },
+    {
+      "k": "upgrades.fast_boots.desc",
+      "v": "Increases the bartender's movement speed by +25%.",
+      "list": []
+    },
+    {
+      "k": "upgrades.extra_tray.title",
+      "v": "Extra Tray",
+      "list": []
+    },
+    {
+      "k": "upgrades.extra_tray.tag",
+      "v": "Capacity",
+      "list": []
+    },
+    {
+      "k": "upgrades.extra_tray.desc",
+      "v": "Adds +1 hand slot to your inventory (up to a maximum of 4).",
+      "list": []
+    },
+    {
+      "k": "upgrades.eternal_ice.title",
+      "v": "Eternal Ice",
+      "list": []
+    },
+    {
+      "k": "upgrades.eternal_ice.tag",
+      "v": "Patience",
+      "list": []
+    },
+    {
+      "k": "upgrades.eternal_ice.desc",
+      "v": "Drinks stay cold: customers' patience drains 20% slower.",
+      "list": []
+    },
+    {
+      "k": "upgrades.swing_bar.title",
+      "v": "Swing Bar",
+      "list": []
+    },
+    {
+      "k": "upgrades.swing_bar.tag",
+      "v": "Shortcut",
+      "list": []
+    },
+    {
+      "k": "upgrades.swing_bar.desc",
+      "v": "Installs hidden gates: you can cross the counter at any point.",
+      "list": []
+    },
+    {
+      "k": "upgrades.generous_tips.title",
+      "v": "Generous Tips",
+      "list": []
+    },
+    {
+      "k": "upgrades.generous_tips.tag",
+      "v": "Economy",
+      "list": []
+    },
+    {
+      "k": "upgrades.generous_tips.desc",
+      "v": "Customers reward good service by paying +30% gold per drink.",
+      "list": []
+    },
+    {
+      "k": "upgrades.calm_bell.title",
+      "v": "Calming Bell",
+      "list": []
+    },
+    {
+      "k": "upgrades.calm_bell.tag",
+      "v": "Active Skill",
+      "list": []
+    },
+    {
+      "k": "upgrades.calm_bell.desc",
+      "v": "Grants a bell you can ring (Q key or click the HUD) that stops brawls and calms every table.",
+      "list": []
+    },
+    {
+      "k": "customers.abuela.label",
+      "v": "Granny",
+      "list": []
+    },
+    {
+      "k": "customers.abuela.blurb",
+      "v": "very patient, modest tips",
+      "list": []
+    },
+    {
+      "k": "customers.abuela.greet",
+      "v": "",
+      "list": [
+        "Take your time, dear.",
+        "The usual, sweetheart.",
+        "Is there soup too?"
+      ]
+    },
+    {
+      "k": "customers.abuela.thanks",
+      "v": "",
+      "list": [
+        "How kind.",
+        "God bless you."
+      ]
+    },
+    {
+      "k": "customers.abuela.angry",
+      "v": "",
+      "list": [
+        "In my day it was better!",
+        "What disrespect!"
+      ]
+    },
+    {
+      "k": "customers.lenador.label",
+      "v": "Lumberjack",
+      "list": []
+    },
+    {
+      "k": "customers.lenador.blurb",
+      "v": "no rush, no surprises",
+      "list": []
+    },
+    {
+      "k": "customers.lenador.greet",
+      "v": "",
+      "list": [
+        "A drink after the axe.",
+        "Thirsty as a forest!",
+        "My throat has gone dry."
+      ]
+    },
+    {
+      "k": "customers.lenador.thanks",
+      "v": "",
+      "list": [
+        "That's how it's done!",
+        "Good drink, old man."
+      ]
+    },
+    {
+      "k": "customers.lenador.angry",
+      "v": "",
+      "list": [
+        "I'm off to chop wood!",
+        "What a delay!"
+      ]
+    },
+    {
+      "k": "customers.bardo.label",
+      "v": "Bard",
+      "list": []
+    },
+    {
+      "k": "customers.bardo.blurb",
+      "v": "tips well and sings",
+      "list": []
+    },
+    {
+      "k": "customers.bardo.greet",
+      "v": "",
+      "list": [
+        "A drink for inspiration?",
+        "I already wrote your song…",
+        "One round and I'll dedicate a verse to you!"
+      ]
+    },
+    {
+      "k": "customers.bardo.thanks",
+      "v": "",
+      "list": [
+        "I'll compose a ballad!",
+        "Oh, dear tavern"
+      ]
+    },
+    {
+      "k": "customers.bardo.angry",
+      "v": "",
+      "list": [
+        "This doesn't rhyme!",
+        "Such a sad ending…"
+      ]
+    },
+    {
+      "k": "customers.enano.label",
+      "v": "Dwarf",
+      "list": []
+    },
+    {
+      "k": "customers.enano.blurb",
+      "v": "impatient, but pays very well",
+      "list": []
+    },
+    {
+      "k": "customers.enano.greet",
+      "v": "",
+      "list": [
+        "Something strong, barkeep!",
+        "Quick, I've got a mine to get to!",
+        "Make it a double!"
+      ]
+    },
+    {
+      "k": "customers.enano.thanks",
+      "v": "",
+      "list": [
+        "By my beard!",
+        "Now that's drinking!"
+      ]
+    },
+    {
+      "k": "customers.enano.angry",
+      "v": "",
+      "list": [
+        "This is an insult!",
+        "I'm going back to the mine!"
+      ]
+    },
+    {
+      "k": "customers.mercader.label",
+      "v": "Merchant",
+      "list": []
+    },
+    {
+      "k": "customers.mercader.blurb",
+      "v": "the best tips, little time",
+      "list": []
+    },
+    {
+      "k": "customers.mercader.greet",
+      "v": "",
+      "list": [
+        "Time is money.",
+        "I'm in a hurry, good man.",
+        "Serve me and there'll be a tip."
+      ]
+    },
+    {
+      "k": "customers.mercader.thanks",
+      "v": "",
+      "list": [
+        "Good business.",
+        "First-class service."
+      ]
+    },
+    {
+      "k": "customers.mercader.angry",
+      "v": "",
+      "list": [
+        "I'm losing money here!",
+        "What bad business!"
+      ]
+    },
+    {
+      "k": "customers.bruja.label",
+      "v": "Witch",
+      "list": []
+    },
+    {
+      "k": "customers.bruja.blurb",
+      "v": "orders odd things, generous tips",
+      "list": []
+    },
+    {
+      "k": "customers.bruja.greet",
+      "v": "",
+      "list": [
+        "Something… mysterious.",
+        "Make it bubble, please.",
+        "Make it a full-moon one."
+      ]
+    },
+    {
+      "k": "customers.bruja.thanks",
+      "v": "",
+      "list": [
+        "A delicious potion.",
+        "It'll bring you luck."
+      ]
+    },
+    {
+      "k": "customers.bruja.angry",
+      "v": "",
+      "list": [
+        "I'll give you the evil eye.",
+        "Frogs for you!"
+      ]
+    },
+    {
+      "k": "customers.pirata.label",
+      "v": "Pirate",
+      "list": []
+    },
+    {
+      "k": "customers.pirata.blurb",
+      "v": "demanding, good tips",
+      "list": []
+    },
+    {
+      "k": "customers.pirata.greet",
+      "v": "",
+      "list": [
+        "Rum, matey!",
+        "Land ahead… and thirst!",
+        "Serve me before I set sail."
+      ]
+    },
+    {
+      "k": "customers.pirata.thanks",
+      "v": "",
+      "list": [
+        "Arrr, well served!",
+        "By a thousand tides!"
+      ]
+    },
+    {
+      "k": "customers.pirata.angry",
+      "v": "",
+      "list": [
+        "Overboard with him!",
+        "I'm sailing without paying!"
+      ]
+    }
+  ]
+}

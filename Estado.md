@@ -3,7 +3,7 @@
 > **Archivo vivo.** Cualquier persona o agente que empiece a trabajar aquí debe leerlo primero y actualizarlo al terminar.
 > Reglas de trabajo y convenciones: [AGENTS.md](AGENTS.md).
 
-**Última actualización:** 2026-12-17 · **Fase activa:** 7 (accesibilidad e idiomas) · **Fase 1:** casi cerrada
+**Última actualización:** 2026-12-17 · **Fase activa:** 8 (arte y animación) · **Fase 1:** casi cerrada
 
 Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hecho pero sin verificar
 
@@ -18,7 +18,7 @@ Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hech
 | 4 | Núcleo del juego (clientes, paciencia, peleas, reputación) | ✅ |
 | 5 | Progresión (6 noches, mejoras, modo infinito, guardado) | ✅ |
 | 6 | Interfaz y menús | ✅ |
-| 7 | Accesibilidad e idiomas (ES/EN) | ⬜ |
+| 7 | Accesibilidad e idiomas (ES/EN) | ✅ |
 | 8 | Arte y animación | ⬜ |
 | 9 | Audio | ⬜ |
 | 10 | Pulido, builds y publicación | ⬜ |
@@ -26,7 +26,7 @@ Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hech
 ## Ahora mismo
 
 - **Web publicada:** https://kevinbanegaso.github.io/la-cantina-del-viejo-roble/ (repo https://github.com/KevinBanegasO/la-cantina-del-viejo-roble). Se republica sola al hacer push de cambios en `web/`.
-- **Siguiente paso concreto:** fase 7 (español e inglés con Unity Localization, alto contraste, letras en ingredientes, texto escalable, reducir movimiento, subtítulos de sonido, paciencia ajustable, navegación con teclado y mando). Los textos de `GameUI`, `SalonController`, `Customer` y `GameRules` («Noche Eterna») están escritos directamente en español.
+- **Siguiente paso concreto:** fase 8 (arte y animación): definir estilo y sustituir las formas grises. Pendientes de la fase 7 para más adelante: controles táctiles dentro de la partida (stick virtual y botón de acción), anuncios para lector de pantalla y panel de botones de acción en pantalla.
 - **Detalles y diseño:** el usuario quiere dedicar un tiempo a pulir el aspecto y el diseño más adelante (la interfaz actual es funcional pero provisional).
 - **Flujo actual:** menú → intro → noche → mejoras (o victoria tras la noche 6, o fin de partida), con pausa, recetario y ajustes. La escena `Salon` se recarga entre pantallas; el estado vive en `GameSession`; el progreso y los ajustes en `progress.json` y `settings.json` (`Application.persistentDataPath`).
 - **Pendiente de fase 1:** autor de git, licencia y conectar el MCP de Unity (hoy se trabaja sin MCP, comprobando con `Logs/Editor.log`).
@@ -94,12 +94,13 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - [x] Pausa, ajustes, game over, victoria
 - [x] Decidir UI Toolkit vs uGUI (ver decisiones abiertas)
 
-### Fase 7 — Accesibilidad e idiomas ⬜
-**Cierre:** español e inglés completos y las opciones de accesibilidad de la web presentes.
-- [ ] Unity Localization con las claves de `web/src/js/i18n/` (es, en)
-- [ ] Alto contraste, letras en ingredientes, texto escalable, reducir movimiento
-- [ ] Subtítulos de sonidos, paciencia ajustable, modo sin reloj
-- [ ] Navegación con teclado y mando; alternativa al ratón
+### Fase 7 — Accesibilidad e idiomas ✅
+**Cierre:** español e inglés completos y las opciones de accesibilidad de la web presentes. *Verificado: compila; pruebas EditMode en verde (incluye `LocalizationTests`, que comprueba claves, variables y datos en ambos idiomas); el usuario probó idiomas, ajustes, teclado y ratón en Play Mode (2026-12-17). Sin probar con mando ni con pantalla táctil real.*
+- [x] Textos por clave con las mismas claves que la web (es, en). **Decisión:** sistema propio `Loc` en vez del paquete Unity Localization (no se puede verificar sin MCP; es testeable). Datos vía `npm run sync-unity` (`i18n_es/en.json`)
+- [x] Alto contraste, letras en ingredientes, texto escalable (3 niveles), reducir movimiento
+- [x] Subtítulos de sonidos (enganchados a `SoundEvents`; el audio real llega en la fase 9), paciencia ajustable, modo sin reloj
+- [x] Navegación con teclado y mando (`GameInput`); ajustes rotatorios con clic y barras de volumen arrastrables, botones ≥ 44 px
+- [ ] Pendiente: controles táctiles en la partida, anuncios para lector de pantalla, panel de botones de acción
 
 ### Fase 8 — Arte y animación ⬜
 **Cierre:** sin formas grises; personajes y salón con arte final.
@@ -129,7 +130,7 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - **Los datos nacen en `web/src/js/data/`** y llegan a Unity con `npm run sync-unity`; no se editan a mano en `Resources/Data/`.
 - **Unity 6000.6.4f1, URP 2D**, 1 unidad = 100 px, salón de 10×6 unidades, cámara ortográfica fija.
 - **Reglas puras en C#** (`GameRules`) con pruebas EditMode, separadas de los MonoBehaviour.
-- **Textos por clave** (`menu.start`, `float.brawl`…), nunca escritos directamente. *(Hoy los textos de Unity están escritos directamente en español; se pasan a claves en la fase 7.)*
+- **Textos por clave** (`menu.start`, `float.brawl`…), nunca escritos directamente; en Unity vía `Loc` (sin el paquete Localization).
 - **UI Toolkit** para la interfaz (decidido el 2026-12-17), sin archivos UXML: se construye por código en `GameUI`.
 
 ## Decisiones abiertas
@@ -161,3 +162,4 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 | 2026-12-17 | Fase 4: grupos, paciencia, peleas de mesa, reputación, reloj y cuota, fin de noche con estrellas, gato y campana; 7 pruebas nuevas (`NightRulesTests`) | Compila sin errores; el usuario pasó las pruebas EditMode y jugó noches completas en Play Mode. Nada medido por mí en ejecución (sin MCP) |
 | 2026-12-17 | Fase 5: menú de noches, intro, 3 mejoras entre noches (6 efectos), reintento, victoria, modo infinito y progreso guardado; 12 pruebas nuevas (`ProgressionTests`). Corregida la prueba de urgencia de la fase 4 (comparaba el 28 % exacto con float) | Compila; 41/41 pruebas EditMode; el usuario jugó el flujo en Play Mode. Victoria y modo infinito sin jugar a mano |
 | 2026-12-17 | Fase 6: interfaz con UI Toolkit (HUD con barra de oro y reputación, pedidos urgentes, menú de noches, intro, mejoras, pausa, recetario, ajustes, victoria y fin de partida); `GameSettings` con 5 pruebas | Compila; 46/46 pruebas EditMode; el usuario la recorrió en Play Mode. Aspecto provisional |
+| 2026-12-17 | Fase 7: `Loc` (es/en), exportador `export-i18n.js`, ajustes de accesibilidad, `GameInput` (teclado y mando), navegación de menús, subtítulos, ajustes rotatorios y barras de volumen táctiles; pruebas de idiomas y ajustes | Compila (log sin errores en la última compilación); pruebas EditMode en verde; el usuario lo probó en Play Mode. Mando y táctil real sin probar |

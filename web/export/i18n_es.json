@@ -1,0 +1,807 @@
+{
+  "code": "es",
+  "name": "Español",
+  "ui": [
+    {
+      "k": "app.title",
+      "v": "La Cantina del Viejo Roble — Roguelike de Gestión"
+    },
+    {
+      "k": "app.name",
+      "v": "La Cantina del Viejo Roble"
+    },
+    {
+      "k": "common.close",
+      "v": "Cerrar"
+    },
+    {
+      "k": "canvas.aria",
+      "v": "Salón de la cantina. Muévete con las flechas y actúa con Espacio. En Ajustes puedes activar botones de acción."
+    },
+    {
+      "k": "hud.settings.btn",
+      "v": "Ajustes"
+    },
+    {
+      "k": "hud.settings.title",
+      "v": "Ajustes y accesibilidad"
+    },
+    {
+      "k": "hud.pause.btn",
+      "v": "Pausa"
+    },
+    {
+      "k": "hud.pause.title",
+      "v": "Pausa (Escape o P)"
+    },
+    {
+      "k": "hud.book.btn",
+      "v": "Recetas"
+    },
+    {
+      "k": "hud.book.title",
+      "v": "Libro de recetas (R)"
+    },
+    {
+      "k": "hud.sound.btn",
+      "v": "Sonido"
+    },
+    {
+      "k": "hud.mute.btn",
+      "v": "Silencio"
+    },
+    {
+      "k": "hud.sound.title",
+      "v": "Silenciar / Activar sonido"
+    },
+    {
+      "k": "menu.title1",
+      "v": "La Cantina"
+    },
+    {
+      "k": "menu.title2",
+      "v": "del Viejo Roble"
+    },
+    {
+      "k": "menu.how",
+      "v": "Cómo jugar"
+    },
+    {
+      "k": "menu.start",
+      "v": "¡Abrir la Cantina!"
+    },
+    {
+      "k": "menu.continue",
+      "v": "Continuar: Noche {n}"
+    },
+    {
+      "k": "menu.book",
+      "v": "Ver recetario"
+    },
+    {
+      "k": "menu.settings",
+      "v": "Ajustes y accesibilidad"
+    },
+    {
+      "k": "menu.pick",
+      "v": "Elige tu noche"
+    },
+    {
+      "k": "token.locked.title",
+      "v": "Noche {n}: bloqueada"
+    },
+    {
+      "k": "token.title",
+      "v": "Noche {n}: {name}"
+    },
+    {
+      "k": "token.locked.aria",
+      "v": "Noche {n}, bloqueada. Supera la noche {prev} para abrirla"
+    },
+    {
+      "k": "token.aria",
+      "v": "Noche {n}, {name}, {stars} de 3 estrellas"
+    },
+    {
+      "k": "help.title",
+      "v": "Cómo se juega"
+    },
+    {
+      "k": "help.sub",
+      "v": "Seis noches, trece recetas y una clientela cada vez con menos paciencia"
+    },
+    {
+      "k": "help.controls.h",
+      "v": "Controles"
+    },
+    {
+      "k": "help.controls.p",
+      "v": "Muévete con <b>WASD / Flechas</b> y actúa con <b>Espacio / E</b>, o haz <b>Clic</b> en botellas, vaso, basura, clientes y mesas. <b>R</b> abre el recetario y <b>P</b> pausa."
+    },
+    {
+      "k": "help.mix.h",
+      "v": "Mezcla y Servicio"
+    },
+    {
+      "k": "help.mix.p",
+      "v": "Toma ingredientes de la estantería para armar la receta. Arriba ves los <b>pedidos más urgentes</b> con lo que lleva cada uno. La basura descarta el último vaso."
+    },
+    {
+      "k": "help.fight.h",
+      "v": "Paciencia y Peleas"
+    },
+    {
+      "k": "help.fight.p",
+      "v": "En la primera noche los clientes esperan mucho; cada noche esperan menos. Si una mesa se harta, hay <b>pelea</b>: límpiala. Alcanza la <b>cuota</b> antes de cerrar."
+    },
+    {
+      "k": "intro.title",
+      "v": "Noche {n}: {name}"
+    },
+    {
+      "k": "intro.stats",
+      "v": "Paciencia: <b>{patience}s</b> Duración: <b>{time}s</b> Cuota: <b>${quota}</b>"
+    },
+    {
+      "k": "intro.newRecipe",
+      "v": "<b>¡Nueva! {icon} {name}:</b> <span>{ingredients}</span> <b style='color:#fbbf24;'>(${price})</b>"
+    },
+    {
+      "k": "intro.newCustomer",
+      "v": "<b>{icon} Llega: {label}</b> <span>{blurb}</span>"
+    },
+    {
+      "k": "intro.go",
+      "v": "Empezar la noche"
+    },
+    {
+      "k": "intro.menu",
+      "v": "Menú"
+    },
+    {
+      "k": "book.title",
+      "v": "Recetario del Viejo Roble"
+    },
+    {
+      "k": "book.sub",
+      "v": "El juego queda en pausa mientras lees"
+    },
+    {
+      "k": "book.locked",
+      "v": "Se descubre en la noche {n}"
+    },
+    {
+      "k": "settings.title",
+      "v": "Ajustes y accesibilidad"
+    },
+    {
+      "k": "settings.sub",
+      "v": "Los cambios se aplican al momento y quedan guardados. El juego espera mientras estás aquí."
+    },
+    {
+      "k": "settings.lang",
+      "v": "Idioma / Language"
+    },
+    {
+      "k": "settings.see",
+      "v": "Ver"
+    },
+    {
+      "k": "settings.textsize",
+      "v": "Tamaño del texto"
+    },
+    {
+      "k": "settings.size.normal",
+      "v": "Normal"
+    },
+    {
+      "k": "settings.size.large",
+      "v": "Grande"
+    },
+    {
+      "k": "settings.size.xlarge",
+      "v": "Muy grande"
+    },
+    {
+      "k": "settings.contrast",
+      "v": "Alto contraste"
+    },
+    {
+      "k": "settings.letters",
+      "v": "Letras en los ingredientes"
+    },
+    {
+      "k": "settings.letters.help",
+      "v": "Para no depender solo del color: {letters}."
+    },
+    {
+      "k": "settings.hints",
+      "v": "Ver ingredientes en todas las noches"
+    },
+    {
+      "k": "settings.calm",
+      "v": "Reducir movimiento y destellos"
+    },
+    {
+      "k": "settings.hear",
+      "v": "Oír"
+    },
+    {
+      "k": "settings.volume",
+      "v": "Volumen"
+    },
+    {
+      "k": "settings.music",
+      "v": "Música de taberna"
+    },
+    {
+      "k": "settings.ambience",
+      "v": "Ambiente (fuego y murmullos)"
+    },
+    {
+      "k": "settings.captions",
+      "v": "Subtítulos de los sonidos"
+    },
+    {
+      "k": "settings.control",
+      "v": "Manejar"
+    },
+    {
+      "k": "settings.panel",
+      "v": "Botones de acción en pantalla"
+    },
+    {
+      "k": "settings.panel.help",
+      "v": "Permite jugar solo con Tab y Enter, por voz o con lector de pantalla."
+    },
+    {
+      "k": "settings.shortcuts",
+      "v": "Atajos de una tecla (WASD, E, Q, R, P)"
+    },
+    {
+      "k": "settings.shortcuts.help",
+      "v": "Flechas, Espacio y Escape funcionan siempre."
+    },
+    {
+      "k": "settings.pace",
+      "v": "Ritmo"
+    },
+    {
+      "k": "settings.patience",
+      "v": "Paciencia de los clientes"
+    },
+    {
+      "k": "settings.pat.normal",
+      "v": "Normal"
+    },
+    {
+      "k": "settings.pat.more",
+      "v": "50 % más"
+    },
+    {
+      "k": "settings.pat.double",
+      "v": "El doble"
+    },
+    {
+      "k": "settings.pat.none",
+      "v": "Sin límite"
+    },
+    {
+      "k": "settings.noclock",
+      "v": "Jugar sin reloj"
+    },
+    {
+      "k": "settings.noclock.help",
+      "v": "Sin reloj, la noche termina cuando alcanzas la cuota."
+    },
+    {
+      "k": "settings.done",
+      "v": "Listo"
+    },
+    {
+      "k": "settings.reset",
+      "v": "Restablecer ajustes"
+    },
+    {
+      "k": "settings.progress",
+      "v": "Borrar progreso"
+    },
+    {
+      "k": "settings.reset.done",
+      "v": "Ajustes restablecidos"
+    },
+    {
+      "k": "settings.progress.done",
+      "v": "Progreso borrado"
+    },
+    {
+      "k": "settings.progress.confirm",
+      "v": "¿Borrar las noches desbloqueadas y las estrellas? No se puede deshacer."
+    },
+    {
+      "k": "pause.title",
+      "v": "Pausa"
+    },
+    {
+      "k": "pause.resume",
+      "v": "Continuar"
+    },
+    {
+      "k": "pause.settings",
+      "v": "Ajustes"
+    },
+    {
+      "k": "pause.book",
+      "v": "Recetario"
+    },
+    {
+      "k": "pause.menu",
+      "v": "Salir al menú"
+    },
+    {
+      "k": "pause.menu.confirm",
+      "v": "¿Salir al menú? Se perderá la noche en curso."
+    },
+    {
+      "k": "upgrade.title",
+      "v": "¡Noche {n} Completada! {stars}"
+    },
+    {
+      "k": "upgrade.sub",
+      "v": "Recaudado: ${money} / Cuota: ${quota} — Elige 1 mejora para la Noche {next}"
+    },
+    {
+      "k": "upgrade.sub.default",
+      "v": "Elige una mejora permanente para tu cantina antes de la siguiente ronda"
+    },
+    {
+      "k": "upgrade.heading",
+      "v": "¡Noche Superada!"
+    },
+    {
+      "k": "victory.aria",
+      "v": "Leyenda del Viejo Roble"
+    },
+    {
+      "k": "victory.title1",
+      "v": "¡Leyenda!"
+    },
+    {
+      "k": "victory.title2",
+      "v": "del Viejo Roble"
+    },
+    {
+      "k": "victory.text",
+      "v": "¡Superaste las {n} noches! La Cantina del Viejo Roble ya es una leyenda."
+    },
+    {
+      "k": "victory.tip",
+      "v": "Desbloqueaste el modo infinito: cada noche será más difícil que la anterior."
+    },
+    {
+      "k": "victory.endless",
+      "v": "Seguir en modo infinito"
+    },
+    {
+      "k": "victory.menu",
+      "v": "Volver al menú"
+    },
+    {
+      "k": "gameover.aria",
+      "v": "Cantina clausurada"
+    },
+    {
+      "k": "gameover.title1",
+      "v": "Cantina"
+    },
+    {
+      "k": "gameover.title2",
+      "v": "Clausurada"
+    },
+    {
+      "k": "gameover.reason.default",
+      "v": "La reputación cayó al 0% por demasiados disturbios."
+    },
+    {
+      "k": "gameover.retry",
+      "v": "Reintentar esta noche"
+    },
+    {
+      "k": "gameover.menu",
+      "v": "Volver al menú"
+    },
+    {
+      "k": "gameover.brawls",
+      "v": "Las peleas en el salón arruinaron la fama de tu cantina."
+    },
+    {
+      "k": "gameover.left",
+      "v": "Demasiados clientes se marcharon sin ser atendidos."
+    },
+    {
+      "k": "gameover.quota",
+      "v": "No alcanzaste la cuota de la Noche {n} (${money} / ${quota})."
+    },
+    {
+      "k": "gameover.tip1",
+      "v": "Consejo: toma los pedidos con el anillo en rojo primero."
+    },
+    {
+      "k": "gameover.tip2",
+      "v": "Consejo: lleva dos vasos a la vez para ahorrar viajes."
+    },
+    {
+      "k": "gameover.tip3",
+      "v": "Consejo: una mesa en pelea no paga; límpiala antes de que crezca el problema."
+    },
+    {
+      "k": "gameover.tip4",
+      "v": "Consejo: el recetario (R) muestra todos los ingredientes."
+    },
+    {
+      "k": "gameover.tip5",
+      "v": "Consejo: las mejoras de Hielo Eterno y Botas Rápidas dan más margen."
+    },
+    {
+      "k": "gameover.tip6",
+      "v": "Consejo: en Ajustes puedes dar más paciencia a los clientes."
+    },
+    {
+      "k": "stat.nights",
+      "v": "Noches superadas"
+    },
+    {
+      "k": "stat.stars",
+      "v": "Estrellas conseguidas"
+    },
+    {
+      "k": "stat.starsValue",
+      "v": "{n} de {total}"
+    },
+    {
+      "k": "stat.served",
+      "v": "Tragos servidos"
+    },
+    {
+      "k": "stat.gold",
+      "v": "Oro acumulado"
+    },
+    {
+      "k": "stat.nightFell",
+      "v": "Noche en que caíste"
+    },
+    {
+      "k": "stat.raised",
+      "v": "Recaudado esta noche"
+    },
+    {
+      "k": "stat.raisedValue",
+      "v": "${money} de ${quota}"
+    },
+    {
+      "k": "level.endless.name",
+      "v": "Noche Eterna {n}"
+    },
+    {
+      "k": "level.endless.tip",
+      "v": "Modo infinito: aguanta todo lo que puedas."
+    },
+    {
+      "k": "panel.aria",
+      "v": "Botones de acción"
+    },
+    {
+      "k": "panel.take",
+      "v": "Tomar ingrediente"
+    },
+    {
+      "k": "panel.serve",
+      "v": "Servir y otras acciones"
+    },
+    {
+      "k": "panel.noOrder",
+      "v": "sin pedido"
+    },
+    {
+      "k": "panel.bar",
+      "v": "Barra {n}: {order}"
+    },
+    {
+      "k": "panel.tableClean",
+      "v": "Mesa {n}: limpiar pelea"
+    },
+    {
+      "k": "panel.table",
+      "v": "Mesa {n}: {order}"
+    },
+    {
+      "k": "panel.glass",
+      "v": "Dejar o tomar vaso de la barra"
+    },
+    {
+      "k": "panel.trash",
+      "v": "Tirar último vaso"
+    },
+    {
+      "k": "panel.bell",
+      "v": "Campana de calma ({n})"
+    },
+    {
+      "k": "panel.mix",
+      "v": "mezcla de {ingredients}"
+    },
+    {
+      "k": "panel.holding",
+      "v": "Llevas: {hands}{bar}"
+    },
+    {
+      "k": "panel.nothing",
+      "v": "nada"
+    },
+    {
+      "k": "panel.and",
+      "v": "y"
+    },
+    {
+      "k": "panel.onBar",
+      "v": "· En la barra: {glass}"
+    },
+    {
+      "k": "place.stool",
+      "v": "barra {n}"
+    },
+    {
+      "k": "place.table",
+      "v": "mesa {n}"
+    },
+    {
+      "k": "announce.timeLeft",
+      "v": "Quedan {n} segundos"
+    },
+    {
+      "k": "announce.order",
+      "v": "{type} {customer} pide {recipe} en {place}: {ingredients}. Dice: {line}"
+    },
+    {
+      "k": "announce.urgent",
+      "v": "Urgente: {recipe} en {place}"
+    },
+    {
+      "k": "caption.pour",
+      "v": "Líquido al servir"
+    },
+    {
+      "k": "caption.coins",
+      "v": "Monedas"
+    },
+    {
+      "k": "caption.bell",
+      "v": "Campana"
+    },
+    {
+      "k": "caption.brawl",
+      "v": "Golpe y gritos"
+    },
+    {
+      "k": "caption.meow",
+      "v": "Miau"
+    },
+    {
+      "k": "caption.trash",
+      "v": "Vaso a la basura"
+    },
+    {
+      "k": "float.purr",
+      "v": "Prrr…"
+    },
+    {
+      "k": "float.brawl",
+      "v": "¡PELEA! -{penalty}% Rep."
+    },
+    {
+      "k": "float.bell",
+      "v": "¡Campana de Calma!"
+    },
+    {
+      "k": "float.left",
+      "v": "¡Se marchó! -{penalty}% Rep."
+    },
+    {
+      "k": "float.discarded",
+      "v": "Descartado"
+    },
+    {
+      "k": "float.emptied",
+      "v": "Vaso vaciado"
+    },
+    {
+      "k": "float.picked",
+      "v": "Vaso recogido"
+    },
+    {
+      "k": "float.onBar",
+      "v": "En barra"
+    },
+    {
+      "k": "float.cleaned",
+      "v": "¡Mesa limpia!"
+    },
+    {
+      "k": "float.locked",
+      "v": "{name}: noche {level}"
+    },
+    {
+      "k": "float.discovered",
+      "v": "{name}"
+    },
+    {
+      "k": "float.added",
+      "v": "+ {name}"
+    },
+    {
+      "k": "float.addedBar",
+      "v": "+ {name} (Barra)"
+    },
+    {
+      "k": "float.full",
+      "v": "¡Manos llenas!"
+    },
+    {
+      "k": "hud.night",
+      "v": "Noche {n}"
+    },
+    {
+      "k": "hud.noClock",
+      "v": "Sin reloj"
+    },
+    {
+      "k": "hud.noOrders",
+      "v": "Sin pedidos pendientes · pulsa R para ver el recetario"
+    },
+    {
+      "k": "hud.bar",
+      "v": "Barra"
+    },
+    {
+      "k": "hud.table",
+      "v": "Mesa {n}"
+    },
+    {
+      "k": "hud.bell",
+      "v": "Calma ({n}) [Q]"
+    },
+    {
+      "k": "scene.sign",
+      "v": "EL VIEJO ROBLE"
+    },
+    {
+      "k": "scene.glass",
+      "v": "Vaso"
+    },
+    {
+      "k": "scene.clean",
+      "v": "¡LIMPIAR!"
+    },
+    {
+      "k": "hint.wait",
+      "v": "Espera a que se siente el primer cliente…"
+    },
+    {
+      "k": "hint.ready",
+      "v": "¡Listo! Haz clic en el cliente que pide {recipe}"
+    },
+    {
+      "k": "hint.ask",
+      "v": "Pide {recipe}: toma {ingredients}"
+    },
+    {
+      "k": "hud.gold",
+      "v": "Oro {money} / {quota}"
+    },
+    {
+      "k": "hud.rep",
+      "v": "Reputación {n}"
+    },
+    {
+      "k": "hud.tick.quota",
+      "v": "cuota"
+    },
+    {
+      "k": "hud.tick.star2",
+      "v": "2 est."
+    },
+    {
+      "k": "hud.urgent",
+      "v": "¡{recipe} - {place}!"
+    },
+    {
+      "k": "hud.controls",
+      "v": "WASD / flechas / mando: mover | E, Espacio o A: interactuar | Q: campana | R: recetario | Esc: pausa"
+    },
+    {
+      "k": "menu.subtitle",
+      "v": "Sirve tragos, evita las peleas y haz famosa tu taberna."
+    },
+    {
+      "k": "menu.night",
+      "v": "Noche {n}"
+    },
+    {
+      "k": "menu.locked",
+      "v": "Bloqueada"
+    },
+    {
+      "k": "menu.keys",
+      "v": "Flechas o D-pad: moverse | Enter, Espacio o A: aceptar | 1 a 6: elegir noche | R: recetario"
+    },
+    {
+      "k": "intro.patience",
+      "v": "Paciencia base"
+    },
+    {
+      "k": "intro.duration",
+      "v": "Duración"
+    },
+    {
+      "k": "intro.quotaLabel",
+      "v": "Cuota"
+    },
+    {
+      "k": "intro.seconds",
+      "v": "{n} s"
+    },
+    {
+      "k": "intro.gold",
+      "v": "{n} de oro"
+    },
+    {
+      "k": "intro.newRecipeLine",
+      "v": "Nueva receta: {name} ({ingredients}) - ${price}"
+    },
+    {
+      "k": "intro.newCustomerLine",
+      "v": "Llega: {label} - {blurb}"
+    },
+    {
+      "k": "pause.restart",
+      "v": "Reiniciar la noche"
+    },
+    {
+      "k": "upgrade.cardKey",
+      "v": "[{n}]"
+    },
+    {
+      "k": "settings.value.on",
+      "v": "Sí"
+    },
+    {
+      "k": "settings.value.off",
+      "v": "No"
+    },
+    {
+      "k": "settings.sfx",
+      "v": "Volumen de los efectos"
+    },
+    {
+      "k": "settings.musicVolume",
+      "v": "Volumen de la música"
+    },
+    {
+      "k": "settings.soundSoon",
+      "v": "Los volúmenes se guardan, pero aún no suena nada: el audio llega en una fase posterior."
+    },
+    {
+      "k": "settings.keysHint",
+      "v": "Arriba y abajo: elegir | Izquierda y derecha: cambiar | Esc: cerrar"
+    },
+    {
+      "k": "scene.cat",
+      "v": "gato"
+    },
+    {
+      "k": "scene.trash",
+      "v": "X"
+    }
+  ],
+  "data": []
+}

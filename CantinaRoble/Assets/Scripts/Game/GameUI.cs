@@ -13,20 +13,60 @@ namespace Cantina.Game
     /// <summary>
     /// Interfaz de la partida con UI Toolkit, construida por codigo (estilos en Resources/UI/cantina.uss):
     /// HUD, menu de noches, intro, mejoras, pausa, victoria, fin de partida, recetario y ajustes.
+    /// Todos los textos salen de Loc (es/en). Se maneja con raton, teclado o mando: cada pantalla registra sus
+    /// botones en una lista de navegacion y SalonController le pasa flechas, cruceta y aceptar.
     /// Solo dibuja y avisa a SalonController; las reglas no viven aqui.
     /// </summary>
     public class GameUI : MonoBehaviour
     {
-        const string HintText = "WASD / flechas: mover   |   E o Espacio: interactuar   |   Q: campana   |   R: recetario   |   Esc: pausa";
+        class NavItem { public VisualElement element; public Action activate, left, right; }
+
+        class NavList
+        {
+            public readonly List<NavItem> items = new List<NavItem>();
+            public int index;
+            public NavItem Current => index >= 0 && index < items.Count ? items[index] : null;
+
+            public void Clear() { items.Clear(); index = 0; }
+
+            public void Select(int i)
+            {
+                if (i < 0 || i >= items.Count) return;
+                Current?.element.RemoveFromClassList("selected");
+                index = i;
+                Current.element.AddToClassList("selected");
+                Current.element.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(Current.element);   // que se vea con teclado o mando
+            }
+
+            public void Move(int step)
+            {
+                if (items.Count == 0 || step == 0) return;
+                int i = index;
+                for (int tries = 0; tries < items.Count; tries++)
+                {
+                    i = (i + step + items.Count) % items.Count;
+                    if (items[i].element.enabledSelf) { Select(i); return; }
+                }
+            }
+        }
 
         SalonController salon;
+        PanelSettings panelSettings;
         VisualElement root, hud, screenHost, overlayHost, urgentList;
         VisualElement goldFill, repFill;
-        Label nightLbl, clockLbl, goldLbl, repLbl, bellLbl, hint;
+        Label nightLbl, clockLbl, goldLbl, repLbl, bellLbl, hint, caption, tickQuota, tickStar2;
+        ScrollView bookScroll;
         string urgentSignature = "";
         bool bookResumesPlay;
+        bool settingsOpen;
+        float captionTimer;
+
+        readonly NavList screenNav = new NavList();
+        readonly NavList overlayNav = new NavList();
+        NavList building;                                       // lista a la que se registran los botones al construir
 
         public bool OverlayOpen => overlayHost != null && overlayHost.childCount > 0;
+        static GameSettings Settings => GameSession.Settings;
 
         // ---------------------------------------------------------------- arranque
 
@@ -35,20 +75,20 @@ namespace Cantina.Game
             salon = owner;
             EnsureEventSystem();
 
-            var ps = ScriptableObject.CreateInstance<PanelSettings>();
-            ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-            ps.referenceResolution = new Vector2Int(1000, 600);
-            ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            ps.match = 0.5f;
-            ps.sortingOrder = 10;
-            ps.themeStyleSheet = ScriptableObject.CreateInstance<ThemeStyleSheet>();   // vacio: los estilos son los propios
+            panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
+            panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panelSettings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            panelSettings.match = 0.5f;
+            panelSettings.sortingOrder = 10;
+            panelSettings.themeStyleSheet = ScriptableObject.CreateInstance<ThemeStyleSheet>();   // vacio: los estilos son los propios
+            ApplyScale();
 
             // El documento se activa con sus ajustes ya puestos para que rootVisualElement exista de inmediato
             var go = new GameObject("UIDocument");
             go.transform.SetParent(transform, false);
             go.SetActive(false);
             var doc = go.AddComponent<UIDocument>();
-            doc.panelSettings = ps;
+            doc.panelSettings = panelSettings;
             go.SetActive(true);
 
             root = doc.rootVisualElement;
@@ -57,13 +97,25 @@ namespace Cantina.Game
             if (sheet != null) root.styleSheets.Add(sheet);
             else Debug.LogWarning("[Cantina] Falta Resources/UI/cantina.uss");
             root.style.unityFontDefinition = FontDefinition.FromFont(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            ApplyClasses();
 
             BuildHud();
-            hint = Lbl(HintText, "hint", root);
+            hint = Lbl("", "hint", root);
             hint.pickingMode = PickingMode.Ignore;
+            caption = Lbl("", "caption", root);
+            caption.pickingMode = PickingMode.Ignore;
             screenHost = Layer(root);
             overlayHost = Layer(root);
+
+            Loc.Changed += OnLanguageChanged;
+            SoundEvents.Played += OnSound;
             ShowPhase();
+        }
+
+        void OnDestroy()
+        {
+            Loc.Changed -= OnLanguageChanged;
+            SoundEvents.Played -= OnSound;
         }
 
         static void EnsureEventSystem()
@@ -73,6 +125,21 @@ namespace Cantina.Game
             go.AddComponent<EventSystem>();
             go.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
         }
+
+        // Tamano del texto: se reduce la resolucion de referencia, asi todo el UI crece a la vez
+        void ApplyScale()
+        {
+            float scale = Settings.TextScale;
+            panelSettings.referenceResolution = new Vector2Int(Mathf.RoundToInt(1000f / scale), Mathf.RoundToInt(600f / scale));
+        }
+
+        void ApplyClasses()
+        {
+            root.EnableInClassList("hc", Settings.highContrast);
+            root.EnableInClassList("calm", Settings.calm);
+        }
+
+        float ViewHeight => 600f / Settings.TextScale;
 
         // ---------------------------------------------------------------- helpers
 
@@ -92,12 +159,26 @@ namespace Cantina.Game
             return l;
         }
 
-        // focusable = false: Enter y Espacio los gestiona el juego; asi un boton con foco no se activa dos veces
+        static Label Ignore(Label l) { l.pickingMode = PickingMode.Ignore; return l; }
+
+        // focusable = false: el teclado y el mando los gestiona el juego (lista de navegacion); asi un boton con foco no se activa dos veces
         static Button Btn(string text, string classes, Action click, VisualElement parent = null)
         {
             var b = new Button(click) { text = text, focusable = false };
             foreach (var c in classes.Split(' ')) b.AddToClassList(c);
             parent?.Add(b);
+            return b;
+        }
+
+        /// <summary>Boton que ademas se puede elegir con flechas/cruceta y aceptar con Enter/Espacio/A.</summary>
+        Button NavBtn(string text, string classes, Action click, VisualElement parent, bool isDefault = false, Action left = null, Action right = null)
+        {
+            var b = Btn(text, classes, click, parent);
+            var list = building;
+            var item = new NavItem { element = b, activate = click, left = left, right = right };
+            list.items.Add(item);
+            b.RegisterCallback<PointerEnterEvent>(_ => { if (b.enabledSelf) list.Select(list.items.IndexOf(item)); });
+            if (isDefault || list.items.Count == 1) list.Select(list.items.Count - 1);   // el primero queda elegido salvo que otro sea el predeterminado
             return b;
         }
 
@@ -108,10 +189,10 @@ namespace Cantina.Game
             return l;
         }
 
-        static VisualElement Panel(VisualElement host)
+        static VisualElement Panel(VisualElement host, string extra = "")
         {
             var scrim = El("scrim", host);
-            return El("panel", scrim);
+            return El("panel " + extra, scrim);
         }
 
         static void Stars(int count, VisualElement parent)
@@ -129,6 +210,33 @@ namespace Cantina.Game
 
         static void Set(Label l, string text) { if (l.text != text) l.text = text; }
 
+        static string OnOff(bool v) => Loc.T(v ? "settings.value.on" : "settings.value.off");
+
+        // ---------------------------------------------------------------- navegacion (teclado y mando)
+
+        public void Navigate(int dx, int dy)
+        {
+            if (bookScroll != null && OverlayOpen && dy != 0)                 // recetario: arriba y abajo desplazan la lista
+            {
+                bookScroll.scrollOffset += new Vector2(0f, dy * 60f);
+                return;
+            }
+            var nav = OverlayOpen ? overlayNav : screenNav;
+            if (nav.items.Count == 0) return;
+            if (dx != 0 && nav.Current != null)
+            {
+                var adjust = dx < 0 ? nav.Current.left : nav.Current.right;   // en ajustes, izquierda y derecha cambian el valor
+                if (adjust != null) { adjust(); return; }
+            }
+            nav.Move(dy != 0 ? dy : dx);
+        }
+
+        public void Activate()
+        {
+            var nav = OverlayOpen ? overlayNav : screenNav;
+            if (nav.Current != null && nav.Current.element.enabledSelf) nav.Current.activate?.Invoke();
+        }
+
         // ---------------------------------------------------------------- HUD
 
         void BuildHud()
@@ -142,8 +250,8 @@ namespace Cantina.Game
             goldLbl = Lbl("", "hud-label", gold);
             var goldTrack = El("bar", gold);
             goldFill = El("bar-fill", goldTrack);
-            AddTick(goldTrack, 1f / 1.6f, "cuota");        // la barra llega a cuota x 1,6 (3 estrellas)
-            AddTick(goldTrack, 1.3f / 1.6f, "2 est.");
+            tickQuota = AddTick(goldTrack, 1f / 1.6f);        // la barra llega a cuota x 1,6 (3 estrellas)
+            tickStar2 = AddTick(goldTrack, 1.3f / 1.6f);
 
             var rep = El("hud-block", hud);
             repLbl = Lbl("", "hud-label", rep);
@@ -156,37 +264,48 @@ namespace Cantina.Game
             urgentList.pickingMode = PickingMode.Ignore;
         }
 
-        static void AddTick(VisualElement track, float at, string label)
+        static Label AddTick(VisualElement track, float at)
         {
             var tick = El("tick", track);
             tick.style.left = Length.Percent(at * 100f);
-            var l = Lbl(label, "tick-label", track);
+            var l = Lbl("", "tick-label", track);
             l.style.left = Length.Percent(at * 100f - 4f);
+            return l;
         }
 
         void Update()
         {
-            if (root == null || salon.Phase == SalonPhase.Menu) return;
+            if (root == null) return;
+
+            if (captionTimer > 0f)
+            {
+                captionTimer -= Time.unscaledDeltaTime;
+                if (captionTimer <= 0f) caption.text = "";
+            }
+            if (salon.Phase == SalonPhase.Menu) return;
 
             var night = salon.Night;
             bool playing = salon.Phase == SalonPhase.Playing;
-            Set(nightLbl, $"Noche {salon.night}: {night.name}");
+            Set(nightLbl, $"{Loc.T("hud.night", ("n", salon.night))}: {Loc.NightName(salon.night, night)}");
 
             string clock;
-            if (salon.noClock) clock = "Sin reloj";
+            if (salon.noClock) clock = Loc.T("hud.noClock");
             else { int secs = Mathf.CeilToInt(salon.TimeLeft); clock = $"{secs / 60}:{secs % 60:00}"; }
             Set(clockLbl, clock);
             clockLbl.EnableInClassList("warn", !salon.noClock && playing && salon.TimeLeft <= 10f);
 
-            Set(goldLbl, $"Oro {salon.Money} / {night.quota:0}");
+            Set(goldLbl, Loc.T("hud.gold", ("money", salon.Money), ("quota", night.quota.ToString("0"))));
             goldFill.style.width = Length.Percent(Mathf.Clamp01(salon.Money / (night.quota * 1.6f)) * 100f);
+            Set(tickQuota, Loc.T("hud.tick.quota"));
+            Set(tickStar2, Loc.T("hud.tick.star2"));
 
-            Set(repLbl, $"Reputacion {salon.Reputation:0}");
+            Set(repLbl, Loc.T("hud.rep", ("n", salon.Reputation.ToString("0"))));
             repFill.style.width = Length.Percent(Mathf.Clamp01(salon.Reputation / GameRules.MaxReputation) * 100f);
             repFill.EnableInClassList("low", salon.Reputation < 30f);
 
             bellLbl.style.display = salon.bellCharges > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            Set(bellLbl, $"Campana [Q] x{salon.bellCharges}");
+            Set(bellLbl, Loc.T("hud.bell", ("n", salon.bellCharges)));
+            Set(hint, Loc.T("hud.controls"));
 
             UpdateUrgent(playing);
         }
@@ -198,13 +317,31 @@ namespace Cantina.Game
             if (playing)
                 foreach (var c in salon.Customers)
                     if (c.State == CustomerState.Seated && GameRules.IsUrgent(c.Patience, c.MaxPatience))
-                        lines.Add($"{c.Recipe.name} - {(c.Stool != null ? "Barra" : "Mesa " + (salon.Tables.IndexOf(c.Table) + 1))}");
+                    {
+                        string place = c.Stool != null ? Loc.T("hud.bar") : Loc.T("hud.table", ("n", salon.Tables.IndexOf(c.Table) + 1));
+                        lines.Add(Loc.T("hud.urgent", ("recipe", Loc.Name(c.Recipe)), ("place", place)));
+                    }
 
             string sig = string.Join("|", lines);
             if (sig == urgentSignature) return;
             urgentSignature = sig;
             urgentList.Clear();
-            foreach (var line in lines) Lbl("¡" + line + "!", "urgent-chip", urgentList);
+            foreach (var line in lines) Lbl(line, "urgent-chip", urgentList);
+        }
+
+        // Subtitulos de los sonidos (accesibilidad): mismo punto por el que pasara el audio real
+        void OnSound(SoundEvent e)
+        {
+            if (!Settings.captions || caption == null) return;
+            caption.text = "[" + Loc.T(SoundEvents.CaptionKey(e)) + "]";
+            captionTimer = 2.5f;
+        }
+
+        void OnLanguageChanged()
+        {
+            if (root == null) return;
+            ShowPhase();
+            if (settingsOpen) ShowSettings(overlayNav.index);
         }
 
         // ---------------------------------------------------------------- pantallas
@@ -214,6 +351,8 @@ namespace Cantina.Game
         {
             if (root == null) return;
             screenHost.Clear();
+            screenNav.Clear();
+            building = screenNav;
             var phase = salon.Phase;
             hud.style.display = phase == SalonPhase.Menu ? DisplayStyle.None : DisplayStyle.Flex;
             hint.style.display = phase == SalonPhase.Playing ? DisplayStyle.Flex : DisplayStyle.None;
@@ -234,8 +373,8 @@ namespace Cantina.Game
         void BuildMenu()
         {
             var p = Panel(screenHost);
-            Lbl("La Cantina del Viejo Roble", "title", p);
-            Lbl("Sirve tragos, evita las peleas y haz famosa tu taberna.", "subtitle muted", p);
+            Lbl(Loc.T("app.name"), "title", p);
+            Lbl(Loc.T("menu.subtitle"), "subtitle muted", p);
 
             var progress = GameSession.Progress;
             int total = GameDatabase.Nights.Count;
@@ -244,73 +383,74 @@ namespace Cantina.Game
             {
                 int night = n;
                 bool open = n <= progress.unlocked;
-                var b = Btn("", "btn token", () => salon.StartRun(night), grid);
+                var b = NavBtn("", "btn token", () => salon.StartRun(night), grid);
                 b.SetEnabled(open);
-                Lbl(open ? $"Noche {n}" : $"Noche {n}", "token-num", b).pickingMode = PickingMode.Ignore;
-                Lbl(open ? GameDatabase.Nights[n - 1].name : "Bloqueada", "token-name", b).pickingMode = PickingMode.Ignore;
+                Ignore(Lbl(Loc.T("menu.night", ("n", n)), "token-num", b));
+                Ignore(Lbl(open ? Loc.NightName(n, GameDatabase.Nights[n - 1]) : Loc.T("menu.locked"), "token-name", b));
                 if (open) Stars(progress.StarsFor(n), b);
             }
 
             int next = Mathf.Min(progress.unlocked, total);
             var row = El("btn-row", p);
-            Btn(progress.unlocked > 1 ? $"Continuar: noche {next} (Enter)" : "Empezar (Enter)", "btn", salon.ContinueRun, row);
-            Btn("Recetario (R)", "btn", () => ShowBook(false), row);
-            Btn("Ajustes", "btn", ShowSettings, row);
-            Lbl("Teclas 1 a 6: elegir una noche desbloqueada", "small muted center", p);
+            NavBtn(progress.unlocked > 1 ? Loc.T("menu.continue", ("n", next)) : Loc.T("menu.start"), "btn", salon.ContinueRun, row, isDefault: true);
+            NavBtn(Loc.T("menu.book"), "btn", () => ShowBook(false), row);
+            NavBtn(Loc.T("menu.settings"), "btn", () => ShowSettings(), row);
+            Lbl(Loc.T("menu.keys"), "small muted center", p);
         }
 
         void BuildIntro()
         {
             var night = salon.Night;
             var p = Panel(screenHost);
-            Lbl($"Noche {salon.night}: {night.name}", "title", p);
-            Lbl(night.tip, "subtitle", p);
+            Lbl(Loc.T("intro.title", ("n", salon.night), ("name", Loc.NightName(salon.night, night))), "title", p);
+            Lbl(Loc.NightTip(salon.night, night), "subtitle", p);
 
             var stats = El("stat-row", p);
-            Stat("Paciencia base", $"{night.patience:0} s", stats);
-            Stat("Duracion", $"{night.time:0} s", stats);
-            Stat("Cuota", $"{night.quota:0} de oro", stats);
+            Stat(Loc.T("intro.patience"), Loc.T("intro.seconds", ("n", night.patience.ToString("0"))), stats);
+            Stat(Loc.T("intro.duration"), Loc.T("intro.seconds", ("n", night.time.ToString("0"))), stats);
+            Stat(Loc.T("intro.quotaLabel"), Loc.T("intro.gold", ("n", night.quota.ToString("0"))), stats);
 
             var news = El("news", p);
             foreach (var r in GameDatabase.Recipes.Where(r => r.level == salon.night))
-                Lbl($"Nueva receta: {r.name} ({salon.IngredientText(r)}) - {r.price} de oro", "news-line", news);
+                Lbl(Loc.T("intro.newRecipeLine", ("name", Loc.Name(r)), ("ingredients", salon.IngredientText(r)), ("price", r.price)), "news-line", news);
             foreach (var c in GameDatabase.CustomerTypes.Where(c => c.level == salon.night))
-                Lbl($"Nuevo cliente: {c.label} - {c.blurb}", "news-line", news);
+                Lbl(Loc.T("intro.newCustomerLine", ("label", Loc.Label(c)), ("blurb", Loc.Blurb(c))), "news-line", news);
 
             var row = El("btn-row", p);
-            Btn("Empezar la noche (Enter)", "btn", salon.BeginNight, row);
-            Btn("Recetario (R)", "btn", () => ShowBook(false), row);
+            NavBtn(Loc.T("intro.go"), "btn", salon.BeginNight, row, isDefault: true);
+            NavBtn(Loc.T("menu.book"), "btn", () => ShowBook(false), row);
+            NavBtn(Loc.T("intro.menu"), "btn", salon.GoToMenu, row);
         }
 
         void BuildPause()
         {
             var p = Panel(screenHost);
-            Lbl("Pausa", "title", p);
-            Btn("Continuar (Esc)", "btn", salon.TogglePause, p);
-            Btn("Recetario (R)", "btn", () => ShowBook(false), p);
-            Btn("Ajustes", "btn", ShowSettings, p);
-            Btn("Reiniciar la noche", "btn", salon.RetryNight, p);
-            Btn("Menu principal (M)", "btn", salon.GoToMenu, p);
+            Lbl(Loc.T("pause.title"), "title", p);
+            NavBtn(Loc.T("pause.resume"), "btn", salon.TogglePause, p, isDefault: true);
+            NavBtn(Loc.T("pause.book"), "btn", () => ShowBook(false), p);
+            NavBtn(Loc.T("pause.settings"), "btn", () => ShowSettings(), p);
+            NavBtn(Loc.T("pause.restart"), "btn", salon.RetryNight, p);
+            NavBtn(Loc.T("pause.menu"), "btn", salon.GoToMenu, p);
         }
 
         void BuildUpgrade()
         {
             var night = salon.Night;
             var p = Panel(screenHost);
-            Lbl($"Noche {salon.night} superada", "title", p);
+            Lbl(Loc.T("upgrade.heading"), "title", p);
             Stars(salon.Stars, p);
-            Lbl($"Oro de la noche: {salon.Money} (cuota {night.quota:0}). Elige una mejora para la noche {salon.night + 1}:", "subtitle", p);
+            Lbl(Loc.T("upgrade.sub", ("money", salon.Money), ("quota", night.quota.ToString("0")), ("next", salon.night + 1)), "subtitle", p);
 
             var row = El("card-row", p);
             for (int i = 0; i < salon.UpgradeChoices.Count; i++)
             {
                 int index = i;
                 var u = salon.UpgradeChoices[i];
-                var card = Btn("", "btn card", () => salon.ChooseUpgrade(index), row);
-                Lbl($"[{i + 1}]", "card-key", card).pickingMode = PickingMode.Ignore;
-                Lbl(u.title, "card-title", card).pickingMode = PickingMode.Ignore;
-                Lbl(u.desc, "card-desc", card).pickingMode = PickingMode.Ignore;
-                Lbl(u.tag, "badge", card).pickingMode = PickingMode.Ignore;
+                var card = NavBtn("", "btn card", () => salon.ChooseUpgrade(index), row, isDefault: i == 0);
+                Ignore(Lbl(Loc.T("upgrade.cardKey", ("n", i + 1)), "card-key", card));
+                Ignore(Lbl(Loc.Title(u), "card-title", card));
+                Ignore(Lbl(Loc.Desc(u), "card-desc", card));
+                Ignore(Lbl(Loc.Tag(u), "badge", card));
             }
         }
 
@@ -318,30 +458,31 @@ namespace Cantina.Game
         {
             int total = GameDatabase.Nights.Count;
             var p = Panel(screenHost);
-            Lbl("¡Victoria!", "title", p);
-            Lbl($"Superaste las {total} noches de la cantina. Desbloqueaste el modo infinito: cada noche sera mas dificil que la anterior.", "subtitle", p);
+            Lbl(Loc.T("victory.title1") + " " + Loc.T("victory.title2"), "title", p);
+            Lbl(Loc.T("victory.text", ("n", total)), "subtitle", p);
+            Lbl(Loc.T("victory.tip"), "subtitle muted", p);
             var stats = El("stat-row", p);
-            Stat("Noches", total.ToString(), stats);
-            Stat("Estrellas", $"{GameSession.Progress.TotalStars} de {total * 3}", stats);
-            Stat("Servidos", GameSession.Run.TotalServed.ToString(), stats);
-            Stat("Oro total", GameSession.Run.Money.ToString(), stats);
+            Stat(Loc.T("stat.nights"), total.ToString(), stats);
+            Stat(Loc.T("stat.stars"), Loc.T("stat.starsValue", ("n", GameSession.Progress.TotalStars), ("total", total * 3)), stats);
+            Stat(Loc.T("stat.served"), GameSession.Run.TotalServed.ToString(), stats);
+            Stat(Loc.T("stat.gold"), "$" + GameSession.Run.Money, stats);
             var row = El("btn-row", p);
-            Btn("Seguir en modo infinito (Enter)", "btn", salon.OpenUpgrades, row);
-            Btn("Menu principal (M)", "btn", salon.GoToMenu, row);
+            NavBtn(Loc.T("victory.endless"), "btn", salon.OpenUpgrades, row, isDefault: true);
+            NavBtn(Loc.T("victory.menu"), "btn", salon.GoToMenu, row);
         }
 
         void BuildGameOver()
         {
             var p = Panel(screenHost);
-            Lbl("Fin de la partida", "title", p);
+            Lbl(Loc.T("gameover.title1") + " " + Loc.T("gameover.title2"), "title", p);
             Lbl(salon.EndMessage, "subtitle", p);
             var stats = El("stat-row", p);
-            Stat("Noche", salon.night.ToString(), stats);
-            Stat("Oro de la noche", $"{salon.Money} / {salon.Night.quota:0}", stats);
-            Stat("Servidos", GameSession.Run.TotalServed.ToString(), stats);
+            Stat(Loc.T("stat.nightFell"), salon.night.ToString(), stats);
+            Stat(Loc.T("stat.raised"), Loc.T("stat.raisedValue", ("money", salon.Money), ("quota", salon.Night.quota.ToString("0"))), stats);
+            Stat(Loc.T("stat.served"), GameSession.Run.TotalServed.ToString(), stats);
             var row = El("btn-row", p);
-            Btn("Reintentar la noche (Enter)", "btn", salon.RetryNight, row);
-            Btn("Menu principal (M)", "btn", salon.GoToMenu, row);
+            NavBtn(Loc.T("gameover.retry"), "btn", salon.RetryNight, row, isDefault: true);
+            NavBtn(Loc.T("gameover.menu"), "btn", salon.GoToMenu, row);
         }
 
         // ---------------------------------------------------------------- recetario y ajustes (capa superior)
@@ -350,71 +491,159 @@ namespace Cantina.Game
         public void ShowBook(bool resumePlayOnClose)
         {
             bookResumesPlay = resumePlayOnClose;
+            settingsOpen = false;
             overlayHost.Clear();
-            var p = Panel(overlayHost);
-            Lbl("Recetario", "title", p);
+            overlayNav.Clear();
+            building = overlayNav;
 
+            var p = Panel(overlayHost, "wide");
+            Lbl(Loc.T("book.title"), "title", p);
+            Lbl(Loc.T("book.sub"), "subtitle muted", p);
+
+            bookScroll = new ScrollView(ScrollViewMode.Vertical);
+            bookScroll.AddToClassList("recipes-scroll");
+            bookScroll.style.maxHeight = ViewHeight - 230f;
+            bookScroll.contentContainer.AddToClassList("recipes");
+            p.Add(bookScroll);
+
+            bool letters = Settings.letters;
             int known = salon.Phase == SalonPhase.Menu ? GameSession.Progress.unlocked : salon.night;
-            var list = El("recipes", p);
             foreach (var r in GameDatabase.Recipes)
             {
                 bool open = r.level <= known;
-                var card = El(open ? "recipe" : "recipe locked", list);
+                var card = El(open ? "recipe" : "recipe locked", bookScroll);
                 var chips = El("chips", card);
                 foreach (var id in r.ingredients)
                 {
                     var ing = GameDatabase.GetIngredient(id);
-                    var chip = Lbl(open && ing != null ? ing.@short : "?", "chip", chips);
+                    string text = !open || ing == null ? "?" : letters ? Loc.Short(ing) : "";
+                    var chip = Lbl(text, "chip", chips);
                     chip.style.backgroundColor = open && ing != null ? ing.Color : new Color(0.3f, 0.25f, 0.2f);
                 }
-                Lbl(open ? r.name : $"Se desbloquea la noche {r.level}", "recipe-name", card);
-                if (open) Lbl($"{r.price}", "recipe-price", card);
+                Lbl(open ? Loc.Name(r) : Loc.T("book.locked", ("n", r.level)), "recipe-name", card);
+                if (open) Lbl($"${r.price}", "recipe-price", card);
             }
-            Btn("Cerrar (R o Esc)", "btn", CloseOverlay, p);
+            NavBtn(Loc.T("common.close"), "btn", CloseOverlay, p, isDefault: true);
         }
 
-        public void ShowSettings()
+        public void ShowSettings(int keepIndex = 0)
         {
+            settingsOpen = true;
+            bookScroll = null;
             overlayHost.Clear();
-            var settings = GameSession.Settings;
-            var p = Panel(overlayHost);
-            Lbl("Ajustes", "title", p);
+            overlayNav.Clear();
+            building = overlayNav;
+            var s = Settings;
 
-            VolumeRow(p, "Volumen de la musica", () => settings.musicVolume, v => settings.musicVolume = v);
-            VolumeRow(p, "Volumen de los efectos", () => settings.sfxVolume, v => settings.sfxVolume = v);
+            var p = Panel(overlayHost, "wide");
+            Lbl(Loc.T("settings.title"), "title", p);
+            var scroll = new ScrollView(ScrollViewMode.Vertical);          // con texto grande no cabe todo: se desplaza (tambien con el dedo)
+            scroll.AddToClassList("settings-scroll");
+            scroll.style.maxHeight = ViewHeight - 230f;
+            scroll.contentContainer.AddToClassList("settings-grid");
+            p.Add(scroll);
+            var grid = scroll.contentContainer;
 
-            var clockRow = El("setting-row", p);
-            Lbl("Sin reloj (la noche acaba al llegar a la cuota)", "", clockRow);
-            Button toggle = null;
-            toggle = Btn(settings.noClock ? "Si" : "No", "btn btn-small", () =>
+            // Clic o toque = siguiente valor y, al llegar al ultimo, vuelve al primero. Izquierda/derecha = anterior/siguiente (tambien con vuelta)
+            Row(grid, Loc.T("settings.lang"), () => Loc.LanguageName(Loc.Language), d =>
             {
-                settings.noClock = !settings.noClock;
-                salon.noClock = settings.noClock;
-                toggle.text = settings.noClock ? "Si" : "No";
-                GameSession.SaveSettings();
-            }, clockRow);
+                s.lang = Loc.Languages[Wrap(Array.IndexOf(Loc.Languages, Loc.Language) + d, Loc.Languages.Length)];
+                Loc.SetLanguage(s.lang);                         // redibuja toda la interfaz (OnLanguageChanged)
+            });
+            Row(grid, Loc.T("settings.textsize"), () => Loc.T(new[] { "settings.size.normal", "settings.size.large", "settings.size.xlarge" }[s.textScale]), d =>
+            {
+                s.textScale = Wrap(s.textScale + d, GameSettings.TextScales.Length);
+                ApplyScale();
+                ShowPhase();
+                ShowSettings(overlayNav.index);                  // el tamano cambia el diseno
+            });
+            Row(grid, Loc.T("settings.contrast"), () => OnOff(s.highContrast), d =>
+            {
+                s.highContrast = !s.highContrast;
+                ApplyClasses();
+                salon.RefreshWorldText();
+            });
+            Row(grid, Loc.T("settings.letters"), () => OnOff(s.letters), d => { s.letters = !s.letters; salon.RefreshWorldText(); });
+            Row(grid, Loc.T("settings.hints"), () => OnOff(s.alwaysHints), d => s.alwaysHints = !s.alwaysHints);
+            Row(grid, Loc.T("settings.calm"), () => OnOff(s.calm), d => { s.calm = !s.calm; ApplyClasses(); });
+            Row(grid, Loc.T("settings.captions"), () => OnOff(s.captions), d => s.captions = !s.captions);
+            Row(grid, Loc.T("settings.patience"),
+                () => Loc.T(new[] { "settings.pat.normal", "settings.pat.more", "settings.pat.double", "settings.pat.none" }[s.patience]),
+                d => s.patience = Wrap(s.patience + d, GameSettings.PatienceFactors.Length));
+            Row(grid, Loc.T("settings.noclock"), () => OnOff(s.noClock), d => { s.noClock = !s.noClock; salon.noClock = s.noClock; });
+            VolumeSlider(grid, Loc.T("settings.musicVolume"), () => s.musicVolume, v => s.musicVolume = v);
+            VolumeSlider(grid, Loc.T("settings.sfx"), () => s.sfxVolume, v => s.sfxVolume = v);
 
-            Lbl("Los volumenes se guardan, pero aun no suena nada: el audio llega en una fase posterior.", "small muted center", p);
-            Btn("Cerrar (Esc)", "btn", CloseOverlay, p);
+            Lbl(Loc.T("settings.soundSoon"), "small muted center", p);
+            Lbl(Loc.T("settings.keysHint"), "small muted center", p);
+            NavBtn(Loc.T("settings.done"), "btn", CloseOverlay, p);
+            overlayNav.Select(Mathf.Clamp(keepIndex, 0, overlayNav.items.Count - 1));
         }
 
-        static void VolumeRow(VisualElement parent, string label, Func<int> get, Action<int> set)
+        // Una fila de ajuste: clic o Enter = siguiente valor; izquierda y derecha = anterior y siguiente
+        void Row(VisualElement grid, string label, Func<string> value, Action<int> change)
         {
-            var row = El("setting-row", parent);
-            Lbl(label, "", row);
-            var stepper = El("stepper", row);
-            var value = new Label();
-            value.AddToClassList("setting-value");
-            void Refresh() => value.text = $"{get() * 10}%";
-            void Change(int delta)
+            Button b = null;
+            void Refresh() { if (b != null) b.text = $"{label}: {value()}"; }
+            void Apply(int d)
             {
-                set(Mathf.Clamp(get() + delta, 0, GameSettings.MaxVolume));
+                change(d);
                 GameSession.SaveSettings();
                 Refresh();
             }
-            Btn("-", "btn btn-small", () => Change(-1), stepper);
-            stepper.Add(value);
-            Btn("+", "btn btn-small", () => Change(+1), stepper);
+            b = NavBtn("", "btn setting-btn", () => Apply(+1), grid, false, () => Apply(-1), () => Apply(+1));
+            Refresh();
+        }
+
+        static int Wrap(int i, int count) => ((i % count) + count) % count;
+
+        /// <summary>
+        /// Barra deslizante 0..10: se arrastra con raton o dedo (captura del puntero), un toque en la barra salta a ese punto
+        /// y con izquierda/derecha sube o baja un paso. Dibujada a mano para no depender del tema por defecto de UI Toolkit.
+        /// </summary>
+        void VolumeSlider(VisualElement grid, string label, Func<int> get, Action<int> set)
+        {
+            var row = El("setting-slider", grid);
+            var text = Ignore(Lbl("", "slider-label", row));
+            var track = El("slider-track", row);
+            var fill = El("slider-fill", track);
+            var thumb = El("slider-thumb", track);
+            fill.pickingMode = PickingMode.Ignore;
+            thumb.pickingMode = PickingMode.Ignore;
+
+            void Refresh()
+            {
+                int v = get();
+                text.text = $"{label}: {v * 10}%";
+                fill.style.width = Length.Percent(v * 10f);
+                thumb.style.left = Length.Percent(v * 10f);
+            }
+            void Change(int v)
+            {
+                v = Mathf.Clamp(v, 0, GameSettings.MaxVolume);
+                if (v != get()) { set(v); GameSession.SaveSettings(); }
+                Refresh();
+            }
+            void FromX(float x)
+            {
+                float w = track.resolvedStyle.width;
+                if (w > 0f) Change(Mathf.RoundToInt(Mathf.Clamp01(x / w) * GameSettings.MaxVolume));
+            }
+
+            var item = new NavItem { element = row, activate = () => { }, left = () => Change(get() - 1), right = () => Change(get() + 1) };
+            overlayNav.items.Add(item);
+            void SelectRow() => overlayNav.Select(overlayNav.items.IndexOf(item));
+
+            row.RegisterCallback<PointerEnterEvent>(_ => SelectRow());
+            track.RegisterCallback<PointerDownEvent>(e =>
+            {
+                SelectRow();
+                track.CapturePointer(e.pointerId);
+                FromX(e.localPosition.x);
+                e.StopPropagation();
+            });
+            track.RegisterCallback<PointerMoveEvent>(e => { if (track.HasPointerCapture(e.pointerId)) FromX(e.localPosition.x); });
+            track.RegisterCallback<PointerUpEvent>(e => { if (track.HasPointerCapture(e.pointerId)) track.ReleasePointer(e.pointerId); });
             Refresh();
         }
 
@@ -422,7 +651,10 @@ namespace Cantina.Game
         {
             bool resume = bookResumesPlay && salon.Phase == SalonPhase.Paused;
             bookResumesPlay = false;
+            settingsOpen = false;
+            bookScroll = null;
             overlayHost.Clear();
+            overlayNav.Clear();
             if (resume) salon.TogglePause();
         }
     }

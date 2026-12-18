@@ -28,7 +28,7 @@ Carpeta de trabajo local: `C:\Users\kdban\Desktop\Unity\la-cantina-del-viejo-rob
 - **La web es la referencia.** Si una regla de Unity difiere de la web, es un fallo salvo que Estado.md diga lo contrario.
 - **Flujo de datos:** edita `web/src/js/data/*.js` → `npm run sync-unity` (en `web/`) → `CantinaRoble/Assets/Resources/Data/*.json`. No edites los JSON a mano.
 - **Reglas en C# puras y probadas:** la lógica va en `Assets/Scripts/Rules/` con pruebas en `Assets/Tests/EditMode/`. Los `MonoBehaviour` solo conectan la escena con las reglas.
-- **Textos por clave:** en la web usa `t('clave')` o `data-i18n` y ejecuta `npm run check-i18n`; en Unity usa Localization (fase 7). Nada de texto fijo.
+- **Textos por clave:** en la web usa `t('clave')` o `data-i18n` y ejecuta `npm run check-i18n`; en Unity usa `Loc.T("clave")` (`Assets/Scripts/Data/Loc.cs`; las claves nuevas solo de Unity van en `web/tools/unity-strings.js`). Nada de texto fijo.
 - **Unity:** commitea los `.meta`; no commitees `Library/`, `Temp/`, `Logs/`, `UserSettings/` (ya están en `.gitignore`).
 - **Idioma:** documentación y mensajes de commit en español; el código y los identificadores, como ya están.
 

@@ -31,7 +31,7 @@ namespace Cantina.Game
         NightDef night;
         Vector2 target;
         SpriteRenderer barFill;
-        TextMesh orderLabel;
+        TextMesh orderLabel, initialLabel;
         string displayName;
         bool warned;
 
@@ -56,8 +56,9 @@ namespace Cantina.Game
             if (chair != null) chair.occupant = this;
             salon.Customers.Add(this);
 
-            Greybox.Circle("Cuerpo", transform, Vector2.zero, 0.34f, shirt, 15);
-            Greybox.Label("Inicial", transform, Vector2.zero, type.label.Substring(0, 1), Color.black, 16, 0.035f);
+            var body = Greybox.Circle("Cuerpo", transform, Vector2.zero, 0.34f, shirt, 15);
+            salon.RegisterTint(body, Color.white);
+            initialLabel = Greybox.Label("Inicial", transform, Vector2.zero, "", Color.black, 16, 0.035f);
             orderLabel = Greybox.Label("Pedido", transform, new Vector2(0f, 0.52f), "", Color.white, 17, 0.03f);
             Greybox.Rect("BarraFondo", transform, new Vector2(0f, 0.27f), new Vector2(BarWidth, 0.06f), new Color(0f, 0f, 0f, 0.7f), 16);
             barFill = Greybox.Rect("BarraPaciencia", transform, new Vector2(0f, 0.27f), new Vector2(BarWidth, 0.05f), Color.green, 17);
@@ -101,16 +102,19 @@ namespace Cantina.Game
         void Sit()
         {
             State = CustomerState.Seated;
-            Say(Type.greet, new Color(0.9f, 0.95f, 1f));
+            Say(Loc.Greet(Type), new Color(0.9f, 0.95f, 1f));
         }
 
         void TickPatience(float dt)
         {
-            Patience -= dt * salon.PatienceDecayMult;
+            // Ajuste de accesibilidad: 1 = normal, 1.5 / 2 = mas paciencia, 0 = sin limite (como la web)
+            float factor = GameSession.Settings.PatienceFactor;
+            if (factor > 0f) Patience -= dt * salon.PatienceDecayMult / factor;
+
             if (!warned && GameRules.IsUrgent(Patience, MaxPatience))
             {
                 warned = true;
-                Say(Type.angry, new Color(1f, 0.75f, 0.4f));
+                Say(Loc.Angry(Type), new Color(1f, 0.75f, 0.4f));
             }
             if (Patience > 0f) return;
 
@@ -122,18 +126,18 @@ namespace Cantina.Game
         /// <summary>El jugador sirvio la bebida pedida: se libera el asiento y el cliente se va contento.</summary>
         public void LeaveHappy()
         {
-            Say(Type.thanks, new Color(0.6f, 1f, 0.6f));
+            Say(Loc.Thanks(Type), new Color(0.6f, 1f, 0.6f));
             Release();
         }
 
         /// <summary>Se va enfadado. Con penalty, aplica la penalizacion de taburete de la noche.</summary>
         public void LeaveAngry(bool penalty)
         {
-            Say(Type.angry, new Color(1f, 0.5f, 0.5f));
+            Say(Loc.Angry(Type), new Color(1f, 0.5f, 0.5f));
             Release();
             if (!penalty) return;
-            Greybox.Float($"Se fue: -{night.stoolPenalty:0} reputacion", Pos + Vector2.up * 30f, new Color(0.97f, 0.44f, 0.44f));
-            salon.AddReputation(-night.stoolPenalty);
+            Greybox.Float(Loc.T("float.left", ("penalty", night.stoolPenalty.ToString("0"))), Pos + Vector2.up * 30f, new Color(0.97f, 0.44f, 0.44f));
+            salon.AddReputation(-night.stoolPenalty, "gameover.left");
         }
 
         void Release()
@@ -149,6 +153,8 @@ namespace Cantina.Game
                 Greybox.Float(lines[Random.Range(0, lines.Length)], Pos + Vector2.up * 48f, color);
         }
 
+        static void SetText(TextMesh t, string value) { if (t.text != value) t.text = value; }
+
         void Sync()
         {
             transform.position = CanvasSpace.ToWorld(Pos.x, Pos.y);
@@ -156,9 +162,13 @@ namespace Cantina.Game
             barFill.transform.localScale = new Vector3(BarWidth * ratio, 0.05f, 1f);
             barFill.transform.localPosition = new Vector3(-BarWidth / 2f + BarWidth * ratio / 2f, 0.27f, 0f);
             barFill.color = ratio > 0.5f ? Color.green : ratio > GameRules.UrgentThreshold ? Color.yellow : Color.red;
-            orderLabel.text = State == CustomerState.Seated
-                ? displayName + "\n" + Recipe.name + (night.showHints ? "\n(" + salon.IngredientText(Recipe) + ")" : "")
-                : "";
+
+            var label = Loc.Label(Type);
+            SetText(initialLabel, label.Length > 0 ? label.Substring(0, 1) : "");
+            bool hints = night.showHints || GameSession.Settings.alwaysHints;
+            SetText(orderLabel, State == CustomerState.Seated
+                ? displayName + "\n" + Loc.Name(Recipe) + (hints ? "\n(" + salon.IngredientText(Recipe) + ")" : "")
+                : "");
         }
     }
 }
