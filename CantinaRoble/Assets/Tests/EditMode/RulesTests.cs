@@ -28,7 +28,7 @@ namespace Cantina.Tests
             var last = GameRules.GetNight(6);
             var n8 = GameRules.GetNight(8);                      // extra = 2
             Assert.AreEqual("Noche Eterna 2", n8.name);
-            Assert.AreEqual(last.quota + 80f, n8.quota, 0.001f);
+            Assert.AreEqual((float)Math.Round(last.quota * Math.Pow(GameRules.EndlessQuotaGrowth, 2)), n8.quota, 0.5f);   // exponencial: x1,12 por noche
             Assert.AreEqual(last.patience - 3f, n8.patience, 0.001f);
             Assert.AreEqual(last.spawn - 0.4f, n8.spawn, 0.001f);
             Assert.AreEqual(last.maxCustomers, n8.maxCustomers);

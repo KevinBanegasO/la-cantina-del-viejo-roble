@@ -18,6 +18,16 @@ namespace Cantina.Game
         public static ProgressData Progress => progress ?? (progress = ProgressData.Load(ProgressPath));
         public static void SaveProgress() => Progress.Save(ProgressPath);
 
+        /// <summary>Partida nueva: noche 1 con las mejoras conservadas.</summary>
+        public static RunState NewRunState() => RunState.FreshRun(Progress.meta);
+
+        /// <summary>Guarda las mejoras de la partida actual para conservarlas aunque se pierda o se cierre el juego.</summary>
+        public static void SaveMeta()
+        {
+            Progress.meta = Run.Clone();
+            SaveProgress();
+        }
+
         public static string SettingsPath => Path.Combine(Application.persistentDataPath, "settings.json");
         public static GameSettings Settings => settings ?? (settings = GameSettings.Load(SettingsPath));
         public static void SaveSettings() => Settings.Save(SettingsPath);

@@ -9,7 +9,7 @@ namespace Cantina.Game
     /// </summary>
     public static class Greybox
     {
-        static Sprite square, disc;
+        static Sprite square, disc, soft;
         static Material unlit;
         static bool unlitSearched;
         static Font font;
@@ -46,8 +46,30 @@ namespace Cantina.Game
             return disc;
         }
 
+        // Circulo con borde difuso (brillo): opaco en el centro y transparente en el borde
+        static Sprite Soft()
+        {
+            if (soft != null) return soft;
+            const int n = 64;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[n * n];
+            float c = (n - 1) / 2f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c)) / (n / 2f);
+                    float a = Mathf.Clamp01(1f - d);
+                    a *= a;
+                    px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255));
+                }
+            tex.SetPixels32(px);
+            tex.Apply();
+            soft = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), n);
+            return soft;
+        }
+
         // En URP 2D el material "Sprite-Unlit" no depende de luces 2D; si no se encuentra se deja el de por defecto.
-        static Material Unlit()
+        public static Material Unlit()
         {
             if (!unlitSearched)
             {
@@ -84,6 +106,9 @@ namespace Cantina.Game
 
         public static SpriteRenderer Circle(string name, Transform parent, Vector2 localPos, float diameter, Color color, int order)
             => Make(name, parent, Disc(), localPos, new Vector2(diameter, diameter), color, order);
+
+        public static SpriteRenderer Glow(string name, Transform parent, Vector2 localPos, float diameter, Color color, int order)
+            => Make(name, parent, Soft(), localPos, new Vector2(diameter, diameter), color, order);
 
         public static TextMesh Label(string name, Transform parent, Vector2 localPos, string text, Color color, int order, float characterSize = 0.04f)
         {

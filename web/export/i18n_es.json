@@ -716,7 +716,7 @@
     },
     {
       "k": "hud.controls",
-      "v": "Clic o toque: moverse y usar | WASD / flechas / mando: mover | E, Espacio o A: interactuar | Q: campana | R: recetario | Esc: pausa"
+      "v": "Clic o toque: moverse y usar | WASD / flechas / mando: mover | E, Espacio o A: interactuar | Q: campana | R: recetario | T: taller | Esc: pausa"
     },
     {
       "k": "menu.subtitle",
@@ -732,7 +732,7 @@
     },
     {
       "k": "menu.keys",
-      "v": "Flechas o D-pad: moverse | Enter, Espacio o A: aceptar | 1 a 6: elegir noche | R: recetario"
+      "v": "Flechas o D-pad: moverse | Enter, Espacio o A: aceptar | R: recetario"
     },
     {
       "k": "intro.patience",
@@ -829,6 +829,150 @@
     {
       "k": "touch.book",
       "v": "Recetas"
+    },
+    {
+      "k": "touch.workshop",
+      "v": "Taller"
+    },
+    {
+      "k": "shop.sub",
+      "v": "Recaudado: ${money} / Cuota: ${quota} — Compra mejoras para la noche {next}"
+    },
+    {
+      "k": "shop.wallet",
+      "v": "Tu oro para gastar: ${gold}"
+    },
+    {
+      "k": "menu.play",
+      "v": "Jugar"
+    },
+    {
+      "k": "menu.bestNight",
+      "v": "Mejor noche superada"
+    },
+    {
+      "k": "menu.runs",
+      "v": "Partidas perdidas"
+    },
+    {
+      "k": "menu.kept",
+      "v": "Mejoras conservadas"
+    },
+    {
+      "k": "gameover.again",
+      "v": "Empezar de nuevo (noche 1)"
+    },
+    {
+      "k": "shop.soldout",
+      "v": "Ya tienes todas las mejoras grandes que se pueden comprar."
+    },
+    {
+      "k": "float.notOwned",
+      "v": "Aún no tienes {name} (${price}). Cómprala en el taller con T"
+    },
+    {
+      "k": "shop.ingredients",
+      "v": "Ingredientes"
+    },
+    {
+      "k": "shop.ingredientsSub",
+      "v": "Botellas nuevas para el mostrador. Hacen falta para comprar las recetas que las usan."
+    },
+    {
+      "k": "shop.ingredientLine",
+      "v": "{name}: botella nueva - ${price}"
+    },
+    {
+      "k": "shop.recipes",
+      "v": "Recetas"
+    },
+    {
+      "k": "shop.recipesSub",
+      "v": "Cada receta nueva paga más. Cuesta cuatro veces lo que paga."
+    },
+    {
+      "k": "shop.recipeLine",
+      "v": "{name} ({ingredients}): paga ${pays} - ${price}"
+    },
+    {
+      "k": "shop.recipeNeeds",
+      "v": "{name} ({ingredients}): primero compra {missing}"
+    },
+    {
+      "k": "shop.allOwned",
+      "v": "Ya tienes todo lo que se puede comprar aquí."
+    },
+    {
+      "k": "book.lockedBuy",
+      "v": "??? - se compra en el taller (${price})"
+    },
+    {
+      "k": "intro.shopHint",
+      "v": "Tienes ${gold} de oro. Pulsa T para abrir el taller y el mercado."
+    },
+    {
+      "k": "shop.big",
+      "v": "Mejoras grandes"
+    },
+    {
+      "k": "shop.bought",
+      "v": "Comprada"
+    },
+    {
+      "k": "shop.reroll",
+      "v": "Cambiar las ofertas (${cost})"
+    },
+    {
+      "k": "shop.workshop",
+      "v": "Taller y mercado"
+    },
+    {
+      "k": "shop.workshopSub",
+      "v": "Mejoras por niveles"
+    },
+    {
+      "k": "shop.max",
+      "v": "Máximo"
+    },
+    {
+      "k": "shop.statLine",
+      "v": "{name} {level}/{max}: {desc} - {price}"
+    },
+    {
+      "k": "shop.continue",
+      "v": "Seguir a la noche {n}"
+    },
+    {
+      "k": "shop.stat.patience",
+      "v": "Paciencia"
+    },
+    {
+      "k": "shop.stat.patience.desc",
+      "v": "los clientes se impacientan un 5 % más lento"
+    },
+    {
+      "k": "shop.stat.speed",
+      "v": "Velocidad"
+    },
+    {
+      "k": "shop.stat.speed.desc",
+      "v": "el tabernero camina un 4 % más rápido"
+    },
+    {
+      "k": "shop.stat.tips",
+      "v": "Propinas"
+    },
+    {
+      "k": "shop.stat.tips.desc",
+      "v": "cada trago paga un 4 % más"
+    },
+    {
+      "k": "shop.stat.steady",
+      "v": "Mano firme"
+    },
+    {
+      "k": "shop.stat.steady.desc",
+      "v": "peleas y clientes que se van restan un 8 % menos de reputación"
     }
   ],
   "data": []

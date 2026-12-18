@@ -15,6 +15,13 @@ namespace Cantina.Rules
         public int unlocked = 1;
         public int[] stars = new int[0];
 
+        // Progreso entre partidas (solo Unity): al perder se empieza de nuevo en la noche 1 pero se conservan las mejoras
+        public RunState meta = new RunState();    // mejoras compradas (el oro, la noche y lo servido se ponen a cero al empezar)
+        public int bestNight;                     // noche mas alta superada en cualquier partida
+        public int runs;                          // partidas terminadas (perdidas)
+
+        public void RecordBest(int night) => bestNight = Math.Max(bestNight, night);
+
         public int StarsFor(int night) => night >= 1 && night <= stars.Length ? stars[night - 1] : 0;
         public int TotalStars => stars.Sum();
 
@@ -36,6 +43,7 @@ namespace Cantina.Rules
                     if (data != null && data.unlocked >= 1)
                     {
                         if (data.stars == null) data.stars = new int[0];
+                        if (data.meta == null) data.meta = new RunState();
                         return data;
                     }
                 }

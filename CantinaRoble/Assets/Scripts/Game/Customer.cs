@@ -35,6 +35,7 @@ namespace Cantina.Game
         const float BarY = 0.54f;       // justo encima de la cabeza (el sprite llega a 0,46)
         const float LabelY = 0.6f;      // el texto crece hacia arriba desde aqui
         TextMesh orderLabel, initialLabel;
+        OrderBubble bubble;
         string displayName;
         bool warned, hasArt;
         WalkAnimator anim;
@@ -66,7 +67,9 @@ namespace Cantina.Game
             anim = new WalkAnimator(salon, body, "cliente_" + type.id, WalkAnimator.CharacterBox);
             initialLabel = Greybox.Label("Inicial", transform, Vector2.zero, "", Color.black, 16, 0.035f);
             orderLabel = Greybox.Label("Pedido", transform, new Vector2(0f, LabelY), "", Color.white, 17, 0.03f);
-            orderLabel.anchor = TextAnchor.LowerCenter;
+            var orderIcon = Greybox.Rect("IconoPedido", transform, Vector2.zero, new Vector2(0.46f, 0.46f), Color.white, 20);
+            orderIcon.sprite = RecipeIcons.GetSprite(recipe);
+            bubble = new OrderBubble(transform, orderLabel, orderIcon);        // el pedido va en un globo de texto con el icono de la mezcla
             barBack = Greybox.Rect("BarraFondo", transform, new Vector2(0f, BarY), new Vector2(BarWidth, 0.06f), new Color(0f, 0f, 0f, 0.7f), 16).transform;
             barFill = Greybox.Rect("BarraPaciencia", transform, new Vector2(0f, BarY), new Vector2(BarWidth, 0.05f), Color.green, 17);
             Sync();
@@ -175,7 +178,6 @@ namespace Cantina.Game
             var off = anim.Offset;                                                   // la barra y el texto acompanan al cuerpo al sentarse
             barBack.localPosition = new Vector3(off.x, BarY + off.y, 0f);
             barFill.transform.localPosition = new Vector3(off.x - BarWidth / 2f + BarWidth * ratio / 2f, BarY + off.y, 0f);
-            orderLabel.transform.localPosition = new Vector3(off.x, LabelY + off.y, 0f);
             barFill.color = ratio > 0.5f ? Color.green : ratio > GameRules.UrgentThreshold ? Color.yellow : Color.red;
 
             var label = Loc.Label(Type);
@@ -184,6 +186,7 @@ namespace Cantina.Game
             SetText(orderLabel, State == CustomerState.Seated
                 ? displayName + "\n" + Loc.Name(Recipe) + (hints ? "\n(" + salon.IngredientText(Recipe) + ")" : "")
                 : "");
+            bubble.Layout(off, State == CustomerState.Seated, salon.HighContrast);
         }
     }
 }

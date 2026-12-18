@@ -300,6 +300,7 @@ namespace Cantina.Game
             bellBtn = TouchButton("t-hud", "touch.bell", GameInput.TouchAction.Bell, hud);
             TouchButton("t-hud", "touch.pause", GameInput.TouchAction.Pause, hud);
             TouchButton("t-hud", "touch.book", GameInput.TouchAction.Book, hud);
+            TouchButton("t-hud", "touch.workshop", GameInput.TouchAction.Workshop, hud);
         }
 
         // Posicion del panel -> pixeles de pantalla (el panel cubre toda la pantalla con otra escala) -> salon
@@ -490,26 +491,13 @@ namespace Cantina.Game
             Lbl(Loc.T("menu.subtitle"), "subtitle menu-sub", p);
 
             var progress = GameSession.Progress;
-            int total = GameDatabase.Nights.Count;
-            var grid = El("token-grid", p);
-            for (int n = 1; n <= total; n++)
-            {
-                int night = n;
-                bool open = n <= progress.unlocked;
-                var cell = El("token-cell", grid);
-                var b = NavBtn("", "btn token", () => salon.StartRun(night), cell);   // barril de madera (o candado)
-                b.SetEnabled(open);
-                var art = UiArt((open ? "ficha" : "bloqueada") + Mathf.Min(n, 6));
-                if (art != null) b.style.backgroundImage = new StyleBackground(art);
-                else b.AddToClassList("no-art");
-                if (open) Ignore(Lbl(n.ToString(), "token-num", b));
-                Ignore(Lbl(open ? Loc.NightName(n, GameDatabase.Nights[n - 1]) : Loc.T("menu.locked"), "token-name", cell));
-                if (open) Stars(progress.StarsFor(n), cell);
-            }
+            var stats = El("stat-row", p);
+            Stat(Loc.T("menu.bestNight"), progress.bestNight.ToString(), stats);
+            Stat(Loc.T("menu.runs"), progress.runs.ToString(), stats);
+            Stat(Loc.T("menu.kept"), Shop.TotalOwned(progress.meta).ToString(), stats);
 
-            int next = Mathf.Min(progress.unlocked, total);
             var row = El("btn-row", p);
-            NavBtn(progress.unlocked > 1 ? Loc.T("menu.continue", ("n", next)) : Loc.T("menu.start"), "btn", salon.ContinueRun, row, isDefault: true);
+            NavBtn(Loc.T("menu.play"), "btn", salon.ContinueRun, row, isDefault: true);
             NavBtn(Loc.T("menu.book"), "btn", () => ShowBook(false), row);
             NavBtn(Loc.T("menu.settings"), "btn", () => ShowSettings(), row);
             if (SalonController.CanQuit)
@@ -533,14 +521,14 @@ namespace Cantina.Game
             Stat(Loc.T("intro.quotaLabel"), Loc.T("intro.gold", ("n", night.quota.ToString("0"))), stats);
 
             var news = El("news", p);
-            foreach (var r in GameDatabase.Recipes.Where(r => r.level == salon.night))
-                Lbl(Loc.T("intro.newRecipeLine", ("name", Loc.Name(r)), ("ingredients", salon.IngredientText(r)), ("price", r.price)), "news-line", news);
+            Lbl(Loc.T("intro.shopHint", ("gold", GameSession.Run.Wallet)), "news-line wallet", news);
             foreach (var c in GameDatabase.CustomerTypes.Where(c => c.level == salon.night))
                 Lbl(Loc.T("intro.newCustomerLine", ("label", Loc.Label(c)), ("blurb", Loc.Blurb(c))), "news-line", news);
 
             var row = El("btn-row", p);
             NavBtn(Loc.T("intro.go"), "btn", salon.BeginNight, row, isDefault: true);
             NavBtn(Loc.T("menu.book"), "btn", () => ShowBook(false), row);
+            NavBtn(Loc.T("shop.workshop"), "btn", () => ShowWorkshop(false), row);
             NavBtn(Loc.T("intro.menu"), "btn", salon.GoToMenu, row);
         }
 
@@ -550,8 +538,8 @@ namespace Cantina.Game
             Lbl(Loc.T("pause.title"), "title", p);
             NavBtn(Loc.T("pause.resume"), "btn", salon.TogglePause, p, isDefault: true);
             NavBtn(Loc.T("pause.book"), "btn", () => ShowBook(false), p);
+            NavBtn(Loc.T("shop.workshop"), "btn", () => ShowWorkshop(false), p);
             NavBtn(Loc.T("pause.settings"), "btn", () => ShowSettings(), p);
-            NavBtn(Loc.T("pause.restart"), "btn", salon.RetryNight, p);
             NavBtn(Loc.T("pause.menu"), "btn", salon.GoToMenu, p);
             if (SalonController.CanQuit) NavBtn(Loc.T("menu.quit"), "btn", salon.QuitGame, p);
         }
@@ -562,19 +550,132 @@ namespace Cantina.Game
             var p = Panel(screenHost);
             Lbl(Loc.T("upgrade.heading"), "title", p);
             Stars(salon.Stars, p);
-            Lbl(Loc.T("upgrade.sub", ("money", salon.Money), ("quota", night.quota.ToString("0")), ("next", salon.night + 1)), "subtitle", p);
+            Lbl(Loc.T("shop.sub", ("money", salon.Money), ("quota", night.quota.ToString("0")), ("next", salon.night + 1)), "subtitle", p);
+            Lbl(Loc.T("shop.wallet", ("gold", salon.Wallet)), "subtitle wallet", p);
 
+            var run = GameSession.Run;
+            if (salon.UpgradeChoices.Count == 0) Lbl(Loc.T("shop.soldout"), "subtitle muted", p);
             var row = El("card-row", p);
             for (int i = 0; i < salon.UpgradeChoices.Count; i++)
             {
                 int index = i;
                 var u = salon.UpgradeChoices[i];
-                var card = NavBtn("", "btn card", () => salon.ChooseUpgrade(index), row, isDefault: i == 0);
+                bool bought = salon.IsBought(i);
+                int price = Shop.PriceFor(u.id, run);
+                var card = NavBtn("", "btn card", Keep(() => salon.BuyOffer(index)), row, isDefault: i == 0);
+                if (bought) card.SetEnabled(false);
+                else if (run.Wallet < price) card.AddToClassList("poor");
                 Ignore(Lbl(Loc.T("upgrade.cardKey", ("n", i + 1)), "card-key", card));
                 Ignore(Lbl(Loc.Title(u), "card-title", card));
                 Ignore(Lbl(Loc.Desc(u), "card-desc", card));
                 Ignore(Lbl(Loc.Tag(u), "badge", card));
+                Ignore(Lbl(bought ? Loc.T("shop.bought") : "$" + price, "card-price", card));
             }
+
+            var foot = El("btn-row", p);
+            var reroll = NavBtn(Loc.T("shop.reroll", ("cost", salon.RerollCost)), "btn", Keep(salon.Reroll), foot);
+            if (run.Wallet < salon.RerollCost) reroll.AddToClassList("poor");
+            NavBtn(Loc.T("shop.continue", ("n", salon.night + 1)), "btn", salon.ContinueFromShop, foot, isDefault: true);
+            if (shopKeep >= 0) screenNav.Select(shopKeep);       // tras comprar, el cursor se queda donde estaba
+            shopKeep = -1;
+        }
+
+        int shopKeep = -1;
+        public void ForgetShopSelection() => shopKeep = -1;
+
+        // Envuelve una accion de la tienda para recordar la seleccion: la pantalla se redibuja tras cada compra
+        Action Keep(Action act) => () => { shopKeep = screenNav.index; act(); };
+
+        // ---------------------------------------------------------------- taller (ventana que pausa el juego)
+
+        bool workshopOpen;
+
+        /// <summary>
+        /// Taller y mercado: mejoras por niveles, ingredientes y recetas que se compran con oro. Disponible en cualquier momento
+        /// (pausa la noche si esta en juego).
+        /// </summary>
+        public void ShowWorkshop(bool resumePlayOnClose, int keepIndex = 0)
+        {
+            bookResumesPlay = resumePlayOnClose;
+            settingsOpen = false;
+            bookScroll = null;
+            workshopOpen = true;
+            overlayHost.Clear();
+            overlayNav.Clear();
+            building = overlayNav;
+            var run = GameSession.Run;
+
+            var p = Panel(overlayHost, "wide fixed");
+            Lbl(Loc.T("shop.workshop"), "title", p);
+            Lbl(Loc.T("shop.wallet", ("gold", run.Wallet)), "subtitle wallet", p);
+            var c = ScrollBox(p).contentContainer;
+
+            void Redraw() => ShowWorkshop(bookResumesPlay, overlayNav.index);
+
+            // Mejoras por niveles
+            Lbl(Loc.T("shop.workshopSub"), "section", c);
+            foreach (var stat in Shop.Stats)
+            {
+                var s = stat;
+                int cost = Shop.StatCost(run, s);
+                string key = "shop.stat." + s.ToString().ToLowerInvariant();
+                string tail = cost < 0 ? Loc.T("shop.max") : "$" + cost;
+                var b = NavBtn(Loc.T("shop.statLine", ("name", Loc.T(key)), ("level", Shop.Level(run, s)), ("max", Shop.MaxLevel),
+                    ("desc", Loc.T(key + ".desc")), ("price", tail)), "btn setting-btn stat-line", () => { salon.BuyStat(s); Redraw(); }, c);
+                if (cost < 0) b.SetEnabled(false);
+                else if (run.Wallet < cost) b.AddToClassList("poor");
+            }
+
+            // Ingredientes que aun no se tienen
+            Lbl(Loc.T("shop.ingredients"), "section", c);
+            Lbl(Loc.T("shop.ingredientsSub"), "small center muted", c);
+            int shown = 0;
+            foreach (var ing in GameDatabase.Ingredients)
+            {
+                if (Shop.OwnsIngredient(run, ing)) continue;
+                var i = ing;
+                int cost = Shop.IngredientPrice(i);
+                var b = MarketRow(c, null, Loc.T("shop.ingredientLine", ("name", Loc.Name(i)), ("price", cost)), () => { salon.BuyIngredient(i); Redraw(); });
+                if (run.Wallet < cost) b.AddToClassList("poor");
+                shown++;
+            }
+            if (shown == 0) Lbl(Loc.T("shop.allOwned"), "small center muted", c);
+
+            // Recetas que aun no se tienen
+            Lbl(Loc.T("shop.recipes"), "section", c);
+            Lbl(Loc.T("shop.recipesSub"), "small center muted", c);
+            shown = 0;
+            foreach (var r in GameDatabase.Recipes)
+            {
+                if (Shop.OwnsRecipe(run, r)) continue;
+                var rc = r;
+                int cost = Shop.RecipePrice(rc);
+                var missing = Shop.MissingIngredients(run, rc);
+                string text = missing.Count > 0
+                    ? Loc.T("shop.recipeNeeds", ("name", Loc.Name(rc)), ("ingredients", salon.IngredientText(rc)), ("missing", string.Join(", ", missing.Select(m => Loc.Name(m)))))
+                    : Loc.T("shop.recipeLine", ("name", Loc.Name(rc)), ("ingredients", salon.IngredientText(rc)), ("pays", rc.price), ("price", cost));
+                var b = MarketRow(c, RecipeIcons.GetTexture(rc), text, () => { salon.BuyRecipe(rc); Redraw(); });
+                if (missing.Count > 0 || run.Wallet < cost) b.AddToClassList("poor");
+                shown++;
+            }
+            if (shown == 0) Lbl(Loc.T("shop.allOwned"), "small center muted", c);
+
+            NavBtn(Loc.T("common.close"), "btn", CloseOverlay, p, isDefault: true);
+            if (keepIndex > 0) overlayNav.Select(keepIndex);
+        }
+
+        // Fila del mercado: icono opcional y texto, a todo el ancho
+        Button MarketRow(VisualElement parent, Texture2D icon, string text, Action click)
+        {
+            var b = NavBtn("", "btn setting-btn stat-line market-row", click, parent);
+            if (icon != null)
+            {
+                var img = El("recipe-icon", b);
+                img.pickingMode = PickingMode.Ignore;
+                img.style.backgroundImage = new StyleBackground(icon);
+            }
+            Ignore(Lbl(text, "market-text", b));
+            return b;
         }
 
         void BuildVictory()
@@ -601,10 +702,11 @@ namespace Cantina.Game
             Lbl(salon.EndMessage, "subtitle", p);
             var stats = El("stat-row", p);
             Stat(Loc.T("stat.nightFell"), salon.night.ToString(), stats);
+            Stat(Loc.T("menu.bestNight"), GameSession.Progress.bestNight.ToString(), stats);
             Stat(Loc.T("stat.raised"), Loc.T("stat.raisedValue", ("money", salon.Money), ("quota", salon.Night.quota.ToString("0"))), stats);
             Stat(Loc.T("stat.served"), GameSession.Run.TotalServed.ToString(), stats);
             var row = El("btn-row", p);
-            NavBtn(Loc.T("gameover.retry"), "btn", salon.RetryNight, row, isDefault: true);
+            NavBtn(Loc.T("gameover.again"), "btn", () => salon.StartRun(1), row, isDefault: true);
             NavBtn(Loc.T("gameover.menu"), "btn", salon.GoToMenu, row);
         }
 
@@ -627,11 +729,13 @@ namespace Cantina.Game
             bookScroll.contentContainer.AddToClassList("recipes");
 
             bool letters = Settings.letters;
-            int known = salon.Phase == SalonPhase.Menu ? GameSession.Progress.unlocked : salon.night;
             foreach (var r in GameDatabase.Recipes)
             {
-                bool open = r.level <= known;
+                bool open = salon.OwnsRecipe(r);
                 var card = El(open ? "recipe" : "recipe locked", bookScroll);
+                var icon = El("recipe-icon", card);
+                icon.style.backgroundImage = new StyleBackground(RecipeIcons.GetTexture(r));
+                if (!open) icon.style.unityBackgroundImageTintColor = new Color(0.08f, 0.06f, 0.05f, 1f);   // silueta
                 var chips = El("chips", card);
                 foreach (var id in r.ingredients)
                 {
@@ -640,7 +744,7 @@ namespace Cantina.Game
                     var chip = Lbl(text, "chip", chips);
                     chip.style.backgroundColor = open && ing != null ? ing.Color : new Color(0.3f, 0.25f, 0.2f);
                 }
-                Lbl(open ? Loc.Name(r) : Loc.T("book.locked", ("n", r.level)), "recipe-name", card);
+                Lbl(open ? Loc.Name(r) : Loc.T("book.lockedBuy", ("price", Shop.RecipePrice(r))), "recipe-name", card);
                 if (open) Lbl($"${r.price}", "recipe-price", card);
             }
             NavBtn(Loc.T("common.close"), "btn", CloseOverlay, p, isDefault: true);
@@ -820,6 +924,7 @@ namespace Cantina.Game
             bookResumesPlay = false;
             settingsOpen = false;
             bookScroll = null;
+            workshopOpen = false;
             overlayHost.Clear();
             overlayNav.Clear();
             if (resume) salon.TogglePause();

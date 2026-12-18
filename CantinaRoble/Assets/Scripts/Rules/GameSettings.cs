@@ -20,7 +20,7 @@ namespace Cantina.Rules
         public int sfxVolume = 8;           // 0..10
         public int textScale;               // indice en TextScales
         public bool highContrast;
-        public bool letters = true;         // letras en los ingredientes para no depender del color
+        public bool letters = false;        // letras en los ingredientes para no depender del color (opcion de accesibilidad)
         public bool alwaysHints;            // ver los ingredientes de cada pedido en todas las noches
         public bool calm;                   // reducir movimiento y destellos
         public bool captions;               // subtitulos de los sonidos

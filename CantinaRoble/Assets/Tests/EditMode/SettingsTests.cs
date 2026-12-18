@@ -72,7 +72,7 @@ namespace Cantina.Tests
             Assert.AreEqual("", s.lang);
             Assert.AreEqual(1f, s.TextScale);
             Assert.AreEqual(1f, s.PatienceFactor);
-            Assert.IsTrue(s.letters);
+            Assert.IsFalse(s.letters);
             Assert.IsFalse(s.highContrast);
             Assert.IsFalse(s.calm);
             Assert.IsFalse(s.captions);

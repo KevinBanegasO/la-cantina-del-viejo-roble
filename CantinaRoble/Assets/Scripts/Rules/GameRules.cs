@@ -17,7 +17,9 @@ namespace Cantina.Rules
         public const int PatienceBonus = 5;                  // oro extra si al cliente le queda mas del 50 % de paciencia
         public const float PatienceBonusThreshold = 0.5f;
 
-        /// <summary>Noche n (1..N). Pasada la ultima, modo infinito: mas cuota, menos paciencia, mas clientes.</summary>
+        public const double EndlessQuotaGrowth = 1.12;       // cada noche pasada la ultima pide un 12 % mas de oro
+
+        /// <summary>Noche n (1..N). Pasada la ultima, modo infinito: mas cuota (x1,12 por noche), menos paciencia y llegadas mas seguidas.</summary>
         public static NightDef GetNight(int n)
         {
             var nights = GameDatabase.Nights;
@@ -27,7 +29,7 @@ namespace Cantina.Rules
             int extra = n - nights.Count;
             var night = nights[nights.Count - 1].Clone();
             night.name = $"Noche Eterna {extra}";   // pendiente: localizar
-            night.quota = (float)(night.quota + extra * 40.0);
+            night.quota = (float)Math.Round(night.quota * Math.Pow(EndlessQuotaGrowth, extra));   // exponencial: acaba superando lo que se puede servir
             night.patience = (float)Math.Max(21.0, night.patience - extra * 1.5);
             night.spawn = (float)Math.Max(3.2, night.spawn - extra * 0.2);
             night.tip = "Modo infinito: aguanta todo lo que puedas.";
@@ -75,10 +77,14 @@ namespace Cantina.Rules
         /// (o ser parte de) alguna receta ya desbloqueada.
         /// </summary>
         public static bool CanAddIngredient(IReadOnlyList<string> current, string ingredientId, int night)
+            => CanAddIngredient(current, ingredientId, UnlockedRecipes(night));
+
+        /// <summary>Igual, pero con las recetas que el jugador tenga (Unity: se compran con oro en vez de desbloquearse por noche).</summary>
+        public static bool CanAddIngredient(IReadOnlyList<string> current, string ingredientId, IEnumerable<RecipeDef> recipes)
         {
             if (current.Contains(ingredientId)) return false;
             var next = current.Concat(new[] { ingredientId }).ToList();
-            return UnlockedRecipes(night).Any(r => next.All(i => r.ingredients.Contains(i)));
+            return recipes.Any(r => next.All(i => r.ingredients.Contains(i)));
         }
 
         /// <summary>Recetas que se pueden pedir esta noche; las nuevas aparecen el doble (desde la noche 2).</summary>
@@ -92,6 +98,8 @@ namespace Cantina.Rules
             }
             return pool;
         }
+
+        public static RecipeDef PickRecipe(IReadOnlyList<RecipeDef> owned, Random rng) => owned[rng.Next(owned.Count)];
 
         public static RecipeDef PickRecipe(int night, Random rng)
         {

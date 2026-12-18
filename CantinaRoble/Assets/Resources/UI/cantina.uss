@@ -175,6 +175,17 @@
     margin-top: 8px;
 }
 
+/* ---------- tienda y taller ---------- */
+.card-price { font-size: 20px; -unity-font-style: bold; color: rgb(245, 185, 66); margin-top: 6px; }
+.section { font-size: 20px; -unity-font-style: bold; color: rgb(255, 225, 150); margin: 10px 0 2px 0; -unity-text-align: middle-center; }
+.wallet { color: rgb(245, 185, 66); -unity-font-style: bold; }
+.btn.poor { opacity: 0.55; }
+.setting-btn.stat-line { width: 96%; margin: 4px 2%; }
+.market-row { flex-direction: row; align-items: center; justify-content: flex-start; padding: 4px 22px; }
+.market-text { flex-grow: 1; flex-shrink: 1; white-space: normal; -unity-text-align: middle-left; font-size: 15px; }
+.recipe-icon { width: 44px; height: 44px; min-width: 44px; flex-shrink: 0; margin-right: 10px; }
+.hc .card-price, .hc .section, .hc .wallet { color: rgb(255, 255, 0); }
+
 /* ---------- recetario ---------- */
 .recipes { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 100%; }
 .recipe {

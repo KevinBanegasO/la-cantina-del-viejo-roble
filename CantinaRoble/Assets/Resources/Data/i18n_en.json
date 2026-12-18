@@ -716,7 +716,7 @@
     },
     {
       "k": "hud.controls",
-      "v": "Click or tap: move and use | WASD / arrows / gamepad: move | E, Space or A: interact | Q: bell | R: recipes | Esc: pause"
+      "v": "Click or tap: move and use | WASD / arrows / gamepad: move | E, Space or A: interact | Q: bell | R: recipes | T: workshop | Esc: pause"
     },
     {
       "k": "menu.subtitle",
@@ -732,7 +732,7 @@
     },
     {
       "k": "menu.keys",
-      "v": "Arrows or D-pad: move | Enter, Space or A: accept | 1 to 6: pick a night | R: recipes"
+      "v": "Arrows or D-pad: move | Enter, Space or A: accept | R: recipes"
     },
     {
       "k": "intro.patience",
@@ -829,6 +829,150 @@
     {
       "k": "touch.book",
       "v": "Recipes"
+    },
+    {
+      "k": "touch.workshop",
+      "v": "Workshop"
+    },
+    {
+      "k": "shop.sub",
+      "v": "Earned: ${money} / Quota: ${quota} — Buy upgrades for night {next}"
+    },
+    {
+      "k": "shop.wallet",
+      "v": "Your gold to spend: ${gold}"
+    },
+    {
+      "k": "menu.play",
+      "v": "Play"
+    },
+    {
+      "k": "menu.bestNight",
+      "v": "Best night cleared"
+    },
+    {
+      "k": "menu.runs",
+      "v": "Runs lost"
+    },
+    {
+      "k": "menu.kept",
+      "v": "Upgrades kept"
+    },
+    {
+      "k": "gameover.again",
+      "v": "Start over (night 1)"
+    },
+    {
+      "k": "shop.soldout",
+      "v": "You already own every big upgrade that can be bought."
+    },
+    {
+      "k": "float.notOwned",
+      "v": "You do not own {name} yet (${price}). Buy it in the workshop with T"
+    },
+    {
+      "k": "shop.ingredients",
+      "v": "Ingredients"
+    },
+    {
+      "k": "shop.ingredientsSub",
+      "v": "New bottles for the counter. Needed to buy the recipes that use them."
+    },
+    {
+      "k": "shop.ingredientLine",
+      "v": "{name}: new bottle - ${price}"
+    },
+    {
+      "k": "shop.recipes",
+      "v": "Recipes"
+    },
+    {
+      "k": "shop.recipesSub",
+      "v": "Each new recipe pays more. It costs four times what it pays."
+    },
+    {
+      "k": "shop.recipeLine",
+      "v": "{name} ({ingredients}): pays ${pays} - ${price}"
+    },
+    {
+      "k": "shop.recipeNeeds",
+      "v": "{name} ({ingredients}): buy {missing} first"
+    },
+    {
+      "k": "shop.allOwned",
+      "v": "You already own everything that can be bought here."
+    },
+    {
+      "k": "book.lockedBuy",
+      "v": "??? - buy it in the workshop (${price})"
+    },
+    {
+      "k": "intro.shopHint",
+      "v": "You have ${gold} gold. Press T to open the workshop and market."
+    },
+    {
+      "k": "shop.big",
+      "v": "Big upgrades"
+    },
+    {
+      "k": "shop.bought",
+      "v": "Bought"
+    },
+    {
+      "k": "shop.reroll",
+      "v": "Reroll the offers (${cost})"
+    },
+    {
+      "k": "shop.workshop",
+      "v": "Workshop & market"
+    },
+    {
+      "k": "shop.workshopSub",
+      "v": "Upgrades by level"
+    },
+    {
+      "k": "shop.max",
+      "v": "Max"
+    },
+    {
+      "k": "shop.statLine",
+      "v": "{name} {level}/{max}: {desc} - {price}"
+    },
+    {
+      "k": "shop.continue",
+      "v": "On to night {n}"
+    },
+    {
+      "k": "shop.stat.patience",
+      "v": "Patience"
+    },
+    {
+      "k": "shop.stat.patience.desc",
+      "v": "customers lose patience 5% slower"
+    },
+    {
+      "k": "shop.stat.speed",
+      "v": "Speed"
+    },
+    {
+      "k": "shop.stat.speed.desc",
+      "v": "the barkeep walks 4% faster"
+    },
+    {
+      "k": "shop.stat.tips",
+      "v": "Tips"
+    },
+    {
+      "k": "shop.stat.tips.desc",
+      "v": "every drink pays 4% more"
+    },
+    {
+      "k": "shop.stat.steady",
+      "v": "Steady hand"
+    },
+    {
+      "k": "shop.stat.steady.desc",
+      "v": "brawls and customers leaving cost 8% less reputation"
     }
   ],
   "data": [

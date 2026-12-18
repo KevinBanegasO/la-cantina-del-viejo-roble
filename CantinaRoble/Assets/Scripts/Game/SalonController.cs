@@ -50,6 +50,7 @@ namespace Cantina.Game
         [HideInInspector] public int maxHands = RunState.StartingHands;
         [HideInInspector] public float tipMultiplier = 1f;
         [HideInInspector] public float PatienceDecayMult = 1f;
+        float penaltyMult = 1f;
         [HideInInspector] public bool canCrossCounter;
         [HideInInspector] public int bellCharges;
         public bool noClock;                 // opcion de accesibilidad: la noche termina al llegar a la cuota
@@ -109,6 +110,20 @@ namespace Cantina.Game
         }
         readonly List<ArtSkin> arts = new List<ArtSkin>();
 
+        // Botella del mostrador con su cartelito (nombre debajo) y su brillo al pasar el raton o pulsar
+        class Bottle
+        {
+            public IngredientDef ing;
+            public SpriteRenderer r, glow, signBorder, signBack;
+            public TextMesh sign;
+            public ArtSkin skin;
+            public float hover, flash;
+        }
+        readonly List<Bottle> bottles = new List<Bottle>();
+
+        // Lo que el jugador tiene: en la partida, la partida; en el menu, las mejoras conservadas
+        RunState Owner => phase == SalonPhase.Menu ? GameSession.Progress.meta : GameSession.Run;
+
         public bool HighContrast => GameSession.Settings.highContrast;
         public IReadOnlyList<UpgradeDef> UpgradeChoices => upgradeChoices;
 
@@ -121,6 +136,7 @@ namespace Cantina.Game
             maxHands = run.MaxHands;
             tipMultiplier = run.TipMult;
             PatienceDecayMult = run.PatienceDecayMult;
+            penaltyMult = run.PenaltyMult;
             canCrossCounter = run.CanCrossCounter;
             bellCharges = run.BellCharges;
             Loc.SetLanguage(Loc.Resolve(GameSession.Settings.lang));
@@ -204,6 +220,7 @@ namespace Cantina.Game
                 label.text = Loc.Short(ing);
                 label.gameObject.SetActive(letters);
             }
+            RefreshBottles();
             if (catLabel != null) catLabel.text = Loc.T("scene.cat");
             if (catLabel != null) catLabel.gameObject.SetActive(!catHasArt || HighContrast);        // con arte, el gato no lleva rotulo
             if (trashLabel != null) trashLabel.gameObject.SetActive(!trashHasArt || HighContrast);
@@ -250,12 +267,20 @@ namespace Cantina.Game
 
             foreach (var ing in GameDatabase.Ingredients)
             {
-                bool locked = ing.level > night;
-                var col = ing.Color; if (locked) col = Color.Lerp(col, Color.black, 0.65f);
-                var bottle = Greybox.Circle("Botella_" + ing.id, root, ing.ShelfPosition, L(30), col, -30);
-                ApplyArt(bottle, "botella_" + ing.id, tint: locked ? new Color(0.35f, 0.35f, 0.35f) : Color.white, box: new Vector2(L(50f), L(50f)));
-                letterLabels.Add((ing, Greybox.Label("Letras_" + ing.id, root, ing.ShelfPosition, ing.@short, Color.black, -29, 0.035f)));
+                var bottle = Greybox.Circle("Botella_" + ing.id, root, ing.ShelfPosition, L(30), ing.Color, -30);
+                bool hasArt = ApplyArt(bottle, "botella_" + ing.id, tint: Color.white, box: new Vector2(L(50f), L(50f)));
+                var b = new Bottle { ing = ing, r = bottle, skin = hasArt ? arts[arts.Count - 1] : null };
+                b.glow = Greybox.Glow("Brillo_" + ing.id, root, ing.ShelfPosition, L(86f), new Color(1f, 0.85f, 0.35f, 0f), -31);
+                var signPos = ing.ShelfPosition + Vector2.down * L(38f);
+                b.signBorder = Greybox.Rect("CartelBorde_" + ing.id, root, signPos, new Vector2(L(60f), L(17f)), new Color(0.78f, 0.58f, 0.25f), -28);
+                b.signBack = Greybox.Rect("Cartel_" + ing.id, root, signPos, new Vector2(L(58f), L(15f)), SignBack, -27);
+                b.sign = Greybox.Label("CartelTxt_" + ing.id, root, signPos, "", SignText, -26, 0.024f);
+                bottles.Add(b);
+                var letter = Greybox.Label("Letras_" + ing.id, root, ing.ShelfPosition, ing.@short, Color.white, -28, 0.035f);
+                Greybox.Circle("LetrasFondo", letter.transform, Vector2.zero, L(24f), new Color(0.05f, 0.03f, 0.02f, 0.85f), -29);   // chapa oscura: las letras se leen sobre cualquier botella
+                letterLabels.Add((ing, letter));
             }
+            RefreshBottles();
 
             trashHasArt = ApplyArt(Greybox.Circle("Basura", root, W(trash.x, trash.y), L(trash.radius * 2), new Color(0.35f, 0.38f, 0.42f), -30), "basura", box: new Vector2(L(46f), L(46f)));
             trashLabel = Greybox.Label("BasuraTxt", root, W(trash.x, trash.y), Loc.T("scene.trash"), Color.white, -29, 0.04f);
@@ -301,11 +326,68 @@ namespace Cantina.Game
             }
         }
 
+        static readonly Color SignBack = new Color(0.16f, 0.1f, 0.06f), SignBackHot = new Color(0.4f, 0.26f, 0.1f);
+        static readonly Color SignText = new Color(1f, 0.93f, 0.75f);
+
+        /// <summary>Pone cada botella y su cartelito segun lo que se tenga: las no compradas se ven oscuras y llevan el precio.</summary>
+        void RefreshBottles()
+        {
+            foreach (var b in bottles)
+            {
+                bool owned = Shop.OwnsIngredient(Owner, b.ing);
+                if (b.skin != null) { b.skin.artColor = owned ? Color.white : new Color(0.35f, 0.35f, 0.35f); ShowArt(b.skin); }
+                if (b.skin == null || HighContrast) b.r.color = owned ? b.ing.Color : Color.Lerp(b.ing.Color, Color.black, 0.65f);
+
+                string text = owned ? Loc.Name(b.ing) : Loc.Name(b.ing) + " $" + Shop.IngredientPrice(b.ing);
+                b.sign.text = text;
+                b.sign.color = owned ? SignText : new Color(0.75f, 0.7f, 0.6f);
+                float w = Mathf.Clamp(12f + 6.6f * text.Length, 44f, 84f);                  // el cartel se ajusta al texto
+                b.signBack.transform.localScale = new Vector3(L(w - 2f), L(15f), 1f);
+                b.signBorder.transform.localScale = new Vector3(L(w), L(17f), 1f);
+            }
+        }
+
+        void FlashBottle(IngredientDef ing)
+        {
+            foreach (var b in bottles) if (b.ing == ing) b.flash = 1f;
+        }
+
+        // Brillo y cartel resaltado al pasar el raton por una botella; un destello mas fuerte al pulsarla
+        void UpdateBottleFx()
+        {
+            Vector2? mouseCanvas = null;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            var cam = Camera.main;
+            if (Playing && Ui != null && !Ui.OverlayOpen && mouse != null && cam != null)
+            {
+                var sp = mouse.position.ReadValue();
+                var w = cam.ScreenToWorldPoint(new Vector3(sp.x, sp.y, 0f));
+                mouseCanvas = CanvasSpace.ToCanvas(new Vector2(w.x, w.y));
+            }
+
+            float dt = Time.unscaledDeltaTime;
+            bool calm = GameSession.Settings.calm;
+            foreach (var b in bottles)
+            {
+                bool over = mouseCanvas.HasValue && Mathf.Abs(mouseCanvas.Value.x - b.ing.x) < 40f
+                            && mouseCanvas.Value.y > b.ing.y - 30f && mouseCanvas.Value.y < b.ing.y + 48f;   // la botella y su cartelito
+                b.hover = Mathf.MoveTowards(b.hover, over ? 1f : 0f, dt * 8f);
+                b.flash = Mathf.Max(0f, b.flash - dt * 2.5f);
+                float pulse = calm ? 1f : 0.9f + 0.1f * Mathf.Sin(Time.time * 6f);
+                float glow = Mathf.Max(b.hover * 0.6f * pulse, b.flash);
+                b.glow.color = HighContrast ? new Color(1f, 1f, 0f, glow) : new Color(1f, 0.85f, 0.35f, glow);
+                float size = L(86f) * (1f + 0.25f * b.flash);
+                b.glow.transform.localScale = new Vector3(size, size, 1f);
+                b.signBack.color = Color.Lerp(SignBack, SignBackHot, Mathf.Max(b.hover, b.flash));
+            }
+        }
+
         // ---------------------------------------------------------------- bucle
 
         void Update()
         {
             counterLabel.text = CounterGlass.Count == 0 ? "" : GlassText(CounterGlass);
+            UpdateBottleFx();
             if (catWake > 0f) catWake -= Time.deltaTime;
             if (!catHasArt || HighContrast) catBody.color = catWake > 0f ? new Color(0.98f, 0.66f, 0.83f) : new Color(0.55f, 0.5f, 0.5f);   // con arte no se tiñe
 
@@ -365,11 +447,11 @@ namespace Cantina.Game
         /// </summary>
         bool HandleGlobalKeys()
         {
-            bool back = GameInput.Back(), book = GameInput.Book();
+            bool back = GameInput.Back(), book = GameInput.Book(), shop = GameInput.Workshop();
 
             if (Ui.OverlayOpen)
             {
-                if (back || book) Ui.CloseOverlay();
+                if (back || book || shop) Ui.CloseOverlay();
                 else NavigateUi();
                 return true;                                  // con una ventana abierta no se procesa nada mas
             }
@@ -378,14 +460,19 @@ namespace Cantina.Game
                 case SalonPhase.Playing:
                     if (back) { TogglePause(); return true; }
                     if (book) { Phase = SalonPhase.Paused; Ui.ShowBook(true); return true; }
+                    if (shop) { Phase = SalonPhase.Paused; Ui.ShowWorkshop(true); return true; }
                     break;
                 case SalonPhase.Paused:
                     if (back) { TogglePause(); return true; }
                     if (book) { Ui.ShowBook(false); return true; }
+                    if (shop) { Ui.ShowWorkshop(false); return true; }
                     break;
                 case SalonPhase.Menu:
+                    if (book) { Ui.ShowBook(false); return true; }
+                    break;
                 case SalonPhase.Intro:
                     if (book) { Ui.ShowBook(false); return true; }
+                    if (shop) { Ui.ShowWorkshop(false); return true; }
                     break;
             }
             return false;
@@ -397,7 +484,8 @@ namespace Cantina.Game
             else if (Phase == SalonPhase.Paused) Phase = SalonPhase.Playing;
         }
 
-        public void ContinueRun() => StartRun(Mathf.Min(GameSession.Progress.unlocked, GameDatabase.Nights.Count));
+        /// <summary>Partida nueva: siempre desde la noche 1, con las mejoras conservadas de partidas anteriores.</summary>
+        public void ContinueRun() => StartRun(1);
 
         // Flechas, cruceta y Enter/Espacio/A mueven y aceptan sobre la pantalla actual (sin raton)
         void NavigateUi()
@@ -416,12 +504,10 @@ namespace Cantina.Game
             switch (Phase)
             {
                 case SalonPhase.Menu:
-                    for (int n = 1; n <= GameDatabase.Nights.Count && n <= 9; n++)
-                        if (GameInput.Digit(n) && n <= GameSession.Progress.unlocked) StartRun(n);
                     break;
                 case SalonPhase.Upgrade:
                     for (int i = 0; i < upgradeChoices.Count; i++)
-                        if (GameInput.Digit(i + 1)) ChooseUpgrade(i);
+                        if (GameInput.Digit(i + 1)) BuyOffer(i);
                     break;
                 case SalonPhase.Paused:
                 case SalonPhase.Victory:
@@ -441,7 +527,8 @@ namespace Cantina.Game
 
         public void StartRun(int level)
         {
-            GameSession.Run = new RunState { Night = level };
+            GameSession.Run = GameSession.NewRunState();
+            GameSession.Run.Night = level;
             ReloadAs(SalonPhase.Intro);
         }
 
@@ -449,12 +536,6 @@ namespace Cantina.Game
         {
             SoundEvents.Play(SoundEvent.Bell, 1080f);
             Phase = SalonPhase.Playing;
-        }
-
-        public void RetryNight()
-        {
-            GameSession.Run = GameSession.Snapshot.Clone();
-            ReloadAs(SalonPhase.Intro);
         }
 
         /// <summary>Cierra el juego. En el editor detiene Play Mode; en WebGL no hay nada que cerrar (el boton se oculta).</summary>
@@ -475,17 +556,86 @@ namespace Cantina.Game
             ReloadAs(SalonPhase.Menu);
         }
 
+        // ---------------------------------------------------------------- tienda entre noches (Shop)
+
+        readonly HashSet<int> boughtOffers = new HashSet<int>();
+        int rerolls;
+
+        public int Wallet => GameSession.Run.Wallet;
+        public bool IsBought(int index) => boughtOffers.Contains(index);
+        public int RerollCost => Shop.RerollCost(rerolls);
+
         public void OpenUpgrades()
         {
-            upgradeChoices = UpgradeEffects.PickChoices(GameSession.Run, rng);
+            rerolls = 0;
+            boughtOffers.Clear();
+            upgradeChoices = Shop.Offers(GameSession.Run, rng);
             SoundEvents.Play(SoundEvent.Bell, 1320f);
+            Ui?.ForgetShopSelection();
             Phase = SalonPhase.Upgrade;
         }
 
-        public void ChooseUpgrade(int index)
+        /// <summary>Compra la mejora grande de la oferta 'index' si hay oro y no se compro ya.</summary>
+        public void BuyOffer(int index)
         {
-            if (index < 0 || index >= upgradeChoices.Count) return;
-            UpgradeEffects.Apply(upgradeChoices[index].id, GameSession.Run);
+            if (index < 0 || index >= upgradeChoices.Count || boughtOffers.Contains(index)) return;
+            if (!Shop.BuyUpgrade(GameSession.Run, upgradeChoices[index].id)) { SoundEvents.Play(SoundEvent.Trash); return; }
+            boughtOffers.Add(index);
+            SyncFromRun();
+            GameSession.SaveMeta();
+            SoundEvents.Play(SoundEvent.Coins);
+            Ui.ShowPhase();
+        }
+
+        /// <summary>Cambia las ofertas por otras (las ya compradas se pierden de vista) pagando el reroll.</summary>
+        public void Reroll()
+        {
+            if (!Shop.TryReroll(GameSession.Run, rerolls)) { SoundEvents.Play(SoundEvent.Trash); return; }
+            rerolls++;
+            boughtOffers.Clear();
+            upgradeChoices = Shop.Offers(GameSession.Run, rng);
+            SoundEvents.Play(SoundEvent.Bell, 1320f);
+            Ui.ShowPhase();
+        }
+
+        public void BuyStat(WorkshopStat stat)
+        {
+            if (!Shop.BuyStat(GameSession.Run, stat)) { SoundEvents.Play(SoundEvent.Trash); return; }
+            SoundEvents.Play(SoundEvent.Coins);
+            SyncFromRun();                       // el efecto vale ya, aunque la noche este en curso
+            GameSession.SaveMeta();
+        }
+
+        // Vuelve a leer de la partida los valores que cambian con las compras
+        void SyncFromRun()
+        {
+            var run = GameSession.Run;
+            playerSpeed = BaseSpeed * run.SpeedMult;
+            tipMultiplier = run.TipMult;
+            PatienceDecayMult = run.PatienceDecayMult;
+            penaltyMult = run.PenaltyMult;
+        }
+
+        public void BuyIngredient(IngredientDef ing)
+        {
+            if (!Shop.BuyIngredient(GameSession.Run, ing)) { SoundEvents.Play(SoundEvent.Trash); return; }
+            GameSession.SaveMeta();
+            SoundEvents.Play(SoundEvent.Coins);
+            RefreshBottles();
+        }
+
+        public void BuyRecipe(RecipeDef recipe)
+        {
+            if (!Shop.BuyRecipe(GameSession.Run, recipe)) { SoundEvents.Play(SoundEvent.Trash); return; }
+            GameSession.SaveMeta();
+            SoundEvents.Play(SoundEvent.Coins);
+        }
+
+        public bool OwnsRecipe(RecipeDef r) => Shop.OwnsRecipe(Owner, r);
+
+        /// <summary>Sale de la tienda hacia la intro de la noche siguiente.</summary>
+        public void ContinueFromShop()
+        {
             GameSession.Run.Night = night + 1;
             ReloadAs(SalonPhase.Intro);
         }
@@ -500,17 +650,18 @@ namespace Cantina.Game
                 GameSession.Progress.RecordNight(night, Stars, total);
                 GameSession.SaveProgress();
             }
-            if (night == total)
-            {
-                SoundEvents.Play(SoundEvent.Bell, 1500f);
-                Phase = SalonPhase.Victory;
-            }
-            else OpenUpgrades();
+            GameSession.Progress.RecordBest(night);          // modo infinito: la partida solo acaba al perder
+            GameSession.SaveProgress();
+            Debug.Log($"[Balance] noche {night}: ganado {Money} / cuota {Night.quota} ({Stars} est.), servidos {Served}, oro gastable {GameSession.Run.Wallet}");
+            OpenUpgrades();
         }
 
         void EndGame(string reason)
         {
             EndMessage = reason;
+            GameSession.Progress.runs++;                     // las mejoras ya se guardaron al comprarlas
+            GameSession.SaveProgress();
+            Debug.Log($"[Balance] fin en la noche {night}: ganado {Money} / cuota {Night.quota}, servidos {Served}");
             SoundEvents.Play(SoundEvent.Brawl);
             Phase = SalonPhase.GameOver;
         }
@@ -551,7 +702,7 @@ namespace Cantina.Game
         {
             var types = GameRules.AvailableCustomerTypes(night);
             var type = types[rng.Next(types.Count)];
-            var recipe = GameRules.PickRecipe(night, rng);
+            var recipe = GameRules.PickRecipe(Shop.OwnedRecipes(GameSession.Run), rng);
             var shirts = GameDatabase.CustomerShirtColors;
             var shirt = ColorUtil.Parse(shirts[rng.Next(shirts.Count)]);
             var name = type.names[rng.Next(type.names.Length)];
@@ -575,6 +726,7 @@ namespace Cantina.Game
 
         public void AddReputation(float delta, string zeroReasonKey = "gameover.reason.default")
         {
+            if (delta < 0f) delta *= penaltyMult;          // mejora «Mano firme» del taller
             Reputation = Mathf.Clamp(Reputation + delta, 0f, GameRules.MaxReputation);
             if (Reputation <= 0f && Playing) EndGame(Loc.T(zeroReasonKey));
         }
@@ -621,6 +773,7 @@ namespace Cantina.Game
         {
             if (!Playing) return;
             canvasPos = new Vector2(Mathf.Clamp(canvasPos.x, 0f, CanvasSpace.Width), Mathf.Clamp(canvasPos.y, 0f, CanvasSpace.Height));
+            if (!drag) foreach (var b in bottles) if (Mathf.Abs(canvasPos.x - b.ing.x) < 40f && canvasPos.y > b.ing.y - 30f && canvasPos.y < b.ing.y + 48f) b.flash = 1f;
             var target = drag ? null : FindTapTarget(canvasPos);
             var goal = target != null ? target.goal : canvasPos;
             var path = GridPath.Find(Player.Pos, goal, IsWalkable, CanvasSpace.Width, CanvasSpace.Height);
@@ -744,13 +897,15 @@ namespace Cantina.Game
             var hands = Player.Hands;
             var above = Player.Pos + Vector2.up * 38f;
 
-            if (ing.level > night)
+            FlashBottle(ing);
+            if (!Shop.OwnsIngredient(GameSession.Run, ing))
             {
-                Greybox.Float(Loc.T("float.locked", ("name", Loc.Name(ing)), ("level", ing.level)), above, new Color(0.8f, 0.85f, 0.9f));
+                Greybox.Float(Loc.T("float.notOwned", ("name", Loc.Name(ing)), ("price", Shop.IngredientPrice(ing))), above, new Color(0.8f, 0.85f, 0.9f));
                 return true;
             }
+            var owned = Shop.OwnedRecipes(GameSession.Run);
 
-            if (hands.Count > 0 && GameRules.CanAddIngredient(hands[hands.Count - 1], ing.id, night))
+            if (hands.Count > 0 && GameRules.CanAddIngredient(hands[hands.Count - 1], ing.id, owned))
             {
                 hands[hands.Count - 1].Add(ing.id);
                 Announce(hands[hands.Count - 1], ing, above);
@@ -762,7 +917,7 @@ namespace Cantina.Game
                 Announce(hands[hands.Count - 1], ing, above);
                 return true;
             }
-            if (GameRules.CanAddIngredient(CounterGlass, ing.id, night))
+            if (GameRules.CanAddIngredient(CounterGlass, ing.id, owned))
             {
                 CounterGlass.Add(ing.id);
                 Greybox.Float(Loc.T("float.addedBar", ("name", Loc.Name(ing))), new Vector2(mixing.x, mixing.y - 25f), ing.Color);
@@ -868,6 +1023,7 @@ namespace Cantina.Game
             Money += earned;                       // oro de esta noche (cuota)
             Served++;
             GameSession.Run.Money += earned;       // oro total de la partida
+            GameSession.Run.Wallet += earned;      // oro gastable en la tienda
             GameSession.Run.TotalServed++;
             Greybox.Float($"+${earned} {Loc.Name(c.Recipe)}", c.Pos + Vector2.up * 32f, new Color(0.99f, 0.88f, 0.28f));
             SoundEvents.Play(SoundEvent.Coins);

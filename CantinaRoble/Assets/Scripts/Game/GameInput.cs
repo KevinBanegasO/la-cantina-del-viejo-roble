@@ -9,7 +9,7 @@ namespace Cantina.Game
     /// </summary>
     public static class GameInput
     {
-        public enum TouchAction { Bell, Book, Pause }
+        public enum TouchAction { Bell, Book, Pause, Workshop }
 
         // Una pulsacion tactil dura dos fotogramas, asi no se pierde aunque la UI se procese despues del jugador
         class Latch
@@ -23,7 +23,7 @@ namespace Cantina.Game
                 return true;
             }
         }
-        static readonly Latch touchBell = new Latch(), touchBook = new Latch(), touchPause = new Latch();
+        static readonly Latch touchBell = new Latch(), touchBook = new Latch(), touchWorkshop = new Latch(), touchPause = new Latch();
 
         public static void TouchPress(TouchAction action)
         {
@@ -32,6 +32,7 @@ namespace Cantina.Game
                 case TouchAction.Bell: touchBell.Set(); break;
                 case TouchAction.Book: touchBook.Set(); break;
                 case TouchAction.Pause: touchPause.Set(); break;
+                case TouchAction.Workshop: touchWorkshop.Set(); break;
             }
         }
 
@@ -78,6 +79,10 @@ namespace Cantina.Game
 
         public static bool Book()
             => (Kb != null && Kb.rKey.wasPressedThisFrame) || (Pad != null && Pad.buttonNorth.wasPressedThisFrame) || touchBook.Take();
+
+        /// <summary>Taller de mejoras (tecla T, boton izquierdo del mando o boton tactil).</summary>
+        public static bool Workshop()
+            => (Kb != null && Kb.tKey.wasPressedThisFrame) || (Pad != null && Pad.leftShoulder.wasPressedThisFrame) || touchWorkshop.Take();
 
         public static bool Bell()
             => (Kb != null && Kb.qKey.wasPressedThisFrame) || (Pad != null && Pad.buttonWest.wasPressedThisFrame) || touchBell.Take();
