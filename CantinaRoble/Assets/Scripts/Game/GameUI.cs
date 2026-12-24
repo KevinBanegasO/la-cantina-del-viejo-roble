@@ -475,8 +475,7 @@ namespace Cantina.Game
             screenHost.Clear();
             screenNav.Clear();
             building = screenNav;
-            if (touchLayer != null)
-                touchLayer.Query<Label>(className: "t-label").ForEach(l => l.text = Loc.T((string)l.userData));
+            hud.Query<Label>(className: "t-label").ForEach(l => l.text = Loc.T((string)l.userData));   // los botones tactiles estan en el HUD
             var phase = salon.Phase;
             hud.style.display = phase == SalonPhase.Menu ? DisplayStyle.None : DisplayStyle.Flex;
             hint.style.display = phase == SalonPhase.Playing ? DisplayStyle.Flex : DisplayStyle.None;
@@ -625,7 +624,7 @@ namespace Cantina.Game
         /// Taller del tabernero: mejoras por niveles que se compran con oro. Disponible en cualquier momento
         /// (pausa la noche si esta en juego).
         /// </summary>
-        public void ShowWorkshop(bool resumePlayOnClose, int keepIndex = 0)
+        public void ShowWorkshop(bool resumePlayOnClose, int keepIndex = -1)
         {
             var c = OpenShopWindow("shop.workshop", resumePlayOnClose, out var p);
             var run = GameSession.Run;
@@ -645,11 +644,11 @@ namespace Cantina.Game
             }
 
             NavBtn(Loc.T("common.close"), "btn", CloseOverlay, p, isDefault: true);
-            if (keepIndex > 0) overlayNav.Select(keepIndex);
+            if (keepIndex >= 0) overlayNav.Select(keepIndex);    // tras comprar, el cursor se queda donde estaba (0 = primera fila)
         }
 
         /// <summary>Mercado: ingredientes (bebidas) y recetas (mezclas) que se compran con oro. Tambien pausa la noche.</summary>
-        public void ShowMarket(bool resumePlayOnClose, int keepIndex = 0)
+        public void ShowMarket(bool resumePlayOnClose, int keepIndex = -1)
         {
             var content = OpenShopWindow("shop.market", resumePlayOnClose, out var p);
             var run = GameSession.Run;
@@ -703,7 +702,7 @@ namespace Cantina.Game
             if (shown == 0) Lbl(Loc.T("shop.allOwned"), "small center muted", right);
 
             NavBtn(Loc.T("common.close"), "btn", CloseOverlay, p, isDefault: true);
-            if (keepIndex > 0) overlayNav.Select(keepIndex);
+            if (keepIndex >= 0) overlayNav.Select(keepIndex);    // tras comprar, el cursor se queda donde estaba (0 = primera fila)
         }
 
         // Fila del mercado: icono opcional y texto, a todo el ancho

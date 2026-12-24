@@ -21,7 +21,7 @@ recursos-originales/  HTML y arte de partida, solo como referencia
 .github/workflows/    publicación de web/ en GitHub Pages
 ```
 
-Carpeta de trabajo local: `C:\Users\kdban\Desktop\Unity\la-cantina-del-viejo-roble` (Windows, PowerShell). `Desktop\Temp` ya no se usa.
+Carpeta de trabajo local: `D:\WORK\Unity\la-cantina-del-viejo-roble` (Windows, PowerShell). La antigua del Escritorio ya no existe.
 
 ## Reglas del proyecto
 
@@ -42,7 +42,15 @@ npm run export-data      # regenera web/export/*.json
 npm run sync-unity       # copia los datos a Unity (Assets/Resources/Data)
 ```
 
-Pruebas de Unity: *Window → General → Test Runner → EditMode → Run All*. Estado de referencia: 22/22 en verde.
+Pruebas de Unity: *Window → General → Test Runner → EditMode → Run All*. Estado de referencia: 96/96 en verde (2026-12-24).
+
+Con el editor **cerrado**, un agente puede compilar y pasar las pruebas sin abrir la ventana (tarda un par de minutos; código de salida 0 = todo en verde):
+
+```powershell
+Start-Process -Wait -FilePath "C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Unity.exe" -ArgumentList "-batchmode","-nographics","-projectPath","D:\WORK\Unity\la-cantina-del-viejo-roble\CantinaRoble","-runTests","-testPlatform","EditMode","-testResults","$env:TEMP\cantina-tests.xml","-logFile","$env:TEMP\cantina-tests.log"
+```
+
+Ojo: al ejecutarse así, Unity puede reescribir `ProjectSettings/ProjectSettings.asset` (el 2026-12-24 quitó `SENTIS_ANALYTICS_ENABLED` de los símbolos). Revisa `git diff` al terminar y deshaz lo que no sea tuyo.
 
 ## Unity MCP
 
@@ -58,4 +66,4 @@ Sin MCP también se puede trabajar: escribir C# y datos directamente en `Assets/
 - **`float` vs `double`:** los multiplicadores llegan como `float` en C# y como `double` en JS; `GameRules.Payout` redondea a 4 decimales para igualar a la web.
 - **Web:** los scripts son clásicos y **el orden en `index.html` importa**; una variable local llamada `t` tapa la función de traducción `t()`; un `url()` dentro de una variable CSS se resuelve respecto a `src/css/styles.css`.
 - **Coordenadas:** la web usa Y hacia abajo (1000×600 px); Unity, Y hacia arriba. Convierte siempre con `CanvasSpace`.
-- Los commits llevan hoy un autor provisional (`kdban` / `noreply@example.com`) hasta que el usuario configure el suyo.
+- **Registros `[Balance]`:** al jugar en el editor salen en `CantinaRoble/Logs/Editor.log`; al jugar el `.exe`, en `%USERPROFILE%\AppData\LocalLow\DefaultCompany\CantinaRoble\Player.log` (y `Player-prev.log`). Ahí mismo están `progress.json` y `settings.json`.

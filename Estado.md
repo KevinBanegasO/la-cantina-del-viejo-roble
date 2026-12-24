@@ -3,7 +3,7 @@
 > **Archivo vivo.** Cualquier persona o agente que empiece a trabajar aquí debe leerlo primero y actualizarlo al terminar.
 > Reglas de trabajo y convenciones: [AGENTS.md](AGENTS.md).
 
-**Última actualización:** 2026-12-18 (tarde, v0.2.0 publicada) · **Fase activa:** 10 (en curso) · 8 y 9 hechas · **Fase 1:** casi cerrada
+**Última actualización:** 2026-12-24 (revisión general) · **Fase activa:** 10 (en curso) · 8 y 9 hechas · **Fase 1:** casi cerrada
 
 Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hecho pero sin verificar
 
@@ -26,12 +26,18 @@ Leyenda: ✅ hecho y verificado · 🟨 en curso · ⬜ pendiente · ⚠️ hech
 ## Ahora mismo
 
 - **Web publicada:** https://kevinbanegaso.github.io/la-cantina-del-viejo-roble/ (repo https://github.com/KevinBanegasO/la-cantina-del-viejo-roble). Se republica sola al hacer push de cambios en `web/`.
-- **Siguiente paso concreto:** fase 10: probar las 6 noches a mano, pasar las pruebas EditMode (incluye `BalanceTests`), animación de pelea y partículas, página de descarga (GitHub Releases o itch.io), README final, licencia y créditos. Pendiente de la fase 7: probar los avisos para lector de pantalla (escritos, sin compilar).
-- **En curso (fuera de plan):** economía progresiva (hecha y probada) y ahora juego infinito con mejoras conservadas al perder (escrito, falta compilar y probar). Ver Fase 10.
-- **Detalles y diseño:** el usuario quiere dedicar un tiempo a pulir el aspecto y el diseño más adelante (la interfaz actual es funcional pero provisional).
-- **Flujo actual:** menú → intro → noche → mejoras (o victoria tras la noche 6, o fin de partida), con pausa, recetario y ajustes. La escena `Salon` se recarga entre pantallas; el estado vive en `GameSession`; el progreso y los ajustes en `progress.json` y `settings.json` (`Application.persistentDataPath`).
-- **Pendiente de fase 1:** autor de git, licencia y conectar el MCP de Unity (hoy se trabaja sin MCP, comprobando con `Logs/Editor.log`).
-- **Bloqueos / pendientes del usuario:** poner nombre y correo reales en git (hoy los commits llevan `kdban` / `noreply@example.com`); elegir licencia; comprobar a mano que el juego arranca en el enlace publicado.
+- **Versión publicada:** v0.2.0 para Windows en GitHub Releases. El zip local contiene el código de la v0.2.0; falta descargarlo y abrirlo.
+- **Siguiente paso concreto (fase 10), en este orden:**
+  1. Jugar las noches 1 a 6 con la lista de [docs/PRUEBAS.md](docs/PRUEBAS.md); lo menos probado es el taller (T), el mercado (M) y sus compras.
+  2. Ajustar precios y cuotas con las líneas `[Balance]` de esas partidas.
+  3. Pulido de arte: animación de la pelea, partículas, animación de sentarse y pedidos solapados.
+- **Corregido el 2026-12-24 (después de la v0.2.0, aún sin publicar en una Release):** los botones táctiles de la barra superior cambian de idioma al momento, y al comprar la primera fila del taller o del mercado con teclado o mando la selección ya no salta a «Cerrar».
+- **Menor, pendiente:** `GameUI.workshopOpen` se asigna y no se usa (aviso CS0414).
+- **Textos que ya no encajan en Unity:** los consejos de las noches 1 a 6 vienen de la web y anuncian ingredientes, recetas o ayudas que ahora se compran o se activan en Ajustes.
+- **Cambios de Unity sin confirmar en git:** 4 archivos de ajustes que reescribió el editor (`UniversalRP.asset`, `UniversalRenderPipelineGlobalSettings.asset`, `ProjectSettings.asset`, `UnityConnectSettings.asset`). El usuario debe decidir si se confirman o se descartan.
+- **Flujo actual:** menú → intro → noche → tienda → noche siguiente, sin final; al perder se vuelve a la noche 1 con las mejoras conservadas. Hay pausa, recetario, taller, mercado y ajustes. La escena `Salon` se recarga entre pantallas; el estado vive en `GameSession`; el progreso y los ajustes en `progress.json` y `settings.json` (`Application.persistentDataPath`).
+- **Diseño:** el usuario quiere dedicar un tiempo a pulir el aspecto más adelante.
+- **Pendiente de fase 1:** conectar el MCP de Unity (opcional: se puede compilar y probar sin él, ver AGENTS.md) y jugar la web publicada en el navegador.
 - **Regla:** commit y push al cerrar cada fase (permiso permanente del usuario); a mitad de fase, solo si lo pide.
 
 ## Fases en detalle
@@ -53,9 +59,9 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - [x] Proyecto Unity creado (6000.6.4f1, URP 2D, paquete AI Assistant)
 - [x] Repo en GitHub (público) y primer `push`
 - [x] GitHub Pages activo: el flujo `pages.yml` terminó en verde y el sitio sirve index, CSS, JS e imágenes (HTTP 200). ⚠️ Falta comprobar jugando en el navegador
-- [ ] Configurar autor real de git
-- [ ] Elegir licencia (hoy: «pendiente», todos los derechos reservados)
-- [ ] Conectar el MCP de Unity en una sesión de Claude Code abierta en `CantinaRoble/`
+- [x] Configurar autor real de git (los commits ya salen con el nombre del usuario; comprobado con `git log` el 2026-12-24)
+- [x] Elegir licencia: todos los derechos reservados (`LICENSE`, 2026-12-18)
+- [ ] Conectar el MCP de Unity. `CantinaRoble/.mcp.json` y el relay existen, pero solo se cargan si la sesión se abre en `CantinaRoble/`; a nivel de usuario no hay ningún MCP configurado (comprobado el 2026-12-24)
 
 ### Fase 2 — Porte: datos y reglas en C# ✅
 **Cierre:** los datos de la web cargan en Unity y las reglas dan los mismos resultados. *Verificado: compila sin errores y 22 pruebas EditMode en verde (2026-12-17).*
@@ -141,12 +147,12 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 - [x] README actualizado (Windows, controles, accesibilidad), `LICENSE` (todos los derechos reservados, elegido por el usuario el 2026-12-18) y `CREDITOS.md`. Lista de pruebas a mano en [docs/PRUEBAS.md](docs/PRUEBAS.md)
 - [ ] ⚠️ **Taller y mercado separados (pedido del usuario, 2026-12-18):** ahora son dos ventanas que pausan la noche: **T** = «Taller del tabernero» (4 mejoras por niveles; botón izquierdo del mando) y **M** = «Mercado» (ingredientes y recetas; botón derecho del mando). Los dos están también en la pausa, la intro de noche y como botones táctiles en el HUD (ahora 5). M dejó de volver al menú desde la pausa (sigue en fin de partida). Cambios en `GameUI` (`OpenShopWindow`, `ShowWorkshop`, `ShowMarket`), `GameInput.Market`, `SalonController.HandleGlobalKeys` y textos (`shop.market`, `touch.market`, avisos «cómprala en el mercado con M»). `check-i18n` OK. Compila. Los botones de la barra superior y el aviso de ayuda se ven en la captura de la partida (el usuario: «se ve bien»); T/M, las compras y los botones táctiles sin probar a fondo. Tras compilar, el usuario vio el Mercado (sin errores en consola) y pidió dos columnas: ingredientes a la izquierda (38 %) y recetas a la derecha (62 %); compila y el usuario dijo «se ve bien» (la captura que mandó era de la partida; el mercado en dos columnas no se vio en captura)
 - [ ] ⚠️ **Avisos para lector de pantalla (2026-12-18):** `Announcer` envía textos a `AssistiveSupport.notificationDispatcher.SendAnnouncement` (pedidos nuevos, subtítulos, textos flotantes y elemento elegido en los menús) solo si el sistema tiene un lector activo. **Compila** (dll regenerada a las 07:58 y con `Announcer` dentro), pero sin probar: depende de que Unity lo soporte en la plataforma y no hay lector real con que comprobarlo. Falta además la clave `sr.order` en pruebas de idiomas (`check-i18n` OK)
-- [ ] Balance: revisado solo sobre el papel (no hay líneas `[Balance]` en `Editor.log` para medir). Con las 3 recetas de nivel 1 (15, 24 y 24 de oro) las cuotas de las noches 4 a 6 (270 a 380) exigen 11 a 16 bebidas, y el oro acumulado de las noches 1 a 3 alcanza para soda (50) y una receta de 100. No se cambió ningún número; hay que mirar las líneas `[Balance]` tras jugar las 6 noches
+- [ ] Balance: revisado sobre el papel. Las únicas medidas son dos noches 1 en los registros del `.exe`: 135 y 242 de oro con cuota 70 (3 estrellas las dos), así que la noche 1 va muy holgada; de la 2 en adelante no hay datos. Con las 3 recetas de nivel 1 (15, 24 y 24 de oro) las cuotas de las noches 4 a 6 (270 a 380) exigen 11 a 16 bebidas, y el oro acumulado de las noches 1 a 3 alcanza para soda (50) y una receta de 100. No se cambió ningún número; hay que mirar las líneas `[Balance]` tras jugar las 6 noches
 
 ## Decisiones tomadas
 
 - **Monorepo** con tres carpetas: `web/` (referencia), `CantinaRoble/` (Unity), `recursos-originales/`.
-- **Carpeta de trabajo única:** `C:\Users\kdban\Desktop\Unity\la-cantina-del-viejo-roble`. `Desktop\Temp` ya no se usa.
+- **Carpeta de trabajo única:** `D:\WORK\Unity\la-cantina-del-viejo-roble`. La antigua del Escritorio ya no existe.
 - **La web es la referencia de reglas** hasta terminar el porte; las reglas nuevas se prueban contra ella.
 - **Los datos nacen en `web/src/js/data/`** y llegan a Unity con `npm run sync-unity`; no se editan a mano en `Resources/Data/`.
 - **Unity 6000.6.4f1, URP 2D**, 1 unidad = 100 px, salón de 10×6 unidades, cámara ortográfica fija.
@@ -156,11 +162,9 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 
 ## Decisiones abiertas
 
-- ¿PC, móvil o ambos? (define el input principal y el tamaño de la UI)
-- ¿Cámara fija de un salón o mapa más grande?
-- ¿Estilo de arte final? ¿Quién lo hace?
-- ¿Licencia? ¿Repo público o privado? (Pages gratis exige público)
-- ¿Dónde se publica el build final (itch.io, Steam, solo GitHub)?
+- ¿Móvil además de PC? (idea del APK aplazada; ver Fase 10)
+- ¿Se publica también en itch.io o Steam, además de GitHub Releases?
+- ¿Nombre de empresa y producto definitivos? Hoy son `DefaultCompany` / `CantinaRoble` y la versión interna es 1.0. Cambiarlos mueve la carpeta de guardado: quien ya haya jugado perdería el progreso, salvo que se migre.
 
 ## Cómo actualizar este archivo
 
@@ -211,3 +215,5 @@ Juego completo en `web/`: 6 noches, 7 ingredientes, 13 recetas, 7 tipos de clien
 | 2026-12-18 | Fase 10: README, LICENSE, CREDITOS.md, docs/PRUEBAS.md y avisos para lector de pantalla (`Announcer`) | `check-i18n` OK y `sync-unity`; el C# compila (dll regenerada); sin probar con lector; licencia elegida por el usuario |
 | 2026-12-18 | Fase 10: Run All tras los cambios de la tarde: 94 de 96 en verde; fallan 2 de `GridPathTests` (`ClosedOffGoalGivesNoPath`, `PathGoesAroundAnObstacleAndNeverStepsOnIt`). Causa: el muro de la prueba (x 190..210) coincidía con los centros de celda de 20 px y quedaba abierto. Se ensanchó a 185..215; `GridPath.cs` no cambió | Tras la corrección el usuario repitió Run All: **96/96 en verde** (captura del Test Runner) |
 | 2026-12-18 | Fase 10: pruebas EditMode completas, incluidas las 3 de `BalanceTests` | El usuario ejecutó Run All en el Test Runner: todo en verde (no anotó el total) |
+| 2026-12-24 | Revisión general para retomar el trabajo: documentación puesta al día (carpeta en `D:\`, autor, licencia, decisiones, siguiente paso), dos fallos de interfaz anotados y forma de pasar las pruebas sin abrir el editor | Compila sin errores y **96/96** pruebas EditMode en verde (Unity en modo batch); `check-i18n` OK; los 8 JSON de datos idénticos a los de la web; la web publicada responde 200. No se jugó en Play Mode |
+| 2026-12-24 | Corregidos dos fallos de `GameUI`: los botones táctiles no se retraducían al cambiar de idioma (se buscaban en `touchLayer` y están en `hud`) y la selección saltaba a «Cerrar» al comprar la primera fila del taller o del mercado (`keepIndex`) | Prueba PlayMode temporal en modo batch, ya borrada: antes del arreglo fallaban 3 de 5 comprobaciones; después, 5/5. EditMode **96/96**. Sin comprobar a mano ni con mando real |
