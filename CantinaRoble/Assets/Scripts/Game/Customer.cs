@@ -15,7 +15,6 @@ namespace Cantina.Game
         const float EnterSpeed = 125f;   // px/s
         const float LeaveSpeed = 160f;
         const float MaxDt = 0.05f;
-        const float BarWidth = 0.45f;
 
         public CustomerState State { get; private set; } = CustomerState.Entering;
         public CustomerTypeDef Type { get; private set; }
@@ -32,15 +31,14 @@ namespace Cantina.Game
         Vector2 target;
         System.Collections.Generic.List<Vector2> route;     // puntos que sigue al entrar y al irse
         int routeIdx;
-        SpriteRenderer barFill;
-        Transform barBack;
-        const float BarY = 0.54f;       // justo encima de la cabeza (el sprite llega a 0,46)
-        const float LabelY = 0.6f;      // el texto crece hacia arriba desde aqui
-        TextMesh orderLabel, initialLabel;
-        OrderBubble bubble;
+        TextMesh initialLabel;
+        public OrderBubble Bubble { get; private set; }
+        const float CheerTime = 1.05f;  // brinda en su sitio antes de irse (el asiento ya queda libre)
+        const float SitPush = 0.14f;
+        float cheer, nextPuff, nextStep, urgentLevel;
         string displayName;
         bool warned, hasArt;
-        WalkAnimator anim;
+        CharacterRig rig;
 
         public void Init(SalonController owner, NightDef nightDef, CustomerTypeDef type, RecipeDef recipe,
                          Stool stool, Chair chair, DiningTable table, Color shirt, string customerName,
@@ -67,15 +65,11 @@ namespace Cantina.Game
 
             var body = Greybox.Circle("Cuerpo", transform, Vector2.zero, 0.34f, shirt, 15);
             salon.RegisterTint(body, Color.white);
-            hasArt = salon.ApplyArt(body, "cliente_" + type.id, box: WalkAnimator.CharacterBox);       // sin arte queda el circulo con la camisa de color
-            anim = new WalkAnimator(salon, body, "cliente_" + type.id, WalkAnimator.CharacterBox);
+            rig = new CharacterRig(transform, "cliente_" + type.id, body, 8);
+            hasArt = rig.Valid;                                          // sin esqueleto queda el circulo con la camisa de color
+            if (!hasArt) rig = new CharacterRig(transform, "", null, 8);
             initialLabel = Greybox.Label("Inicial", transform, Vector2.zero, "", Color.black, 16, 0.035f);
-            orderLabel = Greybox.Label("Pedido", transform, new Vector2(0f, LabelY), "", Color.white, 17, 0.03f);
-            var orderIcon = Greybox.Rect("IconoPedido", transform, Vector2.zero, new Vector2(0.46f, 0.46f), Color.white, 20);
-            orderIcon.sprite = RecipeIcons.GetSprite(recipe);
-            bubble = new OrderBubble(transform, orderLabel, orderIcon);        // el pedido va en un globo de texto con el icono de la mezcla
-            barBack = Greybox.Rect("BarraFondo", transform, new Vector2(0f, BarY), new Vector2(BarWidth, 0.06f), new Color(0f, 0f, 0f, 0.7f), 16).transform;
-            barFill = Greybox.Rect("BarraPaciencia", transform, new Vector2(0f, BarY), new Vector2(BarWidth, 0.05f), Color.green, 17);
+            Bubble = new OrderBubble(transform, RecipeIcons.GetSprite(recipe));        // el pedido, con el icono de la mezcla y la barra de paciencia
             Sync();
         }
 
@@ -97,10 +91,13 @@ namespace Cantina.Game
                         TickPatience(dt);
                         break;
                     case CustomerState.Leaving:
-                        if (FollowRoute(dt, LeaveSpeed)) Destroy(gameObject);
+                        if (cheer > 0f) { cheer -= dt; if (cheer <= 0f) rig.StandUp(); }
+                        else if (FollowRoute(dt, LeaveSpeed)) Destroy(gameObject);
                         break;
                 }
-                anim.Tick(Pos, dt);
+                rig.Tick(Pos, dt);
+                rig.SetDepth(Pos.y, salon.BehindTable(Pos));
+                UpdateFx(dt);
             }
             Sync();
         }
@@ -125,7 +122,7 @@ namespace Cantina.Game
         {
             State = CustomerState.Seated;
             // Sentado, mira hacia la mesa (en una silla) o hacia la barra (en un taburete)
-            anim.SetRestFacing(Table != null ? Table.pos - Chair.pos : Vector2.left, Table != null ? 0.14f : 0f);
+            rig.Sit(Table != null ? Table.pos - Chair.pos : Vector2.left, Table != null ? SitPush : 0f);
             Say(Loc.Greet(Type), new Color(0.9f, 0.95f, 1f));
             Announcer.Say(Loc.T("sr.order", ("customer", displayName), ("recipe", Loc.Name(Recipe))));
         }
@@ -151,6 +148,12 @@ namespace Cantina.Game
         /// <summary>El jugador sirvio la bebida pedida: se libera el asiento y el cliente se va contento.</summary>
         public void LeaveHappy()
         {
+            cheer = GameSession.Settings.calm ? 0f : CheerTime;
+            rig.SetMood(Mood.Happy);
+            rig.Hold(RecipeIcons.GetSprite(Recipe));
+            rig.Hop(0.4f, 34f);
+            Fx.Sparkles(Head, 5);
+            Fx.Coins(Head, 5);
             Say(Loc.Thanks(Type), new Color(0.6f, 1f, 0.6f));
             Release();
         }
@@ -159,6 +162,9 @@ namespace Cantina.Game
         public void LeaveAngry(bool penalty)
         {
             Say(Loc.Angry(Type), new Color(1f, 0.5f, 0.5f));
+            rig.StandUp();
+            rig.SetMood(Mood.Angry);
+            Fx.Steam(Head);
             Release();
             if (!penalty) return;
             Greybox.Float(Loc.T("float.left", ("penalty", night.stoolPenalty.ToString("0"))), Pos + Vector2.up * 30f, new Color(0.97f, 0.44f, 0.44f));
@@ -179,6 +185,28 @@ namespace Cantina.Game
             routeIdx = 0;
         }
 
+        /// <summary>Coronilla del cliente en el mundo.</summary>
+        public Vector2 Head => (Vector2)transform.position + rig.Offset + new Vector2(0f, rig.Top);
+
+        /// <summary>Zona de la cara: los globos de otros clientes procuran no taparla.</summary>
+        public Rect FaceRect { get { var h = Head; return new Rect(h.x - 0.22f, h.y - 0.62f, 0.44f, 0.5f); } }
+
+        // Humo y rabia al impacientarse, notas del bardo contento, polvo al andar
+        void UpdateFx(float dt)
+        {
+            float ratio = MaxPatience > 0f ? Patience / MaxPatience : 1f;
+            if (State == CustomerState.Seated)
+            {
+                bool urgent = GameRules.IsUrgent(Patience, MaxPatience);
+                urgentLevel = urgent ? 1f - Mathf.Clamp01(ratio / GameRules.UrgentThreshold) * 0.6f : 0f;
+                rig.SetMood(urgent ? Mood.Urgent : Mood.Normal, urgentLevel);
+                if (urgent && (nextPuff -= dt) <= 0f) { nextPuff = Mathf.Lerp(1.7f, 0.7f, urgentLevel); if (Random.value < 0.5f) Fx.Steam(Head - new Vector2(0f, 0.25f)); else Fx.Anger(Head - new Vector2(0f, 0.12f)); }
+                else if (!urgent && Type.id == "bardo" && (nextPuff -= dt) <= 0f) { nextPuff = Random.Range(2.5f, 5f); Fx.Note(Head + new Vector2(Random.Range(-0.2f, 0.2f), -0.05f)); }
+                return;
+            }
+            if (cheer <= 0f && (nextStep -= dt) <= 0f) { nextStep = State == CustomerState.Leaving ? 0.24f : 0.34f; Fx.Dust((Vector2)transform.position + new Vector2(0f, -0.4f)); }
+        }
+
         void Say(string[] lines, Color color)
         {
             if (lines == null || lines.Length == 0) return;
@@ -190,21 +218,23 @@ namespace Cantina.Game
 
         void Sync()
         {
-            transform.position = CanvasSpace.ToWorld(Pos.x, Pos.y);
-            float ratio = MaxPatience > 0f ? Mathf.Clamp01(Patience / MaxPatience) : 0f;
-            barFill.transform.localScale = new Vector3(BarWidth * ratio, 0.05f, 1f);
-            var off = anim.Offset;                                                   // la barra y el texto acompanan al cuerpo al sentarse
-            barBack.localPosition = new Vector3(off.x, BarY + off.y, 0f);
-            barFill.transform.localPosition = new Vector3(off.x - BarWidth / 2f + BarWidth * ratio / 2f, BarY + off.y, 0f);
-            barFill.color = ratio > 0.5f ? Color.green : ratio > GameRules.UrgentThreshold ? Color.yellow : Color.red;
+            var w = CanvasSpace.ToWorld(Pos.x, Pos.y);
+            transform.position = new Vector3(w.x, w.y, -Pos.y * 0.0005f);              // a igual orden, delante el que esta mas abajo
 
             var label = Loc.Label(Type);
             SetText(initialLabel, hasArt && !salon.HighContrast || label.Length == 0 ? "" : label.Substring(0, 1));
+
+            bool seated = State == CustomerState.Seated;
             bool hints = GameSession.Settings.alwaysHints;      // los ingredientes solo salen si el jugador activa la opcion (en todas las noches)
-            SetText(orderLabel, State == CustomerState.Seated
-                ? displayName + "\n" + Loc.Name(Recipe) + (hints ? "\n(" + salon.IngredientText(Recipe) + ")" : "")
-                : "");
-            bubble.Layout(off, State == CustomerState.Seated, salon.HighContrast);
+            float ratio = MaxPatience > 0f ? Mathf.Clamp01(Patience / MaxPatience) : 0f;
+            // Los que se sientan por debajo de la mesa llevan el globo a sus pies: asi no tapa ni la mesa ni a los de enfrente.
+            // Junto a la pared no cabe encima: va al lado de la cara.
+            var spot = (Vector2)w + rig.Offset;
+            var side = Table != null && Chair.pos.y > Table.pos.y + 25f && Pos.y < 500f ? OrderBubble.Side.Below
+                : Pos.y < 160f ? OrderBubble.Side.Right : OrderBubble.Side.Above;
+            var at = spot + (side == OrderBubble.Side.Below ? new Vector2(0f, -0.42f) : side == OrderBubble.Side.Right ? new Vector2(0.24f, rig.Top - 0.34f) : new Vector2(0f, rig.Top));
+            Bubble.Set(seated ? OrderBubble.TwoLines(Loc.Name(Recipe)) + (hints ? "\n" + salon.IngredientText(Recipe) : "") : "",
+                ratio, GameRules.IsUrgent(Patience, MaxPatience), at, side);
         }
     }
 }

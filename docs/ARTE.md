@@ -1,7 +1,18 @@
-# Arte del salón: qué falta y cómo añadirlo
+# Arte del juego: cómo está hecho y cómo cambiarlo
 
-Hoy el salón, el jugador y los clientes se dibujan con **formas grises** (la web los pintaba con primitivas de canvas, así que no hay arte original de esas piezas).
-El único arte que existe es el de la interfaz (`web/assets/ui/`), ya usado en Unity (`Assets/Resources/UI/Art/`).
+Desde el rediseño del 2026-12-24 el arte de Unity tiene tres orígenes:
+
+| Dónde | Qué | Cómo se cambia |
+|---|---|---|
+| `Resources/Art/` (personajes, muebles, botellas) | Ilustraciones recortadas de las hojas | Guardar el PNG con el mismo nombre |
+| `Resources/Rig/` | Personajes cortados en piezas (`<id>.png` y `esqueletos.json`) | `herramientas/arte/cortar.py` a partir de los PNG anteriores |
+| `Resources/Art/` (fondos, globos, efectos) y `Resources/UI/Art/` | Dibujos hechos por código y retratos | `herramientas/arte/arte.py` |
+
+Los pasos están en [herramientas/arte/LEEME.md](../herramientas/arte/LEEME.md). **Si cambias el PNG de un personaje, vuelve a generar su esqueleto y su retrato**: el juego dibuja el esqueleto, no el PNG.
+
+## Personajes articulados
+
+`CharacterRig` (`Assets/Scripts/Game/CharacterRig.cs`) mueve las piezas girándolas sobre su pivote; no hay clips de animación. El carácter de cada personaje (cadencia, rebote, balanceo, brazos) está en su tabla `Style`. Con **alto contraste** se ven las formas planas y con el **modo tranquilo** no hay balanceo ni partículas.
 
 ## Cómo funciona
 
@@ -64,20 +75,19 @@ Adjunta la imagen de la taberna y pide **una hoja por categoría**, con piezas s
 
 **Recorte automático (menú *Cantina > Arte* en Unity):** elige la hoja y la herramienta quita el fondo de color liso, separa cada pieza y la guarda en `Resources/Art/` con su nombre. Asigna las piezas en **orden de lectura** (filas de arriba abajo, cada fila de izquierda a derecha), así que pide la hoja con las piezas en filas y en este orden: clientes y tabernero = abuela, leñador, bardo, enano, mercader, bruja, pirata, tabernero; mobiliario = barra, mesa, silla, taburete, basura, vaso mezclador, chimenea, gato; botellas = cerveza, licor, soda, limón, hielo, menta, miel. Si cuenta un número de piezas distinto al esperado, avisa en la consola. «Importar fondo del salon» guarda el fondo como `salon_fondo.png`.
 
-### Orientaciones al caminar (opcional)
+### Orientaciones al caminar
 
-El juego ya anima a los personajes sin arte nuevo (pasos, balanceo, inclinación y sombra). Para que además **miren hacia donde caminan**, añade dos hojas más con los mismos 8 personajes, el mismo estilo y el mismo orden que la hoja de frente (guárdalas como `<nombre>_espalda.png` y `<nombre>_lado.png`; el menú *Cantina > Arte* las recorta con esos nombres):
+Los esqueletos necesitan las tres vistas (frente, espalda y lado). Para un personaje nuevo, añade dos hojas más con los mismos 8 personajes, el mismo estilo y el mismo orden que la hoja de frente (guárdalas como `<nombre>_espalda.png` y `<nombre>_lado.png`; el menú *Cantina > Arte* las recorta con esos nombres):
 
 - **De espalda** (camina hacia arriba): «Los mismos ocho personajes de la hoja adjunta, mismo tamaño y estilo, vistos DE ESPALDA desde arriba en vista oblicua 3/4, en el mismo orden y posiciones. Fondo magenta liso #FF00FF.»
 - **De lado** (camina hacia los lados): «Los mismos ocho personajes de la hoja adjunta, mismo tamaño y estilo, de PERFIL mirando a la DERECHA en vista oblicua 3/4 desde arriba, en el mismo orden y posiciones. Fondo magenta liso #FF00FF.» El juego voltea el sprite solo cuando camina a la izquierda.
 
-Adjunta la hoja de frente como referencia. Si falta alguna orientación, el juego usa la de frente.
+Adjunta la hoja de frente como referencia.
 
 **Sillas:** igual que los personajes, la silla mira hacia la mesa: las de arriba usan `silla` (de frente), las de abajo `silla_espalda` (vista de espalda) y las de los lados `silla_lado` (de perfil MIRANDO A LA DERECHA; la de la derecha de la mesa se voltea sola). Se generan en una hoja de 2 piezas, en este orden: espalda y perfil (menú *Cantina > Arte > Recortar hoja de sillas*).
 
 **Consejos:** si los personajes salen de tamaños distintos, genera cada uno por separado con la misma indicación de altura. Guarda las hojas originales en `recursos-originales/` y los recortes en `Resources/Art/`.
 
-## Pendiente de la fase 8
+## Letras
 
-- Animaciones (caminar, sentarse, pelea) y partículas: se añaden cuando haya sprites; hoy solo existe el cambio de estado.
-- Iconos reales en lugar de emojis (la fuente de Unity no dibuja emojis; la interfaz ya usa letras y barras).
+Bangers (títulos, botones y números) e Inter SemiBold (lectura), en `Resources/Fonts/` con su licencia SIL OFL 1.1.

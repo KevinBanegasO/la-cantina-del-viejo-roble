@@ -30,6 +30,23 @@ namespace Cantina.Game
             return sprite;
         }
 
+        static readonly Dictionary<string, Sprite> sliced = new Dictionary<string, Sprite>();
+        /// <summary>Las piezas de 9 cortes se dibujan al doble de su tamano: se usan a esta escala.</summary>
+        public const float SlicedScale = 0.42f;
+
+        /// <summary>El mismo dibujo preparado para estirarse sin deformar las esquinas (globos, carteles y barras).</summary>
+        public static Sprite Sliced(string name)
+        {
+            if (sliced.TryGetValue(name, out var cached) && cached != null) return cached;
+            var source = Get(name);
+            if (source == null) return null;
+            var r = source.rect;
+            float b = Mathf.Floor(Mathf.Min(r.width, r.height) * 0.45f);
+            var s = Sprite.Create(source.texture, r, new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(b, b, b, b));
+            sliced[name] = s;
+            return s;
+        }
+
         /// <summary>Escala uniforme para que el sprite quepa en la caja <paramref name="box"/> (unidades de mundo).</summary>
         public static Vector3 Fit(Sprite sprite, Vector2 box)
         {

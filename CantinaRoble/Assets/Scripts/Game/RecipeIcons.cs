@@ -7,12 +7,12 @@ namespace Cantina.Game
 {
     /// <summary>
     /// Icono de cada mezcla, dibujado por codigo (los emojis de los datos no se dibujan con la fuente de Unity):
-    /// un vaso, o una jarra si lleva cerveza, con una franja de color por ingrediente y un adorno por cada
+    /// un vaso, o una jarra si lleva cerveza, con contorno de tinta, con una franja de color por ingrediente y un adorno por cada
     /// ingrediente especial (espuma, hielo, burbujas, limon, menta, miel). Dos mezclas distintas nunca se ven igual.
     /// </summary>
     public static class RecipeIcons
     {
-        const int N = 96;                          // lado de la textura; el dibujo se hace en un espacio de 64 x 64
+        const int N = 128;                         // lado de la textura; el dibujo se hace en un espacio de 64 x 64
         const int Super = 3;                       // 3x3 muestras por pixel para suavizar los bordes
 
         static readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
@@ -51,13 +51,13 @@ namespace Cantina.Game
                         for (int sx = 0; sx < Super; sx++)
                         {
                             float k = 64f / N;
-                            var c = Medallion((x + (sx + 0.5f) / Super) * k, (y + (sy + 0.5f) / Super) * k, cols, mug, Has("lemon"), Has("mint"), Has("ice"), Has("soda"), Has("honey"));
+                            var c = Icon((x + (sx + 0.5f) / Super) * k, (y + (sy + 0.5f) / Super) * k, cols, mug, Has("lemon"), Has("mint"), Has("ice"), Has("soda"), Has("honey"));
                             r0 += c.r * c.a; g0 += c.g * c.a; b0 += c.b * c.a; a0 += c.a;
                         }
                     int n = Super * Super;
                     px[y * N + x] = a0 <= 0f ? Color.clear : new Color(r0 / a0, g0 / a0, b0 / a0, a0 / n);
                 }
-            tex.SetPixels(px);
+            tex.SetPixels(Ink(px, 4.2f));
             tex.Apply();
             return tex;
         }
@@ -81,18 +81,31 @@ namespace Cantina.Game
             return (u * u) / (rx * rx) + (v * v) / (ry * ry) <= 1f;
         }
 
-        // Chapa redonda oscura con aro dorado y el vaso dentro: se ve igual sobre fondos claros (globo) y oscuros (menus)
-        static Color Medallion(float x, float y, List<Color> cols, bool mug, bool lemon, bool mint, bool ice, bool soda, bool honey)
+        // El vaso ocupa casi todo el icono; el contorno de tinta se anade despues, sobre el dibujo entero
+        static Color Icon(float x, float y, List<Color> cols, bool mug, bool lemon, bool mint, bool ice, bool soda, bool honey)
+            => Glass((x - 32f) / 0.9f + 33f, (y - 31f) / 0.9f + 32f, cols, mug, lemon, mint, ice, soda, honey);
+
+        // Contorno grueso como el de los personajes: tinta alrededor de todo lo pintado
+        static Color[] Ink(Color[] src, float radius)
         {
-            float d = Mathf.Sqrt((x - 32f) * (x - 32f) + (y - 32f) * (y - 32f));
-            var px = Color.clear;
-            if (d <= 31.5f) px = Over(px, new Color(0.17f, 0.1f, 0.05f, 0.96f));
-            if (d <= 31.5f && d >= 28.2f) px = Over(px, new Color(0.9f, 0.68f, 0.26f, 1f));
-            float edgeAlpha = Mathf.Clamp01(31.5f - d + 0.5f);                       // borde exterior suave
-            px.a *= edgeAlpha;
-            const float scale = 0.74f;                                                // el vaso ocupa el interior de la chapa
-            var glass = Glass((x - 32f) / scale + 32f, (y - 31f) / scale + 32f, cols, mug, lemon, mint, ice, soda, honey);
-            return Over(px, glass);
+            var ink = new Color(0.17f, 0.08f, 0.04f);
+            var dst = new Color[src.Length];
+            int r = Mathf.CeilToInt(radius);
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float a = 0f;
+                    for (int dy = -r; dy <= r; dy++)
+                        for (int dx = -r; dx <= r; dx++)
+                        {
+                            int px = x + dx, py = y + dy;
+                            if (px < 0 || py < 0 || px >= N || py >= N) continue;
+                            float reach = Mathf.Clamp01(radius + 0.5f - Mathf.Sqrt(dx * dx + dy * dy));
+                            a = Mathf.Max(a, Mathf.Min(1f, src[py * N + px].a * 1.6f) * reach);
+                        }
+                    dst[y * N + x] = Over(new Color(ink.r, ink.g, ink.b, a), src[y * N + x]);
+                }
+            return dst;
         }
 
         static Color Glass(float x, float y, List<Color> cols, bool mug, bool lemon, bool mint, bool ice, bool soda, bool honey)
@@ -109,7 +122,7 @@ namespace Cantina.Game
             // Asa de la jarra
             bool handle = mug && x > cx + hw - 1f && InEllipse(x, y, cx + hw + 4f, 28f, 11f, 13f, 0f) && !InEllipse(x, y, cx + hw + 4f, 28f, 6.5f, 8.5f, 0f);
 
-            if (inBody) px = Over(px, new Color(0.8f, 0.9f, 1f, 0.18f));                       // interior del cristal
+            if (inBody) px = Over(px, new Color(0.86f, 0.94f, 1f, 1f));                         // interior del cristal
 
             // Liquido: una franja por ingrediente, de abajo hacia arriba
             float liqBottom = yb + 2.6f, liqTop = mug ? 44f : 42f;

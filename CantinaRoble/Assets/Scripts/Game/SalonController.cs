@@ -19,6 +19,7 @@ namespace Cantina.Game
         public readonly List<Chair> chairs = new List<Chair>();
         public SpriteRenderer brawlRing;
         public TextMesh brawlLabel;
+        public GameObject candle;
         public bool Brawling { get; private set; }
 
         public void SetBrawling(bool value)
@@ -26,6 +27,7 @@ namespace Cantina.Game
             Brawling = value;
             if (brawlRing != null) brawlRing.gameObject.SetActive(value);
             if (brawlLabel != null) brawlLabel.gameObject.SetActive(value);
+            if (candle != null) candle.SetActive(!value && !GameSession.Settings.highContrast);
         }
     }
 
@@ -63,6 +65,7 @@ namespace Cantina.Game
             {
                 if (phase == value) return;
                 phase = value;
+                if (menuStage != null && value != SalonPhase.Menu) { Destroy(menuStage); menuStage = null; }
                 if (Ui != null) Ui.ShowPhase();      // la interfaz se redibuja sola en cada cambio de fase
             }
         }
@@ -86,8 +89,10 @@ namespace Cantina.Game
         CircleDef trash, mixing;
         RectDef fireplace;
         PointDef cat;
-        TextMesh counterLabel;
+        GlassBadge counterBadge;
         SpriteRenderer catBody;
+        CharacterRig catRig;
+        GameObject menuStage;
         bool catHasArt, trashHasArt;
         TextMesh trashLabel;
         float catWake;
@@ -114,7 +119,8 @@ namespace Cantina.Game
         class Bottle
         {
             public IngredientDef ing;
-            public SpriteRenderer r, glow, signBorder, signBack;
+            public SpriteRenderer r, glow, signBack;
+            public Vector3 restPos, restScale;
             public TextMesh sign;
             public ArtSkin skin;
             public float hover, flash;
@@ -162,6 +168,7 @@ namespace Cantina.Game
             new GameObject("Audio").AddComponent<AudioManager>().Init(this);
             Ui = new GameObject("Interfaz").AddComponent<GameUI>();
             Ui.Init(this);
+            if (phase == SalonPhase.Menu) menuStage = MenuStage.Create(transform).gameObject;
             RefreshWorldText();
         }
 
@@ -224,7 +231,11 @@ namespace Cantina.Game
             if (catLabel != null) catLabel.text = Loc.T("scene.cat");
             if (catLabel != null) catLabel.gameObject.SetActive(!catHasArt || HighContrast);        // con arte, el gato no lleva rotulo
             if (trashLabel != null) trashLabel.gameObject.SetActive(!trashHasArt || HighContrast);
-            foreach (var t in Tables) if (t.brawlLabel != null) t.brawlLabel.text = Loc.T("scene.clean");
+            foreach (var t in Tables)
+            {
+                if (t.brawlLabel != null) t.brawlLabel.text = Loc.T("scene.clean");
+                if (t.candle != null) t.candle.SetActive(!t.Brawling && !HighContrast);
+            }
 
             tints.RemoveAll(t => t.r == null);
             foreach (var t in tints) t.r.color = HighContrast ? t.contrast : t.normal;
@@ -270,11 +281,14 @@ namespace Cantina.Game
                 var bottle = Greybox.Circle("Botella_" + ing.id, root, ing.ShelfPosition, L(30), ing.Color, -30);
                 bool hasArt = ApplyArt(bottle, "botella_" + ing.id, tint: Color.white, box: new Vector2(L(50f), L(50f)));
                 var b = new Bottle { ing = ing, r = bottle, skin = hasArt ? arts[arts.Count - 1] : null };
+                b.restPos = bottle.transform.localPosition;
+                b.restScale = bottle.transform.localScale;
                 b.glow = Greybox.Glow("Brillo_" + ing.id, root, ing.ShelfPosition, L(86f), new Color(1f, 0.85f, 0.35f, 0f), -31);
                 var signPos = ing.ShelfPosition + Vector2.down * L(38f);
-                b.signBorder = Greybox.Rect("CartelBorde_" + ing.id, root, signPos, new Vector2(L(60f), L(17f)), new Color(0.78f, 0.58f, 0.25f), -28);
-                b.signBack = Greybox.Rect("Cartel_" + ing.id, root, signPos, new Vector2(L(58f), L(15f)), SignBack, -27);
-                b.sign = Greybox.Label("CartelTxt_" + ing.id, root, signPos, "", SignText, -26, 0.024f);
+                b.signBack = Greybox.Rect("Cartel_" + ing.id, root, signPos, Vector2.one * SignScale, SignBack, -27);
+                var signArt = Art.Sliced("cartel");
+                if (signArt != null) { b.signBack.sprite = signArt; b.signBack.drawMode = SpriteDrawMode.Sliced; }
+                b.sign = Greybox.Label("CartelTxt_" + ing.id, root, signPos, "", SignText, -26, 0.0225f);
                 bottles.Add(b);
                 var letter = Greybox.Label("Letras_" + ing.id, root, ing.ShelfPosition, ing.@short, Color.white, -28, 0.035f);
                 Greybox.Circle("LetrasFondo", letter.transform, Vector2.zero, L(24f), new Color(0.05f, 0.03f, 0.02f, 0.85f), -29);   // chapa oscura: las letras se leen sobre cualquier botella
@@ -285,10 +299,15 @@ namespace Cantina.Game
             trashHasArt = ApplyArt(Greybox.Circle("Basura", root, W(trash.x, trash.y), L(trash.radius * 2), new Color(0.35f, 0.38f, 0.42f), -30), "basura", box: new Vector2(L(46f), L(46f)));
             trashLabel = Greybox.Label("BasuraTxt", root, W(trash.x, trash.y), Loc.T("scene.trash"), Color.white, -29, 0.04f);
             ApplyArt(Greybox.Circle("VasoMezclador", root, W(mixing.x, mixing.y), L(mixing.radius * 2), new Color(0.85f, 0.9f, 0.95f, 0.8f), -30), "vaso_mezclador", box: new Vector2(L(36f), L(36f)));
-            counterLabel = Greybox.Label("VasoMezcladorTxt", root, W(mixing.x, mixing.y), "", Color.black, -29, 0.03f);
+            counterBadge = new GlassBadge(root, 0.3f, 24);
 
             catBody = Greybox.Circle("Gato", root, W(cat.x, cat.y), L(26), new Color(0.55f, 0.5f, 0.5f), -30);
-            catHasArt = ApplyArt(catBody, "gato", box: new Vector2(L(44f), L(44f)));
+            var catSpot = new GameObject("GatoVivo").transform;
+            catSpot.SetParent(root, false);
+            catSpot.localPosition = W(cat.x, cat.y + 22f) + new Vector2(0f, 0.42f);
+            catRig = new CharacterRig(catSpot, "gato", catBody, -30, 0.7f, 0f);
+            catHasArt = catRig.Valid;
+            if (catHasArt) ApplyArt(catBody, "gato", hide: true);
             catLabel = Greybox.Label("GatoTxt", root, W(cat.x, cat.y), "", Color.black, -29, 0.025f);
 
             foreach (var s in layout.stools)
@@ -320,14 +339,24 @@ namespace Cantina.Game
                 }
                 ApplyArt(RegisterTint(Greybox.Circle(t.id, root, W(t.x, t.y), L(t.radius * 2), new Color(0.55f, 0.38f, 0.22f), -37), new Color(1f, 0.9f, 0.3f)), "mesa", box: new Vector2(L(104f), L(104f)), offset: new Vector2(0f, -L(15f)));   // el tablero queda centrado en la mesa (el sprite tiene patas debajo)
                 table.brawlRing = Greybox.Circle("PeleaAro", root, W(t.x, t.y), L(t.radius * 2 + 24), new Color(0.94f, 0.27f, 0.27f, 0.6f), -38);
-                table.brawlLabel = Greybox.Label("PeleaTxt", root, W(t.x, t.y), "", Color.white, -34, 0.035f);
+                table.brawlLabel = Greybox.Label("PeleaTxt", root, W(t.x, t.y - 62f), "", new Color(1f, 0.85f, 0.32f), 28, 0.042f);      // encima del barullo, no dentro
+                Greybox.UseTitleFont(table.brawlLabel);
+                Greybox.Outline(table.brawlLabel, new Color(0.17f, 0.08f, 0.04f), 0.018f);
                 table.SetBrawling(false);
                 Tables.Add(table);
             }
+
+            // Luces, fuego y velas: el salon no esta nunca quieto
+            var amb = Ambience.Create(root);
+            foreach (float x in new[] { 327f, 587f, 820f }) amb.AddLight(W(x, 74f), 1.9f, 0.4f, -38);
+            amb.AddFire(W(fireplace.x + fireplace.w / 2f - 2f, fireplace.y + fireplace.h / 2f + 26f), 0.34f, -39);
+            amb.AddMotes(18, 14);
+            foreach (var t in Tables) t.candle = amb.AddCandle(W(t.pos.x, t.pos.y - 6f), -36);
         }
 
-        static readonly Color SignBack = new Color(0.16f, 0.1f, 0.06f), SignBackHot = new Color(0.4f, 0.26f, 0.1f);
-        static readonly Color SignText = new Color(1f, 0.93f, 0.75f);
+        static readonly Color SignBack = Color.white, SignBackHot = new Color(1f, 0.82f, 0.4f);
+        static readonly Color SignText = new Color(0.17f, 0.08f, 0.04f);
+        const float SignScale = 0.3f;        // el cartel es un sprite de 9 cortes reducido: el contorno queda del mismo grosor que en los muebles
 
         /// <summary>Pone cada botella y su cartelito segun lo que se tenga: las no compradas se ven oscuras y llevan el precio.</summary>
         void RefreshBottles()
@@ -340,10 +369,10 @@ namespace Cantina.Game
 
                 string text = owned ? Loc.Name(b.ing) : Loc.Name(b.ing) + " $" + Shop.IngredientPrice(b.ing);
                 b.sign.text = text;
-                b.sign.color = owned ? SignText : new Color(0.75f, 0.7f, 0.6f);
-                float w = Mathf.Clamp(12f + 6.6f * text.Length, 44f, 84f);                  // el cartel se ajusta al texto
-                b.signBack.transform.localScale = new Vector3(L(w - 2f), L(15f), 1f);
-                b.signBorder.transform.localScale = new Vector3(L(w), L(17f), 1f);
+                b.sign.color = owned ? SignText : new Color(0.45f, 0.3f, 0.2f);
+                float w = Mathf.Clamp(L(18f) + Greybox.Measure(b.sign).x, L(48f), L(122f));      // el cartel se ajusta al texto
+                b.signBack.transform.localScale = new Vector3(SignScale, SignScale, 1f);
+                b.signBack.size = new Vector2(w, L(19f)) / SignScale;
             }
         }
 
@@ -379,6 +408,15 @@ namespace Cantina.Game
                 float size = L(86f) * (1f + 0.25f * b.flash);
                 b.glow.transform.localScale = new Vector3(size, size, 1f);
                 b.signBack.color = Color.Lerp(SignBack, SignBackHot, Mathf.Max(b.hover, b.flash));
+                if (b.skin != null && !HighContrast)
+                {
+                    // La botella da un saltito al senalarla y se inclina para servir al pulsarla
+                    float f = calm ? 0f : b.flash, h = calm ? 0f : b.hover;
+                    b.r.transform.localPosition = b.restPos + new Vector3(0.1f * Mathf.Sin(f * Mathf.PI), 0.03f * h + 0.07f * Mathf.Sin(f * Mathf.PI), 0f);
+                    b.r.transform.localRotation = Quaternion.Euler(0f, 0f, -34f * Mathf.Sin(f * Mathf.PI) + (h > 0f && f <= 0f ? Mathf.Sin(Time.time * 9f) * 3f * h : 0f));
+                    b.r.transform.localScale = b.restScale * (1f + 0.07f * h);
+                }
+                else { b.r.transform.localRotation = Quaternion.identity; }
             }
         }
 
@@ -386,7 +424,12 @@ namespace Cantina.Game
 
         void Update()
         {
-            counterLabel.text = CounterGlass.Count == 0 ? "" : GlassText(CounterGlass);
+            counterBadge.Set(CounterGlass, W(mixing.x, mixing.y - 34f), hideEmpty: true);
+            if (catHasArt)
+            {
+                catRig.SetMood(catWake > 0f ? Mood.Happy : Mood.Normal);
+                if (Phase != SalonPhase.Paused) catRig.TickIdle(Mathf.Min(Time.deltaTime, 0.05f));
+            }
             UpdateBottleFx();
             if (catWake > 0f) catWake -= Time.deltaTime;
             if (!catHasArt || HighContrast) catBody.color = catWake > 0f ? new Color(0.98f, 0.66f, 0.83f) : new Color(0.55f, 0.5f, 0.5f);   // con arte no se tiñe
@@ -425,12 +468,38 @@ namespace Cantina.Game
             }
 
             foreach (var t in Tables)
-                if (t.Brawling && Time.frameCount % 12 == 0)
-                    Greybox.Float("*", t.pos + new Vector2(UnityEngine.Random.Range(-25f, 25f), UnityEngine.Random.Range(-25f, 25f)), new Color(0.98f, 0.45f, 0.09f));
+                if (t.Brawling && (brawlFx -= dt / Mathf.Max(1, Tables.Count(b => b.Brawling))) <= 0f) { brawlFx = 0.055f; Fx.Brawl(W(t.pos.x, t.pos.y)); }
+        }
+        float brawlFx;
+
+        readonly List<OrderBubble> bubbles = new List<OrderBubble>();
+        readonly List<Rect> faces = new List<Rect>();
+
+        // Los globos se colocan todos a la vez, ya con los clientes en su sitio, para que no se pisen
+        void ArrangeBubbles()
+        {
+            bubbles.Clear();
+            faces.Clear();
+            foreach (var c in Customers)
+            {
+                if (c.State == CustomerState.Seated) faces.Add(c.FaceRect);
+                if (c.Bubble != null && c.Bubble.Visible) bubbles.Add(c.Bubble);
+            }
+            var area = Rect.MinMaxRect(W(ShelfRight + 6f, 0f).x, W(0f, Ui != null && Ui.HintVisible ? 580f : 594f).y, W(994f, 0f).x, W(0f, 52f).y);
+            OrderBubble.Arrange(bubbles, faces, area, Player.Body, Time.deltaTime);
+        }
+
+        /// <summary>Si alguien de pie en p queda detras de una mesa (se dibuja por detras del tablero).</summary>
+        public bool BehindTable(Vector2 p)
+        {
+            foreach (var t in Tables)
+                if (Mathf.Abs(p.x - t.pos.x) < t.radius + 26f && p.y < t.pos.y - 24f && p.y > t.pos.y - 112f) return true;
+            return false;
         }
 
         void LateUpdate()
         {
+            ArrangeBubbles();
             // Salon de 10x6 unidades siempre completo en pantalla, sea cual sea la proporcion de la ventana
             var cam = Camera.main;
             if (cam == null) return;
@@ -739,7 +808,7 @@ namespace Cantina.Game
             if (bellCharges <= 0 || !Playing) return;
             bellCharges--;
             foreach (var t in Tables) if (t.Brawling) t.SetBrawling(false);
-            foreach (var c in Customers) if (c.State == CustomerState.Seated) c.RestorePatience();
+            foreach (var c in Customers) if (c.State == CustomerState.Seated) { c.RestorePatience(); Fx.Sparkles(c.Head, 3); }
             Greybox.Float(Loc.T("float.bell"), Player.Pos + Vector2.up * 35f, new Color(0.99f, 0.88f, 0.28f));
             SoundEvents.Play(SoundEvent.Bell, 1400f);
         }
@@ -747,6 +816,7 @@ namespace Cantina.Game
         // ---------------------------------------------------------------- clic o toque en el salon
 
         SpriteRenderer tapMarker;
+        Sprite tapMarkerArt;
 
         /// <summary>
         /// Si el jugador puede estar en p. ResolveCollisions no empuja un centro que cae justo en el centro de una mesa o dentro de la
@@ -845,9 +915,11 @@ namespace Cantina.Game
             {
                 tapMarker = Greybox.Circle("MarcaToque", transform, Vector2.zero, 0.32f, new Color(1f, 0.85f, 0.3f, 0.55f), -20);
                 tapMarker.sortingOrder = -20;
+                tapMarkerArt = Art.Get("marca");
+                if (tapMarkerArt != null) tapMarker.sprite = tapMarkerArt;
             }
             tapMarker.transform.position = CanvasSpace.ToWorld(canvasPos.x, canvasPos.y);
-            tapMarker.color = HighContrast ? Color.white : new Color(1f, 0.85f, 0.3f, 0.55f);
+            tapMarker.color = HighContrast || tapMarkerArt != null ? Color.white : new Color(1f, 0.85f, 0.3f, 0.55f);
             tapMarker.gameObject.SetActive(true);
         }
 
@@ -914,6 +986,9 @@ namespace Cantina.Game
         bool PetCat()
         {
             catWake = 3f;
+            Player.Act(Gesture.Pet, new Vector2(cat.x, cat.y), 0.9f);
+            if (catHasArt) catRig.Hop(0.3f, 26f);
+            Fx.Hearts(W(cat.x, cat.y - 22f), 6);
             Greybox.Float(Loc.T("float.purr"), new Vector2(cat.x, cat.y - 30f), new Color(0.98f, 0.66f, 0.83f));
             SoundEvents.Play(SoundEvent.Meow);
             return true;
@@ -925,6 +1000,7 @@ namespace Cantina.Game
             var above = Player.Pos + Vector2.up * 38f;
 
             FlashBottle(ing);
+            Player.Act(Gesture.Reach, new Vector2(ing.x, ing.y), 0.5f);
             if (!Shop.OwnsIngredient(GameSession.Run, ing))
             {
                 Greybox.Float(Loc.T("float.notOwned", ("name", Loc.Name(ing)), ("price", Shop.IngredientPrice(ing))), above, new Color(0.8f, 0.85f, 0.9f));
@@ -960,11 +1036,14 @@ namespace Cantina.Game
             var match = GameRules.IdentifyDrink(glass);
             Greybox.Float(match != null ? Loc.T("float.discovered", ("name", Loc.Name(match))) : Loc.T("float.added", ("name", Loc.Name(ing))), at, ing.Color);
             SoundEvents.Play(SoundEvent.Pour, ing.pitch);
+            Fx.Drops(ing.ShelfPosition + new Vector2(0.24f, 0.12f), Player.Hand, ing.Color);
+            if (match != null) Fx.Sparkles(Player.Body + new Vector2(0f, 0.7f), 6);
         }
 
         bool UseTrash()
         {
             var at = new Vector2(trash.x, trash.y - 20f);
+            if (Player.Hands.Count > 0 || CounterGlass.Count > 0) Player.Act(Gesture.Serve, new Vector2(trash.x, trash.y), 0.4f);
             if (Player.Hands.Count > 0)
             {
                 Player.Hands.RemoveAt(Player.Hands.Count - 1);
@@ -986,6 +1065,7 @@ namespace Cantina.Game
         {
             var hands = Player.Hands;
             var at = new Vector2(mixing.x, mixing.y - 22f);
+            if (CounterGlass.Count > 0 || hands.Count > 0) Player.Act(Gesture.Serve, new Vector2(mixing.x, mixing.y), 0.4f);
             if (CounterGlass.Count > 0 && hands.Count < maxHands)
             {
                 hands.Add(new List<string>(CounterGlass));
@@ -1012,6 +1092,8 @@ namespace Cantina.Game
             if (t.Brawling)
             {
                 t.SetBrawling(false);
+                Player.Act(Gesture.Serve, t.pos, 0.4f);
+                Fx.Sparkles(W(t.pos.x, t.pos.y), 10, 0.45f);
                 Greybox.Float(Loc.T("float.cleaned"), t.pos + Vector2.down * 30f, new Color(0.29f, 0.87f, 0.5f));
                 SoundEvents.Play(SoundEvent.Bell, 880f);
                 return true;
@@ -1031,6 +1113,8 @@ namespace Cantina.Game
             if (idx >= 0)
             {
                 hands.RemoveAt(idx);
+                Player.Act(Gesture.Serve, c.Pos, 0.45f);
+                Fx.Fly(RecipeIcons.GetSprite(c.Recipe), Player.Hand, c.Head - new Vector2(0f, 0.35f), 0.32f, null);
                 CompleteOrder(c);
                 return true;
             }

@@ -1,164 +1,185 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Cantina.Game
 {
     /// <summary>
-    /// Globo de texto del pedido de un cliente: fondo crema con borde de madera y colita hacia la cabeza, con el icono
-    /// de la mezcla arriba y el texto dentro. Se ajusta solo al tamano del texto. Con alto contraste: blanco y negro.
+    /// Globo del pedido de un cliente: icono de la mezcla, nombre en dos lineas y barra de paciencia, en una tarjeta con el
+    /// contorno grueso de los personajes. <see cref="Arrange"/> separa los globos entre si para que ninguno tape a otro;
+    /// la colita sigue senalando a su cliente. Si el tabernero queda debajo, el globo se vuelve translucido.
     /// </summary>
     public class OrderBubble
     {
-        const float Pad = 0.06f;            // margen interior
-        const float Gap = 0.02f;            // entre el icono y el texto
-        const float IconSize = 0.46f;
-        const float BaseY = 0.70f;          // borde inferior del globo, sobre la barra de paciencia
-        const float TailHeight = 0.10f;
+        const float Pad = 0.085f, Gap = 0.05f, IconSlot = 0.25f, IconSize = 0.36f, BarHeight = 0.075f, TailHeight = 0.16f;
+        static readonly Color Ink = new Color(0.17f, 0.08f, 0.04f);
 
-        static readonly Color Cream = new Color(1f, 0.96f, 0.84f), Wood = new Color(0.36f, 0.21f, 0.09f), Ink = new Color(0.2f, 0.11f, 0.04f);
-
-        static Sprite roundedSprite, tailSprite;
-
+        readonly Transform root;
+        readonly SortingGroup group;
         readonly TextMesh text;
-        readonly SpriteRenderer icon, outer, inner, tailOuter, tailInner;
-        string measuredText;
-        Vector2 textSize;
+        readonly SpriteRenderer body, tail, icon, barBack, barFill;
+        string source, measured;
+        Vector2 textSize, size;
+        bool urgent, placed;
+        Side side;
+        float ratio = 1f, alpha = 1f, pop;
 
-        public OrderBubble(Transform parent, TextMesh label, SpriteRenderer iconRenderer)
+        /// <summary>Donde va el globo respecto a su cliente.</summary>
+        public enum Side { Above, Below, Right }
+
+        /// <summary>Punto al que senala (mundo), sitio ideal y sitio actual del centro.</summary>
+        Vector2 anchor, ideal, target, center;
+
+        public bool Visible { get; private set; }
+        public Rect Bounds => new Rect(center - size / 2f, size);
+
+        public OrderBubble(Transform parent, Sprite recipeIcon)
         {
-            text = label;
-            icon = iconRenderer;
-            text.anchor = TextAnchor.LowerCenter;
-            tailOuter = MakeTail("ColitaBorde", parent, 16);
-            outer = MakeBody("GloboBorde", parent, 17);
-            tailInner = MakeTail("Colita", parent, 18);
-            inner = MakeBody("Globo", parent, 18);
-            icon.sortingOrder = 20;
-            text.GetComponent<MeshRenderer>().sortingOrder = 21;
+            root = new GameObject("Globo").transform;
+            root.SetParent(parent, false);
+            group = root.gameObject.AddComponent<SortingGroup>();
+            group.sortingOrder = 16;
+            tail = Piece("Colita", "globo_cola", 0);
+            body = Piece("Fondo", "globo", 1, true);
+            tail.sortingOrder = 2;                                        // por encima del borde: la colita se funde con el globo
+            icon = Greybox.Rect("Icono", root, Vector2.zero, new Vector2(IconSize, IconSize), Color.white, 3);
+            icon.sprite = recipeIcon;
+            barBack = Piece("BarraFondo", "paciencia", 3, true);
+            barFill = Piece("Barra", "paciencia_relleno", 4, true);
+            text = Greybox.Label("Pedido", root, Vector2.zero, "", Ink, 5, 0.0215f);
+            text.lineSpacing = 0.86f;
+            root.gameObject.SetActive(false);
         }
 
-        SpriteRenderer MakeBody(string name, Transform parent, int order)
+        SpriteRenderer Piece(string name, string art, int order, bool sliced = false)
         {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = Rounded();
-            sr.drawMode = SpriteDrawMode.Sliced;
-            sr.sortingOrder = order;
-            var mat = Greybox.Unlit();
-            if (mat != null) sr.sharedMaterial = mat;
+            var sr = Greybox.Rect(name, root, Vector2.zero, Vector2.one, Color.white, order);
+            var s = sliced ? Art.Sliced(art) : Art.Get(art);
+            if (s != null) sr.sprite = s;
+            if (sliced) sr.drawMode = SpriteDrawMode.Sliced;
             return sr;
         }
 
-        SpriteRenderer MakeTail(string name, Transform parent, int order)
+        /// <summary>Parte el nombre en dos lineas lo mas iguales posible.</summary>
+        public static string TwoLines(string s)
         {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = Tail();
-            sr.sortingOrder = order;
-            var mat = Greybox.Unlit();
-            if (mat != null) sr.sharedMaterial = mat;
-            return sr;
+            if (string.IsNullOrEmpty(s) || s.Length < 9) return s;
+            int best = -1;
+            for (int i = 0; i < s.Length; i++)
+                if (s[i] == ' ' && (best < 0 || Mathf.Max(i, s.Length - i) < Mathf.Max(best, s.Length - best))) best = i;
+            return best < 0 ? s : s.Substring(0, best) + "\n" + s.Substring(best + 1);
         }
 
-        // Rectangulo redondeado de 48 x 48 con bordes de 16 px para estirarlo sin deformar las esquinas
-        static Sprite Rounded()
+        /// <summary>Contenido y sitio ideal. 'at': punto del cliente al que senala (coronilla, pies o costado, segun el lado).</summary>
+        public void Set(string label, float patience, bool isUrgent, Vector2 at, Side where)
         {
-            if (roundedSprite != null) return roundedSprite;
-            const int n = 48;
-            const float radius = 15f;
-            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            var px = new Color32[n * n];
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    float cx = Mathf.Clamp(x + 0.5f, radius, n - radius);
-                    float cy = Mathf.Clamp(y + 0.5f, radius, n - radius);
-                    float d = Mathf.Sqrt((x + 0.5f - cx) * (x + 0.5f - cx) + (y + 0.5f - cy) * (y + 0.5f - cy));
-                    px[y * n + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(radius - d + 0.5f) * 255));
-                }
-            tex.SetPixels32(px);
-            tex.Apply();
-            roundedSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(16, 16, 16, 16));
-            return roundedSprite;
-        }
-
-        // Triangulo hacia abajo, con el vertice en la parte baja y el pivote arriba al centro
-        static Sprite Tail()
-        {
-            if (tailSprite != null) return tailSprite;
-            const int w = 32, h = 20;
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            var px = new Color32[w * h];
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
-                {
-                    float t = (y + 0.5f) / h;                                  // 0 abajo (punta) .. 1 arriba (base)
-                    float half = t * (w / 2f);
-                    float a = Mathf.Clamp01(half - Mathf.Abs(x + 0.5f - w / 2f) + 0.5f);
-                    px[y * w + x] = new Color32(255, 255, 255, (byte)(a * 255));
-                }
-            tex.SetPixels32(px);
-            tex.Apply();
-            tailSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 1f), 100f);
-            return tailSprite;
-        }
-
-        // Ancho y alto del texto en unidades de mundo, medidos con la fuente (el TextMesh no los da hasta dibujarse)
-        static Vector2 Measure(TextMesh tm)
-        {
-            var font = tm.font;
-            int size = tm.fontSize;
-            string s = tm.text ?? "";
-            font.RequestCharactersInTexture(s, size, FontStyle.Normal);
-            float scale = tm.characterSize * 0.1f;
-            float maxW = 0f, w = 0f;
-            int lines = 1;
-            foreach (char ch in s)
+            Visible = !string.IsNullOrEmpty(label);
+            if (!Visible)
             {
-                if (ch == '\n') { maxW = Mathf.Max(maxW, w); w = 0f; lines++; continue; }
-                if (font.GetCharacterInfo(ch, out var info, size, FontStyle.Normal)) w += info.advance;
+                if (root.gameObject.activeSelf) root.gameObject.SetActive(false);
+                pop = 0f;
+                placed = false;
+                return;
             }
-            maxW = Mathf.Max(maxW, w);
-            return new Vector2(maxW * scale, lines * size * 1.15f * scale);
+            if (source != label) { source = label; text.text = label; }
+            if (measured != text.text) { measured = text.text; textSize = Greybox.Measure(text); }
+            ratio = patience;
+            side = where;
+            if (urgent != isUrgent)
+            {
+                urgent = isUrgent;
+                var b = Art.Sliced(urgent ? "globo_urgente" : "globo"); if (b != null) body.sprite = b;
+                var t = Art.Get(urgent ? "globo_cola_urgente" : "globo_cola"); if (t != null) tail.sprite = t;
+                group.sortingOrder = urgent ? 18 : 16;
+            }
+            size = new Vector2(Pad * 2f + IconSlot + Gap + textSize.x, Pad * 2f + Mathf.Max(IconSlot, textSize.y) + 0.035f + BarHeight);
+            anchor = at;
+            ideal = side == Side.Right ? anchor + new Vector2(size.x / 2f + TailHeight - 0.02f, 0f)
+                : anchor + new Vector2(0f, (side == Side.Below ? -1f : 1f) * (size.y / 2f + TailHeight - 0.02f));
         }
 
-        /// <summary>Coloca el globo con su texto e icono; 'off' acompana al cuerpo del cliente al sentarse.</summary>
-        public void Layout(Vector2 off, bool visible, bool highContrast)
+        /// <summary>
+        /// Coloca todos los globos: parte del sitio ideal y separa los que se pisan (o los que tapan una cara), dentro del salon.
+        /// </summary>
+        public static void Arrange(List<OrderBubble> all, List<Rect> faces, Rect area, Vector2 player, float dt)
         {
-            bool show = visible && !string.IsNullOrEmpty(text.text);
-            outer.enabled = inner.enabled = tailOuter.enabled = tailInner.enabled = icon.enabled = show;
-            text.GetComponent<MeshRenderer>().enabled = show;
-            if (!show) return;
+            foreach (var b in all) b.target = b.ideal;
+            for (int pass = 0; pass < 24; pass++)
+            {
+                for (int i = 0; i < all.Count; i++)
+                {
+                    var a = all[i];
+                    for (int j = i + 1; j < all.Count; j++)
+                    {
+                        var push = Overlap(a.target, a.size, all[j].target, all[j].size, 0.03f);
+                        a.target += push * 0.5f;
+                        all[j].target -= push * 0.5f;
+                    }
+                    foreach (var f in faces) a.target += Overlap(a.target, a.size, f.center, f.size, 0f) * 0.22f;
+                    a.target = Vector2.Lerp(a.target, a.ideal, 0.03f);
+                    a.target.x = Mathf.Clamp(a.target.x, area.xMin + a.size.x / 2f, area.xMax - a.size.x / 2f);
+                    a.target.y = Mathf.Clamp(a.target.y, area.yMin + a.size.y / 2f, area.yMax - a.size.y / 2f);
+                }
+            }
+            foreach (var b in all) b.Draw(player, dt);
+        }
 
-            if (measuredText != text.text) { measuredText = text.text; textSize = Measure(text); }
+        // Cuanto hay que mover A para que deje de pisar a B, por el lado mas corto
+        static Vector2 Overlap(Vector2 a, Vector2 sa, Vector2 b, Vector2 sb, float margin)
+        {
+            float dx = (sa.x + sb.x) / 2f + margin - Mathf.Abs(a.x - b.x), dy = (sa.y + sb.y) / 2f + margin - Mathf.Abs(a.y - b.y);
+            if (dx <= 0f || dy <= 0f) return Vector2.zero;
+            return dx < dy * 1.3f ? new Vector2(a.x >= b.x ? dx : -dx, 0f) : new Vector2(0f, a.y >= b.y ? dy : -dy);
+        }
 
-            float w = Mathf.Max(textSize.x, IconSize) + 2f * Pad;
-            float h = textSize.y + Gap + IconSize + 2f * Pad;
-            float x = off.x, y = BaseY + off.y;
+        void Draw(Vector2 player, float dt)
+        {
+            if (!root.gameObject.activeSelf) root.gameObject.SetActive(true);      // aparece ya colocado y con su tamano
+            bool calm = GameSession.Settings.calm;
+            center = placed && !calm ? Vector2.Lerp(center, target, 1f - Mathf.Exp(-10f * dt)) : target;
+            placed = true;
+            pop = Mathf.MoveTowards(pop, 1f, dt * 4.5f);
+            float s = calm ? 1f : pop < 1f ? 1f + 0.28f * Mathf.Sin(pop * Mathf.PI) * (1f - pop) - (1f - pop) * (1f - pop) * 0.8f : 1f;
+            if (urgent && !calm) s *= 1f + 0.035f * Mathf.Sin(Time.time * 9f);
 
-            var fill = highContrast ? Color.white : Cream;
-            var line = highContrast ? Color.black : Wood;
-            text.color = highContrast ? Color.black : Ink;
-            icon.color = Color.white;
+            var r = new Rect(center - size / 2f, size);
+            bool covers = r.Contains(player) || r.Contains(player + Vector2.up * 0.25f);
+            alpha = Mathf.MoveTowards(alpha, covers ? 0.45f : 1f, dt * 5f);
 
-            outer.size = new Vector2(w + 0.05f, h + 0.05f);
-            outer.transform.localPosition = new Vector3(x, y + h / 2f, 0f);
-            outer.color = line;
-            inner.size = new Vector2(w, h);
-            inner.transform.localPosition = outer.transform.localPosition;
-            inner.color = fill;
+            root.position = new Vector3(center.x, center.y, 0f);
+            root.localScale = new Vector3(s, s, 1f);
+            var fade = new Color(1f, 1f, 1f, alpha);
 
-            tailOuter.transform.localPosition = new Vector3(x, y + 0.03f, 0f);
-            tailOuter.transform.localScale = new Vector3(0.62f, 0.62f, 1f) * (TailHeight / 0.1f);
-            tailOuter.color = line;
-            tailInner.transform.localPosition = new Vector3(x, y + 0.035f, 0f);
-            tailInner.transform.localScale = new Vector3(0.5f, 0.5f, 1f) * (TailHeight / 0.1f);
-            tailInner.color = fill;
+            body.size = size / Art.SlicedScale; body.transform.localScale = Vector3.one * Art.SlicedScale; body.color = fade;
+            // La colita sale del borde que mira al cliente y se desliza para seguir senalandolo
+            float tx = Mathf.Clamp(anchor.x - center.x, -size.x / 2f + 0.16f, size.x / 2f - 0.16f);
+            float ty = Mathf.Clamp(anchor.y - center.y, -size.y / 2f + 0.18f, size.y / 2f - 0.16f);
+            tail.transform.localPosition = side == Side.Right ? new Vector3(-size.x / 2f - 0.07f, ty, 0f)
+                : new Vector3(tx, (side == Side.Below ? 1f : -1f) * (size.y / 2f + 0.07f), 0f);
+            tail.transform.localRotation = Quaternion.Euler(0f, 0f, side == Side.Right ? -90f : 0f);
+            tail.transform.localScale = new Vector3(0.42f, side == Side.Below ? -0.42f : 0.42f, 1f);
+            tail.color = fade;
 
-            text.transform.localPosition = new Vector3(x, y + Pad, 0f);
-            icon.transform.localPosition = new Vector3(x, y + Pad + textSize.y + Gap + IconSize / 2f, 0f);
-            icon.transform.localScale = new Vector3(IconSize, IconSize, 1f);
+            float top = size.y / 2f - Pad, row = Mathf.Max(IconSlot, textSize.y);
+            icon.transform.localPosition = new Vector3(-size.x / 2f + Pad + IconSlot / 2f, top - row / 2f, 0f);
+            icon.color = fade;
+            text.transform.localPosition = new Vector3(size.x / 2f - Pad - textSize.x / 2f, top - row / 2f, 0f);
+            text.color = new Color(Ink.r, Ink.g, Ink.b, alpha);
+
+            const float k = 0.34f;                                                        // las barras son sprites grandes reducidos
+            float w = size.x - Pad * 2f, y = -size.y / 2f + Pad + BarHeight / 2f - 0.005f;
+            barBack.transform.localPosition = new Vector3(0f, y, 0f);
+            barBack.transform.localScale = new Vector3(k, k, 1f);
+            barBack.size = new Vector2(w, BarHeight + 0.03f) / k;
+            barBack.color = fade;
+            float fw = Mathf.Max(0.06f, (w - 0.05f) * ratio);
+            barFill.enabled = ratio > 0.01f;
+            barFill.transform.localPosition = new Vector3(-(w - 0.05f) / 2f + fw / 2f, y, 0f);
+            barFill.transform.localScale = new Vector3(k, k, 1f);
+            barFill.size = new Vector2(fw, BarHeight - 0.02f) / k;
+            var c = ratio > 0.5f ? new Color(0.36f, 0.76f, 0.3f) : ratio > Rules.GameRules.UrgentThreshold ? new Color(0.98f, 0.74f, 0.18f) : new Color(0.9f, 0.23f, 0.16f);
+            c.a = alpha;
+            barFill.color = c;
         }
     }
 }

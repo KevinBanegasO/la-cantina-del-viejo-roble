@@ -1,5 +1,12 @@
 # Cambios por versión
 
+## Sin publicar
+- **Personajes vivos:** el tabernero, los clientes y el gato ya no son una imagen quieta: caminan moviendo brazos y piernas, respiran, parpadean, se sientan, celebran, se impacientan y se enfadan.
+- **Salón nuevo:** fondo, velas, faroles y fuego en movimiento, partículas y una pelea que se ve como tal.
+- **Pedidos y barra superior:** tarjetas con icono, nombre y paciencia que no se tapan entre sí; reloj, oro, reputación y estrellas rediseñados.
+- **Ventanas y menú:** pergamino con marco de madera, letras nuevas, retratos y un menú con todos los personajes.
+- **Correcciones:** los botones táctiles cambian de idioma al momento y la selección ya no salta a «Cerrar» al comprar la primera fila del taller o del mercado.
+
 ## v0.2.0
 - **Inventario visible:** un hueco pequeño por cada mano sobre la cabeza del tabernero. Muestra un punto de color por ingrediente y, cuando el vaso ya es una receta, el icono de la bebida.
 - **Pistas de receta:** los ingredientes del pedido solo salen si activas «ver siempre los ingredientes» en Ajustes (antes salían siempre en las noches 1 a 3).

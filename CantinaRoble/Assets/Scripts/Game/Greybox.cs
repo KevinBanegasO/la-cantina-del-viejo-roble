@@ -12,7 +12,7 @@ namespace Cantina.Game
         static Sprite square, disc, soft;
         static Material unlit;
         static bool unlitSearched;
-        static Font font;
+        static Font font, titleFont;
 
         static Sprite Square()
         {
@@ -82,8 +82,54 @@ namespace Cantina.Game
 
         static Font DefaultFont()
         {
+            if (font == null) font = Resources.Load<Font>("Fonts/Inter-SemiBold");
             if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             return font;
+        }
+
+        /// <summary>Letra de titulos y avisos (Bangers); la de leer es Inter.</summary>
+        static Font TitleFont()
+        {
+            if (titleFont == null) titleFont = Resources.Load<Font>("Fonts/Bangers");
+            return titleFont != null ? titleFont : DefaultFont();
+        }
+
+        public static void UseTitleFont(TextMesh tm)
+        {
+            tm.font = TitleFont();
+            tm.GetComponent<MeshRenderer>().sharedMaterial = tm.font.material;
+        }
+
+        /// <summary>Ancho y alto del texto en unidades de mundo, medidos con la fuente (el TextMesh no los da hasta dibujarse).</summary>
+        public static Vector2 Measure(TextMesh tm)
+        {
+            var f = tm.font;
+            string s = tm.text ?? "";
+            f.RequestCharactersInTexture(s, tm.fontSize, FontStyle.Normal);
+            float scale = tm.characterSize * 0.1f, max = 0f, w = 0f;
+            int lines = 1;
+            foreach (char ch in s)
+            {
+                if (ch == '\n') { max = Mathf.Max(max, w); w = 0f; lines++; continue; }
+                if (f.GetCharacterInfo(ch, out var info, tm.fontSize, FontStyle.Normal)) w += info.advance;
+            }
+            return new Vector2(Mathf.Max(max, w) * scale, lines * tm.fontSize * 1.12f * tm.lineSpacing * scale);
+        }
+
+        /// <summary>Texto con contorno de tinta (copias desplazadas detras), como el trazo de los personajes. Devuelve las copias.</summary>
+        public static TextMesh[] Outline(TextMesh tm, Color ink, float width)
+        {
+            var copies = new TextMesh[8];
+            int order = tm.GetComponent<MeshRenderer>().sortingOrder;
+            for (int i = 0; i < copies.Length; i++)
+            {
+                float a = i * Mathf.PI / 4f;
+                var c = Label("Contorno", tm.transform, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * width, tm.text, ink, order - 1, tm.characterSize);
+                c.font = tm.font;
+                c.GetComponent<MeshRenderer>().sharedMaterial = tm.font.material;
+                copies[i] = c;
+            }
+            return copies;
         }
 
         static SpriteRenderer Make(string name, Transform parent, Sprite sprite, Vector2 localPos, Vector2 size, Color color, int order)
@@ -133,8 +179,14 @@ namespace Cantina.Game
         public static void Float(string text, Vector2 canvasPos, Color color)
         {
             Announcer.Say(text);
-            var tm = Label("Flotante", null, CanvasSpace.ToWorld(canvasPos.x, canvasPos.y), text, color, 100, 0.045f);
-            tm.gameObject.AddComponent<FloatingText>().Init(tm, color);
+            var tm = Label("Flotante", null, CanvasSpace.ToWorld(canvasPos.x, canvasPos.y), text, color, 100, 0.044f);
+            UseTitleFont(tm);
+            // Que no se salga del salon por los lados
+            float half = Measure(tm).x / 2f + 0.08f, side = CanvasSpace.Width / CanvasSpace.PixelsPerUnit / 2f;
+            var p = tm.transform.position;
+            p.x = half < side ? Mathf.Clamp(p.x, -side + half, side - half) : 0f;
+            tm.transform.position = p;
+            tm.gameObject.AddComponent<FloatingText>().Init(tm, color, Outline(tm, new Color(0.17f, 0.08f, 0.04f), 0.016f));
         }
     }
 
@@ -142,10 +194,11 @@ namespace Cantina.Game
     {
         const float Life = 1.3f;
         TextMesh tm;
-        Color color;
+        TextMesh[] outline;
+        Color color, ink;
         float t;
 
-        public void Init(TextMesh mesh, Color c) { tm = mesh; color = c; }
+        public void Init(TextMesh mesh, Color c, TextMesh[] copies) { tm = mesh; color = c; outline = copies; ink = copies.Length > 0 ? copies[0].color : Color.black; }
 
         void Update()
         {
@@ -154,6 +207,13 @@ namespace Cantina.Game
             var c = color;
             c.a = Mathf.Clamp01(1f - (t / Life - 0.4f) / 0.6f);
             tm.color = c;
+            var k = ink; k.a = c.a * c.a;                                  // el contorno se va antes para no ensuciar
+            foreach (var o in outline) o.color = k;
+            if (!GameSession.Settings.calm)
+            {
+                float s = t < 0.2f ? Mathf.Lerp(0.5f, 1.16f, t / 0.2f) : Mathf.Lerp(1.16f, 1f, (t - 0.2f) / 0.14f);   // entra con un bote
+                transform.localScale = new Vector3(s, s, 1f);
+            }
             if (t >= Life) Destroy(gameObject);
         }
     }

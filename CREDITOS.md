@@ -4,7 +4,9 @@
 
 ## Arte
 - Fondo del salón, mobiliario, botellas, tabernero, clientes y elementos de la interfaz (letrero, botones, fichas): imágenes generadas con ChatGPT a partir de las indicaciones del autor ([docs/ARTE.md](docs/ARTE.md)) y recortadas con una herramienta propia del editor (`SpriteSheetSlicer`).
-- Iconos de las mezclas y globos de pedido: dibujados por código dentro del juego.
+- Personajes articulados: piezas recortadas de esas mismas imágenes con `herramientas/arte/cortar.py` y animadas por código.
+- Fondos, globos de pedido, efectos y piezas de la interfaz del rediseño: dibujados por código (`herramientas/arte/arte.py`). Iconos de las mezclas: dibujados por código dentro del juego.
+- Letras: Bangers (Vernon Adams) e Inter (The Inter Project Authors), con licencia SIL Open Font License 1.1.
 
 ## Audio
 - Efectos, música de laúd y ambiente: sintetizados por código (`SoundSynth`); no hay archivos de audio de terceros.

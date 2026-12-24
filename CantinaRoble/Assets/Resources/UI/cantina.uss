@@ -1,9 +1,12 @@
-/* La Cantina del Viejo Roble - estilos de la interfaz (UI Toolkit). Paleta: madera oscura, oro y crema. */
+/* La Cantina del Viejo Roble - estilos de la interfaz (UI Toolkit).
+   Estilo de los personajes: contorno grueso de tinta, pergamino crema, madera y remates de oro.
+   Piezas en Resources/UI/Art (generadas por herramientas/arte/arte.py, al doble de su tamano).
+   Letras: Bangers para titulos, botones y cifras; Inter para leer. */
 
 .root {
     flex-grow: 1;
-    color: rgb(243, 227, 195);
-    font-size: 16px;
+    color: rgb(255, 244, 218);
+    font-size: 15px;
 }
 
 /* ---------- capas ---------- */
@@ -15,160 +18,195 @@
 .scrim {
     position: absolute;
     left: 0; right: 0; top: 0; bottom: 0;
-    background-color: rgba(10, 6, 4, 0.78);
+    background-color: rgba(34, 12, 20, 0.62);
     align-items: center;
     justify-content: center;
 }
 
 .panel {
-    background-image: resource("UI/Art/boton_pressed");
-    -unity-slice-left: 64; -unity-slice-right: 64; -unity-slice-top: 64; -unity-slice-bottom: 64;
-    -unity-slice-scale: 0.45px;
-    padding: 34px 40px 34px 40px;
+    background-image: resource("UI/Art/panel");
+    -unity-slice-left: 56; -unity-slice-right: 56; -unity-slice-top: 56; -unity-slice-bottom: 56;
+    -unity-slice-scale: 0.5px;
+    padding: 26px 38px 28px 38px;
+    margin-top: 22px;
     align-items: center;
     max-width: 940px;
+    color: rgb(43, 20, 11);
 }
 
 /* ---------- texto ---------- */
 .title {
-    font-size: 30px;
-    -unity-font-style: bold;
-    color: rgb(245, 185, 66);
+    -unity-font-definition: resource("Fonts/Bangers");
+    font-size: 29px;
+    letter-spacing: 1px;
+    color: rgb(255, 243, 208);
+    -unity-text-outline-width: 1.4px; -unity-text-outline-color: rgb(72, 14, 12);
     -unity-text-align: middle-center;
-    margin-bottom: 8px;
+    background-image: resource("UI/Art/cinta");
+    -unity-slice-left: 90; -unity-slice-right: 90; -unity-slice-top: 0; -unity-slice-bottom: 0;
+    -unity-slice-scale: 0.5px;
+    height: 60px;
+    min-width: 330px;
+    padding: 0 68px 14px 68px;
+    margin-top: -52px;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .subtitle {
     font-size: 16px;
     -unity-text-align: middle-center;
     white-space: normal;
-    margin-bottom: 8px;
-    max-width: 780px;
+    margin-bottom: 6px;
+    max-width: 760px;
 }
 
-.muted { color: rgb(228, 208, 168); }
+.muted { color: rgb(112, 72, 44); }
 .small { font-size: 13px; }
 .center { -unity-text-align: middle-center; }
 
+/* ---------- iconos ---------- */
+.ico-moneda { background-image: resource("UI/Art/moneda"); }
+.ico-corazon { background-image: resource("UI/Art/corazon"); }
+.ico-estrella { background-image: resource("UI/Art/estrella"); }
+.ico-reloj { background-image: resource("UI/Art/reloj"); }
+.ico-bell { background-image: resource("UI/Art/campana"); }
+.ico-pause { background-image: resource("UI/Art/ico_pausa"); }
+.ico-book { background-image: resource("UI/Art/ico_libro"); }
+.ico-workshop { background-image: resource("UI/Art/ico_taller"); }
+.ico-market { background-image: resource("UI/Art/ico_mercado"); }
+
+/* ---------- retratos ---------- */
+.portrait { width: 54px; height: 54px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.portrait.big { width: 82px; height: 82px; }
+.portrait.small { width: 38px; height: 38px; }
+.cast { flex-direction: row; align-items: center; justify-content: center; margin: 2px 0 6px 0; }
+.cast .portrait { margin: 0 2px; }
+
 /* ---------- botones ---------- */
 .btn {
+    -unity-font-definition: resource("Fonts/Bangers");
+    letter-spacing: 1px;
     background-image: resource("UI/Art/boton_normal");
     -unity-slice-left: 64; -unity-slice-right: 64; -unity-slice-top: 64; -unity-slice-bottom: 64;
     -unity-slice-scale: 0.3px;
-    color: rgb(255, 240, 210);
-    padding: 10px 26px;
+    color: rgb(255, 243, 208);
+    -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(43, 20, 11);
+    padding: 8px 24px;
     margin: 5px 6px;
-    font-size: 17px;
-    -unity-font-style: bold;
-    min-width: 200px;
+    font-size: 20px;
+    min-width: 180px;
+    min-height: 46px;               /* zonas tactiles: ningun boton por debajo de 44 px */
     -unity-text-align: middle-center;
     white-space: normal;
     transition-property: scale;
-    transition-duration: 0.12s;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out-back;
 }
 .btn:hover, .btn.selected {
     background-image: resource("UI/Art/boton_hover");
-    color: rgb(18, 9, 0);
+    color: rgb(255, 250, 230);
+    scale: 1.05 1.05;
 }
-.btn:active { background-image: resource("UI/Art/boton_pressed"); color: rgb(253, 233, 176); }
+.btn:active { background-image: resource("UI/Art/boton_pressed"); color: rgb(253, 233, 176); scale: 0.97 0.97; }
 .btn:disabled { opacity: 0.55; }
-.btn-small { min-width: 40px; padding: 4px 12px; margin: 2px 4px; }
-.btn-row { flex-direction: row; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
-
-/* ---------- fichas de noche (barriles de madera) ---------- */
-.token-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 880px; margin: 4px 0 8px 0; }
-.token-cell { align-items: center; width: 132px; margin: 2px 4px; }
-.token {
-    width: 104px; height: 104px;
-    margin: 0; padding: 0;
-    min-width: 0; min-height: 0;
-    background-image: none;
-    -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0;
-    -unity-background-scale-mode: scale-to-fit;
-    align-items: center;
-    justify-content: center;
-    transition-property: scale;
-    transition-duration: 0.12s;
-}
-.token:hover, .token.selected { background-image: none; scale: 1.1 1.1; }
-.token:active { background-image: none; scale: 0.96 0.96; }
-.token:disabled { opacity: 1; }
-.token.no-art { background-color: rgb(120, 78, 36); border-radius: 52px; border-color: rgb(200, 146, 58); border-width: 3px; }
-.token-num { font-size: 34px; -unity-font-style: bold; color: rgb(255, 240, 210); -unity-text-outline-width: 1.5px; -unity-text-outline-color: rgb(43, 24, 10); }
-.token-name { font-size: 13px; white-space: normal; -unity-text-align: middle-center; }
+.btn.play { font-size: 28px; min-width: 250px; min-height: 54px; padding: 4px 24px; }
+.bare .btn-row { margin-top: 0; }
+.bare .btn { margin: 3px 5px; }
+.bare .btn-row .btn { min-width: 160px; }
+.bare .stat-row { margin: 2px 0 3px 0; }
+.bare .stat { padding: 3px 16px 3px 10px; }
+.btn-row { flex-direction: row; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
 
 /* ---------- menu principal ---------- */
-.menu-bg {
-    background-image: resource("UI/Art/fondo_menu");
-    -unity-background-scale-mode: scale-and-crop;
-    background-color: rgb(29, 18, 11);
-}
-.panel.bare { background-image: none; padding: 6px 10px; }
+.menu-bg { background-color: rgba(0, 0, 0, 0); justify-content: flex-start; }
+.panel.bare { background-image: none; padding: 0 10px; margin-top: 4px; color: rgb(255, 244, 218); }
 .sign {
-    width: 432px; height: 200px;
+    width: 398px; height: 184px;
     background-image: resource("UI/Art/letrero");
     -unity-background-scale-mode: scale-to-fit;
     align-items: center; justify-content: center;
-    padding: 62px 44px 26px 44px;      /* la tabla ocupa la parte baja; el arco y las cadenas quedan arriba */
+    padding: 58px 40px 18px 40px;      /* la tabla ocupa la parte baja; el arco y las cadenas quedan arriba */
 }
 .sign-title {
-    font-size: 23px; -unity-font-style: bold;
-    color: rgb(255, 225, 150);
+    -unity-font-definition: resource("Fonts/Bangers");
+    font-size: 39px;
+    letter-spacing: 1px;
+    color: rgb(255, 220, 122);
     -unity-text-align: middle-center; white-space: normal;
-    max-width: 340px;
-    -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(43, 24, 10);
+    max-width: 292px;
+    -unity-text-outline-width: 1.8px; -unity-text-outline-color: rgb(43, 20, 11);
 }
-.menu-sub, .menu-keys, .token-name {
-    background-color: rgba(20, 10, 4, 0.72);
-    color: rgb(255, 240, 210);
-    padding: 3px 12px;
-    border-radius: 10px;
+.menu-sub, .menu-keys {
+    background-color: rgba(43, 20, 11, 0.82);
+    color: rgb(255, 244, 218);
+    padding: 4px 16px;
+    border-radius: 13px;
+    margin: 2px 0 0 0;
 }
-.token-name { padding: 2px 8px; margin-top: 4px; }
 
 /* ---------- estrellas ---------- */
-.stars { flex-direction: row; justify-content: center; margin: 3px 0; }
+.stars { flex-direction: row; justify-content: center; align-items: center; margin: 0 0 4px 0; }
 .pip {
-    width: 14px; height: 14px;
-    margin: 0 3px;
-    border-radius: 3px;
-    background-color: rgb(70, 56, 44);
-    rotate: 45deg;
+    width: 50px; height: 50px;
+    margin: 0 4px;
+    background-image: resource("UI/Art/estrella_no");
+    -unity-background-scale-mode: scale-to-fit;
+    scale: 0 0; rotate: -120deg;
+    transition-property: scale, rotate;
+    transition-duration: 0.4s;
+    transition-timing-function: ease-out-back;
 }
-.pip.on { background-color: rgb(250, 204, 21); }
+.pip.mid { width: 62px; height: 62px; }
+.pip.in { scale: 1 1; rotate: 0deg; }
+.pip.on { background-image: resource("UI/Art/estrella"); }
 
 /* ---------- estadisticas ---------- */
-.stat-row { flex-direction: row; justify-content: center; margin: 8px 0; }
+.stat-row { flex-direction: row; justify-content: center; margin: 6px 0; flex-wrap: wrap; }
+.stat, .arrival, .recipe, .card, .setting-btn, .setting-slider {
+    background-image: resource("UI/Art/tarjeta");
+    -unity-slice-left: 30; -unity-slice-right: 30; -unity-slice-top: 30; -unity-slice-bottom: 30;
+    -unity-slice-scale: 0.45px;
+    color: rgb(43, 20, 11);
+}
 .stat {
-    background-color: rgb(30, 20, 14);
-    border-radius: 8px;
-    padding: 8px 18px;
-    margin: 0 8px;
+    flex-direction: row;
     align-items: center;
+    padding: 6px 18px 6px 12px;
+    margin: 2px 6px;
     min-width: 150px;
 }
-.stat-label { font-size: 12px; color: rgb(180, 160, 130); }
-.stat-value { font-size: 22px; -unity-font-style: bold; color: rgb(245, 185, 66); }
+.stat-icon { width: 34px; height: 34px; margin-right: 8px; -unity-background-scale-mode: scale-to-fit; }
+.stat-label { font-size: 12px; color: rgb(112, 72, 44); }
+.stat-value { -unity-font-definition: resource("Fonts/Bangers"); letter-spacing: 1px; font-size: 24px; color: rgb(158, 38, 30); margin-top: -2px; }
 
-.news { align-items: flex-start; margin: 6px 0; max-width: 780px; }
-.news-line { margin: 2px 0; white-space: normal; }
+.news { align-items: center; margin: 4px 0; max-width: 760px; }
+.news-line { margin: 2px 0; white-space: normal; -unity-text-align: middle-center; }
+.arrival { flex-direction: row; align-items: center; padding: 6px 20px 6px 10px; margin: 4px 0; max-width: 700px; }
+.arrival-text { flex-shrink: 1; white-space: normal; font-size: 16px; margin-left: 12px; }
 
 /* ---------- mejoras ---------- */
-.card-row { flex-direction: row; justify-content: center; margin: 10px 0; }
+.card-row { flex-direction: row; justify-content: center; margin: 6px 0; }
 .card {
-    width: 220px;
-    min-height: 220px;
+    width: 216px;
+    min-height: 200px;
     margin: 0 8px;
-    padding: 26px 28px;
+    padding: 12px 18px 14px 18px;
     align-items: center;
     justify-content: flex-start;
-    min-width: 0;
+    transition-property: scale;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out-back;
 }
-.card-key { font-size: 13px; color: rgb(255, 240, 210); margin-bottom: 4px; }
-.card-title { font-size: 20px; -unity-font-style: bold; color: rgb(255, 225, 150); white-space: normal; -unity-text-align: middle-center; margin-bottom: 8px; }
+.card:hover, .card.selected { -unity-background-image-tint-color: rgb(255, 222, 130); scale: 1.05 1.05; }
+.card:disabled { opacity: 0.55; }
+.card-key { font-size: 13px; color: rgb(112, 72, 44); margin-bottom: 2px; }
+.card-title { -unity-font-definition: resource("Fonts/Bangers"); letter-spacing: 1px; font-size: 23px; color: rgb(158, 38, 30); white-space: normal; -unity-text-align: middle-center; margin-bottom: 6px; }
 .card-desc { font-size: 14px; white-space: normal; -unity-text-align: middle-center; flex-grow: 1; }
 .badge {
-    background-color: rgb(30, 20, 14);
+    background-color: rgb(75, 38, 20);
+    color: rgb(255, 236, 190);
     border-radius: 10px;
     padding: 2px 12px;
     font-size: 12px;
@@ -176,39 +214,37 @@
 }
 
 /* ---------- tienda y taller ---------- */
-.card-price { font-size: 20px; -unity-font-style: bold; color: rgb(245, 185, 66); margin-top: 6px; }
-.section { font-size: 20px; -unity-font-style: bold; color: rgb(255, 225, 150); margin: 10px 0 2px 0; -unity-text-align: middle-center; }
-.wallet { color: rgb(245, 185, 66); -unity-font-style: bold; }
-.btn.poor { opacity: 0.55; }
-.setting-btn.stat-line { width: 96%; margin: 4px 2%; }
-.market-row { flex-direction: row; align-items: center; justify-content: flex-start; padding: 4px 22px; }
-.market-text { flex-grow: 1; flex-shrink: 1; white-space: normal; -unity-text-align: middle-left; font-size: 15px; }
-.recipe-icon { width: 44px; height: 44px; min-width: 44px; flex-shrink: 0; margin-right: 10px; }
-.hc .card-price, .hc .section, .hc .wallet { color: rgb(255, 255, 0); }
+.card-price { -unity-font-definition: resource("Fonts/Bangers"); letter-spacing: 1px; font-size: 25px; color: rgb(140, 78, 8); margin-top: 4px; }
+.section { -unity-font-definition: resource("Fonts/Bangers"); letter-spacing: 1px; font-size: 22px; color: rgb(158, 38, 30); margin: 6px 0 2px 0; -unity-text-align: middle-center; }
+.wallet { color: rgb(128, 70, 6); }
+.setting-btn.poor, .card.poor { background-image: resource("UI/Art/tarjeta_oscura"); color: rgb(92, 58, 34); }
+.poor .recipe-icon { opacity: 0.6; }
+.poor .card-title, .poor .card-price { color: rgb(112, 60, 40); }
+.setting-btn.stat-line { width: 96%; margin: 3px 2%; }
+.setting-btn.market-row { flex-direction: row; align-items: center; justify-content: flex-start; padding: 4px 16px; }
+.market-text { flex-grow: 1; flex-shrink: 1; white-space: normal; -unity-text-align: middle-left; font-size: 14px; }
+.recipe-icon { width: 46px; height: 46px; min-width: 46px; flex-shrink: 0; margin-right: 8px; }
 
 /* ---------- recetario ---------- */
 .recipes { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 100%; }
 .recipe {
     width: 48%;
-    height: 54px;
-    margin: 4px;
-    padding: 4px 10px;
-    background-color: rgb(30, 20, 14);
-    border-radius: 8px;
+    height: 58px;
+    margin: 3px 4px;
+    padding: 4px 14px;
     flex-direction: row;
     align-items: center;
 }
-.recipe.locked { opacity: 0.45; }
-.recipe-name { flex-grow: 1; font-size: 15px; -unity-font-style: bold; white-space: normal; }
-.recipe-price { font-size: 15px; color: rgb(250, 204, 21); margin-left: 8px; }
+.recipe.locked { background-image: resource("UI/Art/tarjeta_oscura"); color: rgb(92, 58, 34); }
+.recipe-name { flex-grow: 1; flex-shrink: 1; font-size: 14px; white-space: normal; }
+.recipe-price { -unity-font-definition: resource("Fonts/Bangers"); letter-spacing: 1px; font-size: 21px; color: rgb(140, 78, 8); margin-left: 8px; }
 .chips { flex-direction: row; align-items: center; margin-right: 10px; }
 .bottle-chip {
-    width: 30px; height: 44px;
+    width: 28px; height: 42px;
     margin: 0 2px;
     -unity-background-scale-mode: scale-to-fit;
     color: rgb(255, 255, 255);
     font-size: 12px;
-    -unity-font-style: bold;
     -unity-text-align: lower-center;
     -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgb(0, 0, 0);
@@ -217,186 +253,244 @@
     width: 28px; height: 28px;
     margin: 0 2px;
     border-radius: 14px;
-    color: rgb(20, 12, 8);
+    border-width: 2px; border-color: rgb(43, 20, 11);
+    color: rgb(255, 240, 210);
     font-size: 12px;
-    -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
 
 /* ---------- ajustes ---------- */
 .panel.wide { width: 860px; max-width: 94%; }
 .settings-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 100%; margin-bottom: 6px; }
-.setting-btn { width: 48%; margin: 3px 1%; min-width: 0; font-size: 15px; }
-
-/* barras de volumen: misma madera y altura que los botones; zona grande para el dedo */
-.setting-btn, .setting-slider { height: 62px; min-height: 62px; flex-shrink: 0; }
-.setting-btn { padding: 4px 22px; }
-.setting-slider {
-    width: 48%; margin: 3px 1%;
-    padding: 6px 24px 6px 24px;
-    background-image: resource("UI/Art/boton_normal");
-    -unity-slice-left: 64; -unity-slice-right: 64; -unity-slice-top: 64; -unity-slice-bottom: 64;
-    -unity-slice-scale: 0.3px;
-    justify-content: center;
-}
-.setting-slider.selected, .setting-slider:hover { background-image: resource("UI/Art/boton_hover"); }
-.setting-slider.selected .slider-label, .setting-slider:hover .slider-label { color: rgb(18, 9, 0); }
-.slider-label { font-size: 15px; -unity-font-style: bold; color: rgb(255, 244, 214); -unity-text-align: middle-center; margin-bottom: 3px; }
+.setting-btn, .setting-slider { height: 53px; min-height: 53px; flex-shrink: 0; width: 48%; margin: 3px 1%; min-width: 0; font-size: 15px; }
+.setting-btn { padding: 4px 18px; -unity-text-align: middle-center; white-space: normal; }
+.setting-btn:hover, .setting-btn.selected, .setting-slider:hover, .setting-slider.selected { -unity-background-image-tint-color: rgb(255, 214, 112); }
+.setting-btn:active { -unity-background-image-tint-color: rgb(236, 180, 80); }
+.setting-btn:disabled { opacity: 0.6; }
+.setting-slider { padding: 4px 18px; justify-content: center; }
+.slider-label { font-size: 14px; -unity-text-align: middle-center; margin-bottom: 1px; }
 .slider-track {
-    height: 22px; margin: 0 14px;
-    background-color: rgb(40, 24, 12);
-    border-top-left-radius: 11px; border-top-right-radius: 11px; border-bottom-left-radius: 11px; border-bottom-right-radius: 11px;
+    height: 18px; margin: 0 14px;
+    background-color: rgb(58, 29, 18);
+    border-width: 2px; border-color: rgb(43, 20, 11);
+    border-radius: 9px;
 }
 .slider-fill {
     position: absolute; left: 0; top: 0; bottom: 0; width: 70%;
-    background-color: rgb(250, 204, 21);
-    border-top-left-radius: 11px; border-bottom-left-radius: 11px;
+    background-color: rgb(246, 176, 46);
+    border-top-left-radius: 7px; border-bottom-left-radius: 7px;
 }
 .slider-thumb {
-    position: absolute; top: -4px; width: 30px; height: 30px; left: 70%;
+    position: absolute; top: -8px; width: 30px; height: 30px; left: 70%;
     translate: -50% 0;
-    background-color: rgb(255, 255, 255);
-    border-color: rgb(60, 38, 18); border-width: 3px;
-    border-top-left-radius: 15px; border-top-right-radius: 15px; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px;
+    background-image: resource("UI/Art/moneda");
+    -unity-background-scale-mode: scale-to-fit;
 }
-.hc .setting-slider { -unity-background-image-tint-color: rgb(70, 56, 46); background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 3px; }
-.hc .slider-label { color: rgb(255, 255, 255); }
-.hc .setting-slider.selected, .hc .setting-slider:hover { -unity-background-image-tint-color: rgb(120, 104, 0); border-color: rgb(255, 255, 0); }
-.hc .setting-slider.selected .slider-label, .hc .setting-slider:hover .slider-label { color: rgb(255, 255, 255); }
-.hc .slider-track { background-color: rgb(60, 60, 60); }
-.hc .slider-fill { background-color: rgb(255, 255, 0); }
 
-/* ---------- seleccion con teclado o mando ---------- */
-.btn.selected .card-title, .btn.selected .card-key, .btn.selected .badge, .btn.selected .card-desc { color: rgb(18, 9, 0); }
-
-/* ---------- HUD ---------- */
+/* ---------- barra superior ---------- */
 .hud {
     position: absolute;
     left: 0; right: 0; top: 0;
+    height: 48px;
     flex-direction: row;
     align-items: center;
-    padding: 6px 12px;
-    background-color: rgba(10, 6, 4, 0.72);
+    padding: 0 10px 8px 14px;
 }
-.hud-night { font-size: 16px; -unity-font-style: bold; flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.hud-clock { font-size: 22px; -unity-font-style: bold; margin: 0 16px; min-width: 70px; -unity-text-align: middle-center; }
-.hud-clock.warn { color: rgb(239, 68, 68); }
-.hud-block { margin: 0 6px; width: 150px; flex-shrink: 0; }
-.hud-label { font-size: 13px; }
-.bar { height: 12px; background-color: rgb(30, 20, 14); border-radius: 6px; margin-top: 2px; }
-.bar-fill { height: 12px; border-radius: 6px; background-color: rgb(250, 204, 21); }
-.bar-fill.rep { background-color: rgb(74, 222, 128); }
-.bar-fill.rep.low { background-color: rgb(239, 68, 68); }
-.tick { position: absolute; top: -2px; width: 2px; height: 16px; background-color: rgb(255, 255, 255); opacity: 0.8; }
-.tick-label { position: absolute; top: 16px; font-size: 10px; color: rgb(180, 160, 130); }
-.hud-bell { font-size: 14px; color: rgb(250, 204, 21); margin-left: 8px; }
+.hud-back {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    background-image: resource("UI/Art/hud");
+    -unity-slice-left: 4; -unity-slice-right: 4; -unity-slice-top: 0; -unity-slice-bottom: 0;
+}
+.hud-night {
+    -unity-font-definition: resource("Fonts/Bangers"); letter-spacing: 1px;
+    font-size: 20px;
+    white-space: nowrap; text-overflow: ellipsis;
+    color: rgb(255, 226, 150);
+    -unity-text-outline-width: 1.2px; -unity-text-outline-color: rgb(43, 20, 11);
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; overflow: hidden;
+}
+.hud-clockface {
+    width: 66px; height: 66px;
+    margin: 0 18px -24px 12px;
+    background-image: resource("UI/Art/reloj");
+    -unity-background-scale-mode: scale-to-fit;
+    align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.hud-clock {
+    -unity-font-definition: resource("Fonts/Bangers");
+    font-size: 21px; color: rgb(43, 20, 11);
+    -unity-text-align: middle-center; white-space: normal; max-width: 52px;
+}
+.hud-clock.warn { color: rgb(205, 34, 24); font-size: 25px; }
+.hud-block { margin: 0 14px 0 18px; width: 176px; height: 34px; flex-shrink: 0; justify-content: center; }
+.bar {
+    height: 24px;
+    background-image: resource("UI/Art/barra");
+    -unity-slice-left: 26; -unity-slice-right: 26; -unity-slice-top: 0; -unity-slice-bottom: 0;
+    -unity-slice-scale: 0.45px;
+}
+.bar-clip { position: absolute; left: 3px; right: 3px; top: 3px; bottom: 3px; overflow: hidden; border-radius: 9px; }
+.bar-fill {
+    height: 100%;
+    background-image: resource("UI/Art/relleno_oro");
+    -unity-slice-left: 18; -unity-slice-right: 18; -unity-slice-top: 0; -unity-slice-bottom: 0;
+    -unity-slice-scale: 0.45px;
+    transition-property: width; transition-duration: 0.35s;
+}
+.bar-fill.rep { background-image: resource("UI/Art/relleno_vida"); }
+.bar-fill.rep.low { background-image: resource("UI/Art/relleno_mal"); }
+.bar-icon { position: absolute; left: -18px; top: 0; width: 36px; height: 36px; -unity-background-scale-mode: scale-to-fit; }
+.bar-star { position: absolute; top: 11px; width: 20px; height: 20px; translate: -50% 0; background-image: resource("UI/Art/estrella_no"); -unity-background-scale-mode: scale-to-fit; }
+.bar-star.on { background-image: resource("UI/Art/estrella"); }
+.hud-label {
+    position: absolute; left: 20px; right: 4px; top: 0; bottom: 0;
+    -unity-text-align: middle-left;
+    -unity-font-definition: resource("Fonts/Bangers"); letter-spacing: 1px;
+    font-size: 16px;
+    color: rgb(255, 250, 235);
+    -unity-text-outline-width: 1.2px; -unity-text-outline-color: rgb(43, 20, 11);
+    white-space: nowrap;
+}
+.tick, .tick-label { display: none; }
+.hud-bellbox { flex-direction: row; align-items: center; margin-left: 2px; flex-shrink: 0; }
+.bell-icon { width: 30px; height: 30px; -unity-background-scale-mode: scale-to-fit; }
+.hud-bell { font-size: 13px; color: rgb(255, 226, 150); margin-left: 3px; }
 
+/* avisos de pedidos a punto de perderse: cara del cliente, trago y sitio */
 .urgent {
     position: absolute;
-    right: 10px;
-    top: 58px;
-    align-items: flex-end;
+    left: 158px; width: 330px;
+    top: 50px;
+    flex-direction: row; flex-wrap: wrap;
 }
 .urgent-chip {
-    background-color: rgba(185, 28, 28, 0.88);
-    border-radius: 8px;
-    padding: 3px 10px;
-    margin-bottom: 4px;
-    font-size: 13px;
-    -unity-font-style: bold;
+    flex-direction: row; align-items: center;
+    background-image: resource("UI/Art/urgente");
+    -unity-slice-left: 30; -unity-slice-right: 30; -unity-slice-top: 30; -unity-slice-bottom: 30;
+    -unity-slice-scale: 0.42px;
+    height: 34px;
+    padding: 0 10px 0 32px;
+    margin: 3px 0 3px 10px;
 }
+.urgent-chip .portrait { position: absolute; left: -7px; top: -4px; }
+.urgent-drink { width: 27px; height: 27px; -unity-background-scale-mode: scale-to-fit; }
+.urgent-place { -unity-font-definition: resource("Fonts/Bangers"); letter-spacing: 1px; font-size: 16px; color: rgb(255, 246, 226); }
+.urgent-text { display: none; }
 
 .hint {
     position: absolute;
-    left: 0; right: 0; bottom: 4px;
+    left: 0; right: 0; bottom: 0;
+    padding: 2px 6px;
     -unity-text-align: middle-center;
-    font-size: 13px;
-    color: rgb(220, 205, 175);
+    font-size: 11px;
+    color: rgb(255, 240, 212);
+    background-color: rgba(43, 20, 11, 0.86);
 }
 
 .caption {
     position: absolute;
-    left: 0; right: 0; bottom: 26px;
+    left: 0; right: 0; bottom: 24px;
     -unity-text-align: middle-center;
     font-size: 17px;
-    -unity-font-style: bold;
-    color: rgb(250, 204, 21);
+    color: rgb(255, 214, 92);
+    -unity-text-outline-width: 1.4px; -unity-text-outline-color: rgb(43, 20, 11);
 }
 
-/* ---------- reducir movimiento: sin transiciones ---------- */
-.calm .btn { transition-duration: 0s; }
-
-/* ---------- alto contraste ---------- */
-.hc .scrim { background-color: rgba(0, 0, 0, 0.94); }
-.hc .panel { -unity-background-image-tint-color: rgb(52, 42, 34); background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 4px; }
-.hc .panel.bare { border-width: 0; background-color: transparent; }
-.hc .menu-bg { -unity-background-image-tint-color: rgb(80, 80, 80); }
-.hc .sign { -unity-background-image-tint-color: rgb(120, 100, 84); }
-.hc .sign-title { color: rgb(255, 255, 0); -unity-text-outline-width: 2px; -unity-text-outline-color: rgb(0, 0, 0); }
-.hc .title { color: rgb(255, 255, 0); }
-.hc .muted, .hc .stat-label, .hc .tick-label { color: rgb(255, 255, 255); }
-.hc .btn { -unity-background-image-tint-color: rgb(70, 56, 46); background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 3px; color: rgb(255, 255, 255); }
-.hc .btn:hover { -unity-background-image-tint-color: rgb(110, 92, 76); color: rgb(255, 255, 255); }
-.hc .token { -unity-background-image-tint-color: rgb(255, 255, 255); background-color: rgb(0, 0, 0); border-radius: 52px; border-color: rgb(255, 255, 255); border-width: 3px; }
-.hc .token:hover, .hc .token.selected { border-color: rgb(255, 255, 0); }
-.hc .btn:disabled { color: rgb(150, 150, 150); border-color: rgb(150, 150, 150); }
-.hc .btn.selected { -unity-background-image-tint-color: rgb(255, 232, 40); color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); }
-.hc .btn.selected .card-title, .hc .btn.selected .card-key, .hc .btn.selected .badge { color: rgb(0, 0, 0); }
-.hc .stat, .hc .recipe, .hc .badge { background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 2px; }
-.hc .stat-value, .hc .recipe-price, .hc .hud-bell, .hc .card-title { color: rgb(255, 255, 0); }
-.hc .hud { background-color: rgb(0, 0, 0); }
-.hc .bar { background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 2px; }
-.hc .bar-fill { background-color: rgb(255, 255, 0); }
-.hc .bar-fill.rep { background-color: rgb(0, 255, 0); }
-.hc .bar-fill.rep.low { background-color: rgb(255, 0, 0); }
-.hc .urgent-chip { background-color: rgb(255, 255, 0); color: rgb(0, 0, 0); }
-.hc .pip { background-color: rgb(90, 90, 90); }
-.hc .pip.on { background-color: rgb(255, 255, 0); }
-.hc .chip { border-color: rgb(255, 255, 255); border-width: 2px; }
-.hc .hint, .hc .caption { color: rgb(255, 255, 255); }
-
-/* zonas tactiles: ningun boton por debajo de 44 px */
-.btn { min-height: 44px; }
-
-
-/* ---------- ventanas de tamano fijo con recuadro desplazable (ajustes, recetario) ---------- */
-.panel.fixed { height: 92%; width: 860px; max-width: 94%; }
+/* ---------- ventanas de tamano fijo con recuadro desplazable (ajustes, recetario, tienda) ---------- */
+.panel.fixed { height: 88%; width: 860px; max-width: 94%; }
 .scroll-box {
     flex-grow: 1; flex-shrink: 1; flex-basis: 0;
     min-height: 0;
     width: 100%;
-    margin: 4px 0 8px 0;
-    padding: 6px 14px 6px 6px;
-    background-color: rgba(20, 10, 4, 0.38);
+    margin: 2px 0 6px 0;
+    padding: 6px 16px 6px 6px;
+    background-color: rgba(122, 69, 38, 0.2);
     border-radius: 12px;
 }
 .scroll-area { flex-grow: 1; width: 100%; }
 .scroll-track {
-    position: absolute; right: 4px; top: 8px; bottom: 8px; width: 6px;
-    background-color: rgba(0, 0, 0, 0.35);
-    border-radius: 3px;
+    position: absolute; right: 4px; top: 8px; bottom: 8px; width: 8px;
+    background-color: rgba(43, 20, 11, 0.3);
+    border-radius: 4px;
 }
 .scroll-thumb {
     position: absolute; left: 0; right: 0; top: 0; height: 40px;
-    background-color: rgb(200, 146, 58);
-    border-radius: 3px;
+    background-color: rgb(201, 121, 47);
+    border-width: 1px; border-color: rgb(43, 20, 11);
+    border-radius: 4px;
 }
-.hc .scroll-box { background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 2px; }
-.hc .scroll-thumb { background-color: rgb(255, 255, 0); }
 
 /* ---------- toque en el salon y botones en pantalla ---------- */
 .tap-zone { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
-.t-btn {
-    position: absolute;
-    align-items: center; justify-content: center;
-    background-color: rgba(43, 29, 20, 0.8);
-    border-color: rgb(200, 146, 58); border-width: 3px;
+.t-btn { align-items: center; justify-content: center; }
+.t-hud {
+    height: 36px; width: 44px; flex-shrink: 0; margin-left: 4px;
+    background-image: resource("UI/Art/placa");
+    -unity-slice-left: 26; -unity-slice-right: 26; -unity-slice-top: 26; -unity-slice-bottom: 26;
+    -unity-slice-scale: 0.45px;
 }
-.t-btn.down { background-color: rgba(230, 170, 70, 0.95); scale: 0.94 0.94; }
-.t-btn.down .t-label { color: rgb(18, 9, 0); }
-.t-label { color: rgb(255, 240, 210); -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; }
-.t-hud { position: relative; height: 34px; min-width: 0; flex-shrink: 0; padding: 0 8px; margin-left: 5px; border-radius: 10px; border-width: 2px; }
-.t-hud .t-label { font-size: 14px; }
-.hc .t-btn { background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); }
+.t-btn.down { background-image: resource("UI/Art/placa_on"); scale: 0.94 0.94; }
+.t-icon { width: 25px; height: 25px; -unity-background-scale-mode: scale-to-fit; }
+.t-label { display: none; }
+
+/* ---------- reducir movimiento: sin transiciones ---------- */
+.calm .btn, .calm .card, .calm .pip, .calm .bar-fill { transition-duration: 0s; }
+.calm .btn:hover, .calm .btn.selected, .calm .card:hover, .calm .card.selected { scale: 1 1; }
+
+/* ---------- alto contraste: negro, blanco y amarillo, sin texturas ---------- */
+.hc .scrim { background-color: rgba(0, 0, 0, 0.94); }
+.hc .menu-bg { background-color: rgba(0, 0, 0, 0.35); }
+.hc .panel { background-image: none; background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 4px; color: rgb(255, 255, 255); }
+.hc .panel.bare { border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.hc .sign { -unity-background-image-tint-color: rgb(120, 100, 84); }
+.hc .sign-title { color: rgb(255, 255, 0); -unity-text-outline-width: 2px; -unity-text-outline-color: rgb(0, 0, 0); }
+.hc .menu-sub, .hc .menu-keys { background-color: rgb(0, 0, 0); color: rgb(255, 255, 255); }
+.hc .title { background-image: none; background-color: rgb(0, 0, 0); color: rgb(255, 255, 0); margin-top: 0; padding: 0 20px; height: 46px; }
+.hc .muted, .hc .stat-label, .hc .card-key, .hc .slider-label { color: rgb(255, 255, 255); }
+.hc .btn, .hc .card, .hc .setting-btn, .hc .setting-slider {
+    background-image: none; background-color: rgb(0, 0, 0);
+    border-color: rgb(255, 255, 255); border-width: 3px; border-radius: 8px;
+    color: rgb(255, 255, 255);
+}
+.hc .btn:hover, .hc .btn.selected, .hc .card:hover, .hc .card.selected, .hc .setting-btn:hover, .hc .setting-btn.selected {
+    background-color: rgb(255, 255, 0); color: rgb(0, 0, 0); border-color: rgb(255, 255, 255);
+}
+.hc .btn { -unity-text-outline-width: 0; }
+.hc .btn:disabled, .hc .card:disabled, .hc .setting-btn:disabled { color: rgb(170, 170, 170); border-color: rgb(170, 170, 170); }
+.hc .setting-slider:hover, .hc .setting-slider.selected { border-color: rgb(255, 255, 0); }
+.hc .slider-track { background-color: rgb(60, 60, 60); border-color: rgb(255, 255, 255); }
+.hc .slider-fill { background-color: rgb(255, 255, 0); }
+.hc .card.selected .card-title, .hc .card.selected .card-key, .hc .card.selected .card-desc, .hc .card.selected .card-price,
+.hc .card:hover .card-title, .hc .card:hover .card-key, .hc .card:hover .card-desc, .hc .card:hover .card-price { color: rgb(0, 0, 0); }
+.hc .setting-btn.poor, .hc .card.poor { color: rgb(190, 190, 190); border-color: rgb(150, 150, 150); }
+.hc .hud-label { font-size: 17px; }
+.hc .stat, .hc .recipe, .hc .recipe.locked, .hc .arrival, .hc .badge { background-image: none; background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 2px; border-radius: 8px; color: rgb(255, 255, 255); }
+.hc .stat-value, .hc .recipe-price, .hc .hud-bell, .hc .card-title, .hc .card-price, .hc .section, .hc .wallet { color: rgb(255, 255, 0); }
+.hc .hud { height: 54px; padding-bottom: 4px; }
+.hc .hud-back { background-image: none; background-color: rgb(0, 0, 0); }
+.hc .hud-night { color: rgb(255, 255, 255); }
+.hc .hud-clockface { background-image: none; margin-bottom: 0; }
+.hc .hud-clock { color: rgb(255, 255, 255); font-size: 24px; max-width: 80px; }
+.hc .hud-clock.warn { color: rgb(255, 120, 120); }
+.hc .bar { background-image: none; background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 2px; border-radius: 6px; }
+.hc .bar-fill { background-image: none; background-color: rgb(120, 110, 0); }
+.hc .bar-fill.rep { background-color: rgb(0, 120, 0); }
+.hc .bar-fill.rep.low { background-color: rgb(190, 0, 0); }
+.hc .bar-star { display: none; }
+.hc .tick { display: flex; position: absolute; top: -2px; width: 2px; height: 26px; background-color: rgb(255, 255, 255); }
+.hc .tick-label { display: flex; position: absolute; top: 22px; font-size: 10px; color: rgb(255, 255, 255); }
+.hc .urgent-chip { background-image: none; background-color: rgb(255, 255, 0); border-radius: 6px; padding: 0 10px; }
+.hc .urgent-chip .portrait, .hc .urgent-drink, .hc .urgent-place { display: none; }
+.hc .urgent-text { display: flex; color: rgb(0, 0, 0); font-size: 13px; }
+.hc .pip { -unity-background-image-tint-color: rgb(110, 110, 110); }
+.hc .pip.on { -unity-background-image-tint-color: rgb(255, 255, 255); }
+.hc .chip { border-color: rgb(255, 255, 255); }
+.hc .hint, .hc .caption { color: rgb(255, 255, 255); }
+.hc .scroll-box { background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 2px; }
+.hc .scroll-thumb { background-color: rgb(255, 255, 0); }
+.hc .t-hud { width: auto; padding: 0 8px; background-image: none; background-color: rgb(0, 0, 0); border-color: rgb(255, 255, 255); border-width: 2px; border-radius: 8px; }
+.hc .t-icon { display: none; }
+.hc .t-label { display: flex; color: rgb(255, 255, 255); font-size: 13px; white-space: nowrap; }
 .hc .t-btn.down { background-color: rgb(255, 255, 0); }
-.calm .t-btn { transition-duration: 0s; }
+.hc .t-btn.down .t-label { color: rgb(0, 0, 0); }

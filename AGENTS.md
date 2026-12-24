@@ -18,6 +18,7 @@ AGENTS.md / CLAUDE.md esta guía
 web/                  juego original en JavaScript (referencia de reglas); ver web/README.md y web/docs/
 CantinaRoble/         proyecto Unity 6000.6.4f1, URP 2D
 recursos-originales/  HTML y arte de partida, solo como referencia
+herramientas/arte/    generadores en Python de los esqueletos y del arte de Unity; ver su LEEME.md
 .github/workflows/    publicación de web/ en GitHub Pages
 ```
 
@@ -42,7 +43,7 @@ npm run export-data      # regenera web/export/*.json
 npm run sync-unity       # copia los datos a Unity (Assets/Resources/Data)
 ```
 
-Pruebas de Unity: *Window → General → Test Runner → EditMode → Run All*. Estado de referencia: 96/96 en verde (2026-12-24).
+Pruebas de Unity: *Window → General → Test Runner → EditMode → Run All*. Estado de referencia: 102/102 en verde (2026-12-24).
 
 Con el editor **cerrado**, un agente puede compilar y pasar las pruebas sin abrir la ventana (tarda un par de minutos; código de salida 0 = todo en verde):
 

@@ -63,7 +63,8 @@ namespace Cantina.Game
         SalonController salon;
         PanelSettings panelSettings;
         VisualElement root, hud, screenHost, overlayHost, urgentList;
-        VisualElement goldFill, repFill, touchLayer, bellBtn;
+        VisualElement goldFill, repFill, touchLayer, bellBtn, bellBox;
+        readonly List<VisualElement> goldStars = new List<VisualElement>();
         readonly List<VisualElement> screenButtons = new List<VisualElement>();
         int tapPointer = -1;
         Vector2 lastDragPos;
@@ -74,7 +75,9 @@ namespace Cantina.Game
         string urgentSignature = "";
         bool bookResumesPlay;
         bool settingsOpen;
-        float captionTimer;
+        float captionTimer, hintTime;
+        const float HintSeconds = 15f;
+        public bool HintVisible => hint != null && salon.Phase == SalonPhase.Playing && hint.resolvedStyle.display == DisplayStyle.Flex;
 
         readonly NavList screenNav = new NavList();
         readonly NavList overlayNav = new NavList();
@@ -111,7 +114,8 @@ namespace Cantina.Game
             var sheet = Resources.Load<StyleSheet>("UI/cantina");
             if (sheet != null) root.styleSheets.Add(sheet);
             else Debug.LogWarning("[Cantina] Falta Resources/UI/cantina.uss");
-            root.style.unityFontDefinition = FontDefinition.FromFont(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            // La letra de leer es Inter y la de titulos Bangers (clases en el .uss); si faltaran, la de Unity
+            root.style.unityFontDefinition = FontDefinition.FromFont(ReadingFont());
             ApplyClasses();
 
             BuildTouchZone();                  // antes que el HUD: la zona ocupa toda la pantalla y no debe tapar sus botones
@@ -133,6 +137,12 @@ namespace Cantina.Game
         {
             Loc.Changed -= OnLanguageChanged;
             SoundEvents.Played -= OnSound;
+        }
+
+        static Font ReadingFont()
+        {
+            var f = Resources.Load<Font>("Fonts/Inter-SemiBold");
+            return f != null ? f : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         static void EnsureEventSystem()
@@ -215,15 +225,48 @@ namespace Cantina.Game
         static void Stars(int count, VisualElement parent)
         {
             var row = El("stars", parent);
-            for (int i = 0; i < 3; i++) El(i < count ? "pip on" : "pip", row);
+            for (int i = 0; i < 3; i++)
+            {
+                var pip = El(i < count ? "pip on" : "pip", row);
+                if (i == 1) pip.AddToClassList("mid");
+                if (Settings.calm) { pip.AddToClassList("in"); continue; }
+                pip.schedule.Execute(() => pip.AddToClassList("in")).StartingIn(180 + 220 * i);       // caen una a una
+            }
         }
 
-        static void Stat(string label, string value, VisualElement parent)
+        static void Stat(string label, string value, VisualElement parent, string icon = null)
         {
             var box = El("stat", parent);
-            Lbl(label, "stat-label", box);
-            Lbl(value, "stat-value", box);
+            if (icon != null) El("stat-icon ico-" + icon, box);
+            var text = El("stat-text", box);
+            Lbl(label, "stat-label", text);
+            Lbl(value, "stat-value", text);
         }
+
+        /// <summary>Medallon con la cara de un personaje ("jugador" o el id de un tipo de cliente).</summary>
+        static VisualElement Portrait(string id, string classes, VisualElement parent)
+        {
+            var e = El("portrait " + classes, parent);
+            e.pickingMode = PickingMode.Ignore;
+            var tex = UiArt("retrato_" + (id == "jugador" || id == "gato" ? id : "cliente_" + id));
+            if (tex != null) e.style.backgroundImage = new StyleBackground(tex);
+            return e;
+        }
+
+        // Fila de caras de todo el reparto, con el tabernero en el centro
+        static void Cast(VisualElement parent)
+        {
+            var row = El("cast", parent);
+            var types = GameDatabase.CustomerTypes;
+            for (int i = 0; i < types.Count; i++)
+            {
+                if (i == types.Count / 2) Portrait("jugador", "big", row);
+                Portrait(types[i].id, "", row);
+            }
+        }
+
+        // Titulo de una ventana, en su cinta
+        static void Title(string text, VisualElement panel) => Lbl(text, "title", panel);
 
         static void Set(Label l, string text) { if (l.text != text) l.text = text; }
 
@@ -328,6 +371,7 @@ namespace Cantina.Game
         {
             var b = El("t-btn " + cls, parent);
             screenButtons.Add(b);
+            El("t-icon ico-" + action.ToString().ToLowerInvariant(), b).pickingMode = PickingMode.Ignore;    // con alto contraste se ve el texto en vez del icono
             var label = Ignore(Lbl(Loc.T(textKey), "t-label", b));
             label.userData = textKey;                           // para retraducir al cambiar de idioma
             b.RegisterCallback<PointerDownEvent>(e =>
@@ -347,13 +391,18 @@ namespace Cantina.Game
         void UpdateTouch()
         {
             bool active = salon.Phase == SalonPhase.Playing && !OverlayOpen;
+            screenHost.style.display = OverlayOpen ? DisplayStyle.None : DisplayStyle.Flex;      // una sola ventana a la vez
+            if (salon.Phase != SalonPhase.Playing && salon.Phase != SalonPhase.Paused)
+                foreach (var b in screenButtons) b.style.display = DisplayStyle.None;             // fuera de la noche no hacen nada
             touchLayer.style.display = active ? DisplayStyle.Flex : DisplayStyle.None;
             if (!active) { tapPointer = -1; return; }
 
             bool buttons = TouchEnabled;                         // botones en pantalla: opcionales
             foreach (var b in screenButtons) b.style.display = buttons ? DisplayStyle.Flex : DisplayStyle.None;
             if (buttons && salon.bellCharges <= 0) bellBtn.style.display = DisplayStyle.None;
-            if (buttons) hint.style.display = DisplayStyle.None;  // los atajos de teclado sobran con los botones
+            // Los atajos salen toda la primera noche y al empezar las demas; con los botones en pantalla sobran
+            hintTime += Time.deltaTime;
+            hint.style.display = !buttons && (salon.night == 1 || hintTime < HintSeconds) ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         // ---------------------------------------------------------------- HUD
@@ -362,22 +411,35 @@ namespace Cantina.Game
         {
             hud = El("hud", root);
             hud.pickingMode = PickingMode.Ignore;
+            El("hud-back", hud).pickingMode = PickingMode.Ignore;
             nightLbl = Lbl("", "hud-night", hud);
-            clockLbl = Lbl("", "hud-clock", hud);
+            var clock = El("hud-clockface", hud);
+            clockLbl = Lbl("", "hud-clock", clock);
 
             var gold = El("hud-block", hud);
-            goldLbl = Lbl("", "hud-label", gold);
             var goldTrack = El("bar", gold);
-            goldFill = El("bar-fill", goldTrack);
+            goldFill = El("bar-fill", El("bar-clip", goldTrack));
+            goldLbl = Lbl("", "hud-label", goldTrack);
             tickQuota = AddTick(goldTrack, 1f / 1.6f);        // la barra llega a cuota x 1,6 (3 estrellas)
             tickStar2 = AddTick(goldTrack, 1.3f / 1.6f);
+            goldStars.Clear();
+            foreach (float at in new[] { 1f / 1.6f, 1.3f / 1.6f, 1f })
+            {
+                var star = El("bar-star", goldTrack);
+                star.style.left = Length.Percent(at * 100f);
+                goldStars.Add(star);
+            }
+            El("bar-icon ico-moneda", gold);
 
             var rep = El("hud-block", hud);
-            repLbl = Lbl("", "hud-label", rep);
             var repTrack = El("bar", rep);
-            repFill = El("bar-fill rep", repTrack);
+            repFill = El("bar-fill rep", El("bar-clip", repTrack));
+            repLbl = Lbl("", "hud-label", repTrack);
+            El("bar-icon ico-corazon", rep);
 
-            bellLbl = Lbl("", "hud-bell", hud);
+            bellBox = El("hud-bellbox", hud);
+            El("bell-icon ico-bell", bellBox);
+            bellLbl = Lbl("", "hud-bell", bellBox);
 
             urgentList = El("urgent", root);
             urgentList.pickingMode = PickingMode.Ignore;
@@ -417,6 +479,7 @@ namespace Cantina.Game
 
             Set(goldLbl, Loc.T("hud.gold", ("money", salon.Money), ("quota", night.quota.ToString("0"))));
             goldFill.style.width = Length.Percent(Mathf.Clamp01(salon.Money / (night.quota * 1.6f)) * 100f);
+            for (int i = 0; i < goldStars.Count; i++) goldStars[i].EnableInClassList("on", salon.Money >= night.quota * (1f + 0.3f * i));
             Set(tickQuota, Loc.T("hud.tick.quota"));
             Set(tickStar2, Loc.T("hud.tick.star2"));
 
@@ -424,30 +487,43 @@ namespace Cantina.Game
             repFill.style.width = Length.Percent(Mathf.Clamp01(salon.Reputation / GameRules.MaxReputation) * 100f);
             repFill.EnableInClassList("low", salon.Reputation < 30f);
 
-            bellLbl.style.display = salon.bellCharges > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            bellBox.style.display = salon.bellCharges > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             Set(bellLbl, Loc.T("hud.bell", ("n", salon.bellCharges)));
             Set(hint, Loc.T("hud.controls"));
 
             UpdateUrgent(playing);
         }
 
+        const int MaxUrgent = 3;       // los mas apurados; los demas ya tienen su globo en rojo
+
         // Pedidos urgentes (paciencia baja): aviso en pantalla ademas de la barra sobre cada cliente
         void UpdateUrgent(bool playing)
         {
             var lines = new List<string>();
+            var places = new List<string>();
+            var who = new List<Customer>();
             if (playing)
-                foreach (var c in salon.Customers)
-                    if (c.State == CustomerState.Seated && GameRules.IsUrgent(c.Patience, c.MaxPatience))
+                foreach (var c in salon.Customers.Where(c => c.State == CustomerState.Seated && GameRules.IsUrgent(c.Patience, c.MaxPatience))
+                                                 .OrderBy(c => c.Patience / c.MaxPatience).Take(MaxUrgent))
                     {
                         string place = c.Stool != null ? Loc.T("hud.bar") : Loc.T("hud.table", ("n", salon.Tables.IndexOf(c.Table) + 1));
                         lines.Add(Loc.T("hud.urgent", ("recipe", Loc.Name(c.Recipe)), ("place", place)));
+                        places.Add(place);
+                        who.Add(c);
                     }
 
-            string sig = string.Join("|", lines);
+            string sig = string.Join("|", lines) + Settings.highContrast;
             if (sig == urgentSignature) return;
             urgentSignature = sig;
             urgentList.Clear();
-            foreach (var line in lines) Lbl(line, "urgent-chip", urgentList);
+            for (int i = 0; i < lines.Count; i++)
+            {
+                var chip = El("urgent-chip", urgentList);
+                Portrait(who[i].Type.id, "small", chip);          // la cara de quien esta a punto de irse
+                El("urgent-drink", chip).style.backgroundImage = new StyleBackground(RecipeIcons.GetTexture(who[i].Recipe));
+                Lbl(places[i], "urgent-place", chip);
+                Lbl(lines[i], "urgent-text", chip);               // con alto contraste, el aviso completo en texto
+            }
         }
 
         // Subtitulos de los sonidos (accesibilidad): mismo punto por el que pasara el audio real
@@ -497,26 +573,26 @@ namespace Cantina.Game
 
         void BuildMenu()
         {
-            var p = Panel(screenHost, "bare", "menu-bg");                 // sobre la ilustracion de la taberna
+            var p = Panel(screenHost, "bare", "menu-bg");                 // sobre la taberna con los personajes vivos (MenuStage)
             var sign = El("sign", p);
-            Lbl(Loc.T("app.name"), "sign-title", sign);
-            Lbl(Loc.T("menu.subtitle"), "subtitle menu-sub", p);
-
-            var progress = GameSession.Progress;
-            var stats = El("stat-row", p);
-            Stat(Loc.T("menu.bestNight"), progress.bestNight.ToString(), stats);
-            Stat(Loc.T("menu.runs"), progress.runs.ToString(), stats);
-            Stat(Loc.T("menu.kept"), Shop.TotalOwned(progress.meta).ToString(), stats);
+            Lbl(Loc.T("menu.title1") + "\n" + Loc.T("menu.title2"), "sign-title", sign);
+            if (Settings.textScale < 2) Lbl(Loc.T("menu.subtitle"), "subtitle menu-sub", p);      // con el texto muy grande, sitio para los botones
 
             var row = El("btn-row", p);
-            NavBtn(Loc.T("menu.play"), "btn", salon.ContinueRun, row, isDefault: true);
+            NavBtn(Loc.T("menu.play"), "btn play", salon.ContinueRun, row, isDefault: true);
+            row = El("btn-row", p);
             NavBtn(Loc.T("menu.book"), "btn", () => ShowBook(false), row);
             NavBtn(Loc.T("menu.settings"), "btn", () => ShowSettings(), row);
             if (SalonController.CanQuit)
             {
-                var quitRow = El("btn-row", p);
-                NavBtn(Loc.T("menu.quit"), "btn", salon.QuitGame, quitRow);
+                NavBtn(Loc.T("menu.quit"), "btn", salon.QuitGame, row);
             }
+
+            var progress = GameSession.Progress;
+            var stats = El("stat-row", p);
+            Stat(Loc.T("menu.bestNight"), progress.bestNight.ToString(), stats, "estrella");
+            Stat(Loc.T("menu.runs"), progress.runs.ToString(), stats, "corazon");
+            Stat(Loc.T("menu.kept"), Shop.TotalOwned(progress.meta).ToString(), stats, "workshop");
             Lbl(Loc.T("menu.keys"), "small center menu-keys", p);
         }
 
@@ -524,18 +600,22 @@ namespace Cantina.Game
         {
             var night = salon.Night;
             var p = Panel(screenHost);
-            Lbl(Loc.T("intro.title", ("n", salon.night), ("name", Loc.NightName(salon.night, night))), "title", p);
+            Title(Loc.T("intro.title", ("n", salon.night), ("name", Loc.NightName(salon.night, night))), p);
             Lbl(Loc.NightTip(salon.night, night), "subtitle", p);
 
             var stats = El("stat-row", p);
-            Stat(Loc.T("intro.patience"), Loc.T("intro.seconds", ("n", night.patience.ToString("0"))), stats);
-            Stat(Loc.T("intro.duration"), Loc.T("intro.seconds", ("n", night.time.ToString("0"))), stats);
-            Stat(Loc.T("intro.quotaLabel"), Loc.T("intro.gold", ("n", night.quota.ToString("0"))), stats);
+            Stat(Loc.T("intro.patience"), Loc.T("intro.seconds", ("n", night.patience.ToString("0"))), stats, "corazon");
+            Stat(Loc.T("intro.duration"), Loc.T("intro.seconds", ("n", night.time.ToString("0"))), stats, "reloj");
+            Stat(Loc.T("intro.quotaLabel"), Loc.T("intro.gold", ("n", night.quota.ToString("0"))), stats, "moneda");
 
             var news = El("news", p);
             Lbl(Loc.T("intro.shopHint", ("gold", GameSession.Run.Wallet)), "news-line wallet", news);
             foreach (var c in GameDatabase.CustomerTypes.Where(c => c.level == salon.night))
-                Lbl(Loc.T("intro.newCustomerLine", ("label", Loc.Label(c)), ("blurb", Loc.Blurb(c))), "news-line", news);
+            {
+                var arrival = El("arrival", news);                         // quien llega nuevo esta noche, con su cara
+                Portrait(c.id, "big", arrival);
+                Lbl(Loc.T("intro.newCustomerLine", ("label", Loc.Label(c)), ("blurb", Loc.Blurb(c))), "arrival-text", arrival);
+            }
 
             var row = El("btn-row", p);
             NavBtn(Loc.T("intro.go"), "btn", salon.BeginNight, row, isDefault: true);
@@ -548,7 +628,7 @@ namespace Cantina.Game
         void BuildPause()
         {
             var p = Panel(screenHost);
-            Lbl(Loc.T("pause.title"), "title", p);
+            Title(Loc.T("pause.title"), p);
             NavBtn(Loc.T("pause.resume"), "btn", salon.TogglePause, p, isDefault: true);
             NavBtn(Loc.T("pause.book"), "btn", () => ShowBook(false), p);
             NavBtn(Loc.T("shop.workshop"), "btn", () => ShowWorkshop(false), p);
@@ -562,7 +642,7 @@ namespace Cantina.Game
         {
             var night = salon.Night;
             var p = Panel(screenHost);
-            Lbl(Loc.T("upgrade.heading"), "title", p);
+            Title(Loc.T("upgrade.heading"), p);
             Stars(salon.Stars, p);
             Lbl(Loc.T("shop.sub", ("money", salon.Money), ("quota", night.quota.ToString("0")), ("next", salon.night + 1)), "subtitle", p);
             Lbl(Loc.T("shop.wallet", ("gold", salon.Wallet)), "subtitle wallet", p);
@@ -576,7 +656,7 @@ namespace Cantina.Game
                 var u = salon.UpgradeChoices[i];
                 bool bought = salon.IsBought(i);
                 int price = Shop.PriceFor(u.id, run);
-                var card = NavBtn("", "btn card", Keep(() => salon.BuyOffer(index)), row, isDefault: i == 0);
+                var card = NavBtn("", "card", Keep(() => salon.BuyOffer(index)), row, isDefault: i == 0);
                 if (bought) card.SetEnabled(false);
                 else if (run.Wallet < price) card.AddToClassList("poor");
                 Ignore(Lbl(Loc.T("upgrade.cardKey", ("n", i + 1)), "card-key", card));
@@ -602,20 +682,17 @@ namespace Cantina.Game
 
         // ---------------------------------------------------------------- taller (ventana que pausa el juego)
 
-        bool workshopOpen;
-
         // Ventana comun del taller y del mercado: titulo, oro y recuadro con scroll. Devuelve el contenido a rellenar.
         VisualElement OpenShopWindow(string titleKey, bool resumePlayOnClose, out VisualElement panel)
         {
             bookResumesPlay = resumePlayOnClose;
             settingsOpen = false;
             bookScroll = null;
-            workshopOpen = true;
             overlayHost.Clear();
             overlayNav.Clear();
             building = overlayNav;
             panel = Panel(overlayHost, "wide fixed");
-            Lbl(Loc.T(titleKey), "title", panel);
+            Title(Loc.T(titleKey), panel);
             Lbl(Loc.T("shop.wallet", ("gold", GameSession.Run.Wallet)), "subtitle wallet", panel);
             return ScrollBox(panel).contentContainer;
         }
@@ -638,7 +715,7 @@ namespace Cantina.Game
                 string key = "shop.stat." + s.ToString().ToLowerInvariant();
                 string tail = cost < 0 ? Loc.T("shop.max") : "$" + cost;
                 var b = NavBtn(Loc.T("shop.statLine", ("name", Loc.T(key)), ("level", Shop.Level(run, s)), ("max", Shop.MaxLevel),
-                    ("desc", Loc.T(key + ".desc")), ("price", tail)), "btn setting-btn stat-line", () => { salon.BuyStat(s); Redraw(); }, c);
+                    ("desc", Loc.T(key + ".desc")), ("price", tail)), "setting-btn stat-line", () => { salon.BuyStat(s); Redraw(); }, c);
                 if (cost < 0) b.SetEnabled(false);
                 else if (run.Wallet < cost) b.AddToClassList("poor");
             }
@@ -708,7 +785,7 @@ namespace Cantina.Game
         // Fila del mercado: icono opcional y texto, a todo el ancho
         Button MarketRow(VisualElement parent, Texture2D icon, string text, Action click)
         {
-            var b = NavBtn("", "btn setting-btn stat-line market-row", click, parent);
+            var b = NavBtn("", "setting-btn stat-line market-row", click, parent);
             if (icon != null)
             {
                 var img = El("recipe-icon", b);
@@ -723,14 +800,15 @@ namespace Cantina.Game
         {
             int total = GameDatabase.Nights.Count;
             var p = Panel(screenHost);
-            Lbl(Loc.T("victory.title1") + " " + Loc.T("victory.title2"), "title", p);
+            Title(Loc.T("victory.title1") + " " + Loc.T("victory.title2"), p);
+            Cast(p);
             Lbl(Loc.T("victory.text", ("n", total)), "subtitle", p);
             Lbl(Loc.T("victory.tip"), "subtitle muted", p);
             var stats = El("stat-row", p);
             Stat(Loc.T("stat.nights"), total.ToString(), stats);
-            Stat(Loc.T("stat.stars"), Loc.T("stat.starsValue", ("n", GameSession.Progress.TotalStars), ("total", total * 3)), stats);
-            Stat(Loc.T("stat.served"), GameSession.Run.TotalServed.ToString(), stats);
-            Stat(Loc.T("stat.gold"), "$" + GameSession.Run.Money, stats);
+            Stat(Loc.T("stat.stars"), Loc.T("stat.starsValue", ("n", GameSession.Progress.TotalStars), ("total", total * 3)), stats, "estrella");
+            Stat(Loc.T("stat.served"), GameSession.Run.TotalServed.ToString(), stats, "corazon");
+            Stat(Loc.T("stat.gold"), "$" + GameSession.Run.Money, stats, "moneda");
             var row = El("btn-row", p);
             NavBtn(Loc.T("victory.endless"), "btn", salon.OpenUpgrades, row, isDefault: true);
             NavBtn(Loc.T("victory.menu"), "btn", salon.GoToMenu, row);
@@ -739,13 +817,14 @@ namespace Cantina.Game
         void BuildGameOver()
         {
             var p = Panel(screenHost);
-            Lbl(Loc.T("gameover.title1") + " " + Loc.T("gameover.title2"), "title", p);
+            Title(Loc.T("gameover.title1") + " " + Loc.T("gameover.title2"), p);
+            Portrait("jugador", "big", p);
             Lbl(salon.EndMessage, "subtitle", p);
             var stats = El("stat-row", p);
             Stat(Loc.T("stat.nightFell"), salon.night.ToString(), stats);
             Stat(Loc.T("menu.bestNight"), GameSession.Progress.bestNight.ToString(), stats);
-            Stat(Loc.T("stat.raised"), Loc.T("stat.raisedValue", ("money", salon.Money), ("quota", salon.Night.quota.ToString("0"))), stats);
-            Stat(Loc.T("stat.served"), GameSession.Run.TotalServed.ToString(), stats);
+            Stat(Loc.T("stat.raised"), Loc.T("stat.raisedValue", ("money", salon.Money), ("quota", salon.Night.quota.ToString("0"))), stats, "moneda");
+            Stat(Loc.T("stat.served"), GameSession.Run.TotalServed.ToString(), stats, "corazon");
             var row = El("btn-row", p);
             NavBtn(Loc.T("gameover.again"), "btn", () => salon.StartRun(1), row, isDefault: true);
             NavBtn(Loc.T("gameover.menu"), "btn", salon.GoToMenu, row);
@@ -763,7 +842,7 @@ namespace Cantina.Game
             building = overlayNav;
 
             var p = Panel(overlayHost, "wide fixed");
-            Lbl(Loc.T("book.title"), "title", p);
+            Title(Loc.T("book.title"), p);
             Lbl(Loc.T("book.sub"), "subtitle muted", p);
 
             bookScroll = ScrollBox(p);
@@ -809,7 +888,7 @@ namespace Cantina.Game
             var s = Settings;
 
             var p = Panel(overlayHost, "wide fixed");
-            Lbl(Loc.T("settings.title"), "title", p);
+            Title(Loc.T("settings.title"), p);
             var scroll = ScrollBox(p);                                      // recuadro propio: se desplaza con rueda, dedo o teclado
             scroll.contentContainer.AddToClassList("settings-grid");
             var grid = scroll.contentContainer;
@@ -865,7 +944,7 @@ namespace Cantina.Game
                 GameSession.SaveSettings();
                 Refresh();
             }
-            b = NavBtn("", "btn setting-btn", () => Apply(+1), grid, false, () => Apply(-1), () => Apply(+1));
+            b = NavBtn("", "setting-btn", () => Apply(+1), grid, false, () => Apply(-1), () => Apply(+1));
             Refresh();
         }
 
@@ -973,7 +1052,6 @@ namespace Cantina.Game
             bookResumesPlay = false;
             settingsOpen = false;
             bookScroll = null;
-            workshopOpen = false;
             overlayHost.Clear();
             overlayNav.Clear();
             if (resume) salon.TogglePause();
