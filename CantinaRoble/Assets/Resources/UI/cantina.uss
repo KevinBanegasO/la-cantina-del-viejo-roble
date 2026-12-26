@@ -184,6 +184,7 @@
 .news { align-items: center; margin: 4px 0; max-width: 760px; }
 .news-line { margin: 2px 0; white-space: normal; -unity-text-align: middle-center; }
 .arrival { flex-direction: row; align-items: center; padding: 6px 20px 6px 10px; margin: 4px 0; max-width: 700px; }
+.arrival.tight { padding: 2px 16px 2px 8px; margin: 2px 0; }
 .arrival-text { flex-shrink: 1; white-space: normal; font-size: 16px; margin-left: 12px; }
 
 /* ---------- mejoras ---------- */

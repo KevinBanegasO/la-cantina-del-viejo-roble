@@ -29,6 +29,10 @@ Marca cada punto al probarlo en Play Mode (o en el .exe). Si algo falla, anota l
 - [ ] Comprar una receta que exige ese ingrediente: aparece en el recetario y los clientes la piden.
 - [ ] Sin oro suficiente: el botón no deja comprar y no pasa nada raro.
 - [ ] Fin de noche: 3 mejoras grandes con precio, reroll junto a «Seguir».
+- [ ] Antes de llegar a la cuota, servir sube «Oro» en la barra, pero no el oro para gastar; el taller y el mercado dicen cuánto falta por pagar.
+- [ ] Al llegar a la cuota sale «¡Cuota pagada!» y desde ahí cada trago suma oro para gastar.
+- [ ] El fin de noche muestra recaudado, cuota y lo que te queda, y la cuenta cuadra.
+- [ ] En el modo sin reloj no se descuenta la cuota.
 
 ## Progresión
 - [ ] Pasar la cuota de la noche 1 a la 2 con las mejoras compradas.

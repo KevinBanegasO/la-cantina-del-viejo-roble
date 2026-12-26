@@ -26,7 +26,7 @@ namespace Cantina.Rules
         public bool CanCrossCounter;
 
         // Economia (solo Unity): oro gastable y mejoras por niveles del taller
-        public int Wallet;                      // oro disponible para la tienda (lo ganado menos lo gastado)
+        public int Wallet;                      // oro disponible para la tienda (lo ganado por encima de la cuota menos lo gastado)
         public float PenaltyMult = 1f;          // multiplica la reputacion que se pierde (peleas, clientes que se van)
         public int PatienceLevel, SpeedLevel, TipLevel, SteadyLevel;
         public List<string> Owned = new List<string>();          // ids de ingredientes y recetas comprados (los de la noche 1 ya vienen incluidos)

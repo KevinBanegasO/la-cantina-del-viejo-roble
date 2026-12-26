@@ -5,6 +5,7 @@
 - **Salón nuevo:** fondo, velas, faroles y fuego en movimiento, partículas y una pelea que se ve como tal.
 - **Pedidos y barra superior:** tarjetas con icono, nombre y paciencia que no se tapan entre sí; reloj, oro, reputación y estrellas rediseñados.
 - **Ventanas y menú:** pergamino con marco de madera, letras nuevas, retratos y un menú con todos los personajes.
+- **La cuota se descuenta:** el local se queda con su cuota y solo puedes gastar lo que ganes por encima. Un aviso dice cuándo queda pagada y el fin de noche muestra la cuenta. En el modo sin reloj no se descuenta.
 - **Correcciones:** los botones táctiles cambian de idioma al momento y la selección ya no salta a «Cerrar» al comprar la primera fila del taller o del mercado.
 
 ## v0.2.0

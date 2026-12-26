@@ -847,6 +847,22 @@
       "v": "Recaudado: ${money} / Cuota: ${quota} — Compra mejoras para la noche {next}"
     },
     {
+      "k": "shop.subQuota",
+      "v": "Recaudado: ${money} - Cuota del local: ${quota} = ${net} para ti"
+    },
+    {
+      "k": "shop.quotaFirst",
+      "v": "Primero se paga la cuota del local: faltan ${left}."
+    },
+    {
+      "k": "intro.quotaRule",
+      "v": "El local se queda con su cuota: solo es tuyo lo que ganes de más."
+    },
+    {
+      "k": "float.quotaPaid",
+      "v": "¡Cuota pagada! Ahora ganas para ti"
+    },
+    {
       "k": "shop.wallet",
       "v": "Tu oro para gastar: ${gold}"
     },

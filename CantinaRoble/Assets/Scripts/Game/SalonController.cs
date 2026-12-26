@@ -72,6 +72,8 @@ namespace Cantina.Game
         public GameUI Ui { get; private set; }
         public bool Playing => Phase == SalonPhase.Playing;
         public int Money { get; private set; }
+        public int Kept { get; private set; }                    // parte de Money que se queda el jugador, pagada la cuota
+        public int QuotaLeft => GameRules.QuotaLeft(Money, Night.quota, noClock);
         public int Served { get; private set; }
         public float Reputation { get; private set; } = GameRules.MaxReputation;
         public float TimeLeft { get; private set; }
@@ -723,7 +725,7 @@ namespace Cantina.Game
             }
             GameSession.Progress.RecordBest(night);          // modo infinito: la partida solo acaba al perder
             GameSession.SaveProgress();
-            Debug.Log($"[Balance] noche {night}: ganado {Money} / cuota {Night.quota} ({Stars} est.), servidos {Served}, oro gastable {GameSession.Run.Wallet}");
+            Debug.Log($"[Balance] noche {night}: ganado {Money} / cuota {Night.quota} ({Stars} est.), para el jugador {Kept}, servidos {Served}, oro gastable {GameSession.Run.Wallet}");
             OpenUpgrades();
         }
 
@@ -1131,13 +1133,17 @@ namespace Cantina.Game
         void CompleteOrder(Customer c)
         {
             int earned = GameRules.Payout(c.Recipe.price, c.Patience / c.MaxPatience, tipMultiplier, c.Type.tip);
+            bool owed = QuotaLeft > 0;
             Money += earned;                       // oro de esta noche (cuota)
             Served++;
             GameSession.Run.Money += earned;       // oro total de la partida
-            GameSession.Run.Wallet += earned;      // oro gastable en la tienda
+            int mine = Mathf.Max(0, GameRules.KeptGold(Money, Night.quota, noClock) - Kept);      // lo primero que se gana paga la cuota del local
+            Kept += mine;
+            GameSession.Run.Wallet += mine;        // oro gastable en la tienda
             GameSession.Run.TotalServed++;
             Greybox.Float($"+${earned} {Loc.Name(c.Recipe)}", c.Pos + Vector2.up * 32f, new Color(0.99f, 0.88f, 0.28f));
             SoundEvents.Play(SoundEvent.Coins);
+            if (owed && QuotaLeft == 0) Greybox.Float(Loc.T("float.quotaPaid"), new Vector2(CanvasSpace.Width / 2f, 110f), new Color(0.55f, 0.95f, 0.6f));
             c.LeaveHappy();
             AddReputation(GameRules.ReputationPerServe);
         }

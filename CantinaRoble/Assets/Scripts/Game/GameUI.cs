@@ -609,11 +609,14 @@ namespace Cantina.Game
             Stat(Loc.T("intro.quotaLabel"), Loc.T("intro.gold", ("n", night.quota.ToString("0"))), stats, "moneda");
 
             var news = El("news", p);
+            if (!salon.noClock) Lbl(Loc.T("intro.quotaRule"), "news-line", news);
             Lbl(Loc.T("intro.shopHint", ("gold", GameSession.Run.Wallet)), "news-line wallet", news);
-            foreach (var c in GameDatabase.CustomerTypes.Where(c => c.level == salon.night))
+            var arrivals = GameDatabase.CustomerTypes.Where(c => c.level == salon.night).ToList();
+            bool many = arrivals.Count > 2;                                // con tres o mas, caras pequenas para que quepa todo
+            foreach (var c in arrivals)
             {
-                var arrival = El("arrival", news);                         // quien llega nuevo esta noche, con su cara
-                Portrait(c.id, "big", arrival);
+                var arrival = El(many ? "arrival tight" : "arrival", news);                         // quien llega nuevo esta noche, con su cara
+                Portrait(c.id, many ? "" : "big", arrival);
                 Lbl(Loc.T("intro.newCustomerLine", ("label", Loc.Label(c)), ("blurb", Loc.Blurb(c))), "arrival-text", arrival);
             }
 
@@ -644,7 +647,10 @@ namespace Cantina.Game
             var p = Panel(screenHost);
             Title(Loc.T("upgrade.heading"), p);
             Stars(salon.Stars, p);
-            Lbl(Loc.T("shop.sub", ("money", salon.Money), ("quota", night.quota.ToString("0")), ("next", salon.night + 1)), "subtitle", p);
+            int quota = Mathf.RoundToInt(night.quota);
+            Lbl(salon.Kept == salon.Money - quota
+                ? Loc.T("shop.subQuota", ("money", salon.Money), ("quota", quota), ("net", salon.Kept))
+                : Loc.T("shop.sub", ("money", salon.Money), ("quota", quota), ("next", salon.night + 1)), "subtitle", p);      // sin reloj no se descuenta
             Lbl(Loc.T("shop.wallet", ("gold", salon.Wallet)), "subtitle wallet", p);
 
             var run = GameSession.Run;
@@ -694,6 +700,7 @@ namespace Cantina.Game
             panel = Panel(overlayHost, "wide fixed");
             Title(Loc.T(titleKey), panel);
             Lbl(Loc.T("shop.wallet", ("gold", GameSession.Run.Wallet)), "subtitle wallet", panel);
+            if (salon.Phase == SalonPhase.Paused && salon.QuotaLeft > 0) Lbl(Loc.T("shop.quotaFirst", ("left", salon.QuotaLeft)), "small center muted", panel);
             return ScrollBox(panel).contentContainer;
         }
 

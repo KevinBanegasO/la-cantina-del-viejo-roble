@@ -26,7 +26,7 @@ Lista de cambios por versión: [CHANGELOG.md](CHANGELOG.md).
 
 - **Moverte:** WASD o flechas; o clic / toque en el suelo. **Usar:** Espacio, E o A del mando; o clic en botellas, vaso, basura, clientes y mesas.
 - Toma ingredientes de las botellas, mézclalos en el vaso de la barra y sirve la bebida a quien la pidió (el globo de cada cliente dice qué quiere).
-- Cada noche tienes una cuota de oro. Los clientes pierden la paciencia y las mesas pueden liarse a golpes: límpialas.
+- Cada noche el local cobra una cuota de oro: lo primero que ganas la paga y solo es tuyo lo que pase de ella. Los clientes pierden la paciencia y las mesas pueden liarse a golpes: límpialas.
 - **T:** taller del tabernero (mejoras por niveles con oro) · **M:** mercado (ingredientes y recetas con oro). Los dos pausan la noche. Al terminar la noche eliges entre mejoras grandes.
 - **R:** recetario · **Q:** campana de calma · **Esc / P:** pausa.
 

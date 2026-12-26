@@ -68,6 +68,36 @@ namespace Cantina.Tests
         }
 
         [Test]
+        public void HouseTakesItsQuotaBeforeThePlayerKeepsGold()
+        {
+            Assert.AreEqual(0, GameRules.KeptGold(0, 70f));
+            Assert.AreEqual(0, GameRules.KeptGold(69, 70f));
+            Assert.AreEqual(0, GameRules.KeptGold(70, 70f));
+            Assert.AreEqual(183, GameRules.KeptGold(253, 70f));
+            Assert.AreEqual(328, GameRules.KeptGold(478, 150f));
+            Assert.AreEqual(70, GameRules.QuotaLeft(0, 70f));
+            Assert.AreEqual(1, GameRules.QuotaLeft(69, 70f));
+            Assert.AreEqual(0, GameRules.QuotaLeft(253, 70f));
+        }
+
+        [Test]
+        public void WithoutClockTheQuotaIsNotTaken()
+        {
+            Assert.AreEqual(74, GameRules.KeptGold(74, 70f, noClock: true));
+            Assert.AreEqual(0, GameRules.QuotaLeft(10, 70f, noClock: true));
+        }
+
+        [Test]
+        public void EveryNightLeavesGoldFromTwoStarsOn()
+        {
+            for (int n = 1; n <= 20; n++)
+            {
+                float quota = GameRules.GetNight(n).quota;
+                Assert.Greater(GameRules.KeptGold((int)System.Math.Ceiling(quota * 1.3), quota), 0, "noche " + n);
+            }
+        }
+
+        [Test]
         public void WithoutClockNightEndsAsSoonAsQuotaIsReached()
         {
             Assert.AreEqual(GameRules.NightStatus.Passed, GameRules.EvaluateNight(50f, 70f, 70f, noClock: true));

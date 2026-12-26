@@ -43,7 +43,7 @@ npm run export-data      # regenera web/export/*.json
 npm run sync-unity       # copia los datos a Unity (Assets/Resources/Data)
 ```
 
-Pruebas de Unity: *Window → General → Test Runner → EditMode → Run All*. Estado de referencia: 102/102 en verde (2026-12-24).
+Pruebas de Unity: *Window → General → Test Runner → EditMode → Run All*. Estado de referencia: 105/105 en verde (2026-12-24).
 
 Con el editor **cerrado**, un agente puede compilar y pasar las pruebas sin abrir la ventana (tarda un par de minutos; código de salida 0 = todo en verde):
 

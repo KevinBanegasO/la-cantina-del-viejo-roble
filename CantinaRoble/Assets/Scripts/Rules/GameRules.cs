@@ -137,6 +137,17 @@ namespace Cantina.Rules
             return levelMoney >= quota ? NightStatus.Passed : NightStatus.FailedQuota;
         }
 
+        /// <summary>
+        /// Solo Unity: el local cobra primero su cuota. De lo recaudado en la noche, al jugador le queda lo que pase de ella.
+        /// Sin reloj no se descuenta: la noche acaba justo al llegar a la cuota y no quedaria nada para gastar.
+        /// </summary>
+        public static int KeptGold(int levelMoney, float quota, bool noClock = false)
+            => noClock ? levelMoney : Math.Max(0, levelMoney - (int)Math.Round(quota));
+
+        /// <summary>Oro que falta para terminar de pagar la cuota de la noche (0 si ya esta pagada o si no se descuenta).</summary>
+        public static int QuotaLeft(int levelMoney, float quota, bool noClock = false)
+            => noClock ? 0 : Math.Max(0, (int)Math.Round(quota) - levelMoney);
+
         static string Key(IEnumerable<string> ids) => string.Join("+", ids.OrderBy(s => s, StringComparer.Ordinal));
     }
 }

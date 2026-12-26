@@ -847,6 +847,22 @@
       "v": "Earned: ${money} / Quota: ${quota} — Buy upgrades for night {next}"
     },
     {
+      "k": "shop.subQuota",
+      "v": "Earned: ${money} - House quota: ${quota} = ${net} for you"
+    },
+    {
+      "k": "shop.quotaFirst",
+      "v": "The house quota comes first: ${left} to go."
+    },
+    {
+      "k": "intro.quotaRule",
+      "v": "The house keeps its quota: only what you earn beyond it is yours."
+    },
+    {
+      "k": "float.quotaPaid",
+      "v": "Quota paid! Now you earn for yourself"
+    },
+    {
       "k": "shop.wallet",
       "v": "Your gold to spend: ${gold}"
     },
