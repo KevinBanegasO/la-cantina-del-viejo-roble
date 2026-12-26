@@ -20,7 +20,7 @@ Lista de cambios por versión: [CHANGELOG.md](CHANGELOG.md).
 
 1. En Unity: menú *Cantina → Construir para Windows* (sale en `CantinaRoble/Builds/Windows/`).
 2. Copia **toda** la carpeta `Windows` (no solo el `.exe`) y abre `LaCantinaDelViejoRoble.exe`.
-3. Para publicar una versión nueva en Releases: `.\tools\publish-release.ps1 -Version 0.2.0` (ver el encabezado del script).
+3. Para publicar una versión nueva en Releases: `.\tools\publish-release.ps1 -Version X.Y.Z -NoPublish` crea el `.zip`, y se sube a mano en la web de Releases; con GitHub CLI y sin `-NoPublish` lo publica solo (ver el encabezado del script).
 
 ## Cómo se juega (Unity)
 

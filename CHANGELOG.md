@@ -1,6 +1,6 @@
 # Cambios por versión
 
-## Sin publicar
+## v0.3.0
 - **Personajes vivos:** el tabernero, los clientes y el gato ya no son una imagen quieta: caminan moviendo brazos y piernas, respiran, parpadean, se sientan, celebran, se impacientan y se enfadan.
 - **Salón nuevo:** fondo, velas, faroles y fuego en movimiento, partículas y una pelea que se ve como tal.
 - **Pedidos y barra superior:** tarjetas con icono, nombre y paciencia que no se tapan entre sí; reloj, oro, reputación y estrellas rediseñados.
